@@ -84,9 +84,15 @@ function comPercentual(id, ls, formatter, nome, sufixo) {
   const pcts = fmt.pctsExatos(ls.map((d) => d[1]));  // conjunto completo: fecha 100,00%
   montar(limpa(id), (t) => {
     const op = barras({ gradiente: true, categorias: ls.map((d) => d[0]), horizontal: true, rotulo: true, formatter, series: [{ name: nome, data: ls.map((d) => d[1]) }] })(t);
-    op.series[0].label = { ...op.series[0].label, formatter: (x) => `${formatter(x.value)} (${pcts[x.dataIndex]})` };
+    // barras muito pequenas: valor em destaque (cor do texto, negrito) e % em cinza, sobre um fundo da cor do
+    // cartão para a linha da média passar por trás do texto; largura mínima para a barra não sumir
+    op.series[0].label = { ...op.series[0].label, formatter: (x) => `{v|${formatter(x.value)}} {p|(${pcts[x.dataIndex]})}`,
+      backgroundColor: t.surface, padding: [2, 4], borderRadius: 3,
+      rich: { v: { color: t.text, fontWeight: 700, fontSize: 12 }, p: { color: t.muted, fontSize: 11 } } };
+    op.series[0].barMinHeight = 3;
+    op.series[0].zlevel = 1;  // barras e rótulos numa camada acima: a linha da média passa por trás do texto
     op.grid = { ...op.grid, right: 120 };
-    linhaMedia(op, mediaDe(ls.map((d) => d[1])), t, { formatter });
+    linhaMedia(op, mediaDe(ls.map((d) => d[1])), t, { formatter, legenda: true });
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (ps) => `<b>${fmt.escapar(ps[0].name)}</b><br>${nome}: <b>${formatter(ps[0].value)}</b> (${pcts[ps[0].dataIndex]} ${sufixo})` };
     return op;
   }, { tabela: { colunas: ['Item', nome, '% do total'], linhas: ls.map(([n, v], i) => [n, formatter(v), pcts[i]]) } });
@@ -106,7 +112,9 @@ await seguro(document.getElementById('graf-custos'), async () => {
   for (const d of c) porOp.set(d.operacao, (porOp.get(d.operacao) || 0) + d.custo_usd);
   const ls = [...porOp.entries()].sort((a, b) => b[1] - a[1]);
   const usd = (v) => `US$ ${v.toFixed(v < 0.01 ? 4 : 2).replace('.', ',')}`;
-  comPercentual('graf-custos', ls, usd, 'Custo', 'do custo total');
+  // no gráfico sem "US$" (o subtítulo já diz a moeda): valores e eixo ficam mais curtos; zero vira "0"
+  const valor = (v) => (v ? v.toFixed(v < 0.01 ? 4 : 2).replace('.', ',') : '0');
+  comPercentual('graf-custos', ls, valor, 'Custo (US$)', 'do custo total');
   const itens = c.filter((d) => d.operacao === 'resumo').reduce((a, d) => a + d.itens, 0);
   document.getElementById('kv-custos').innerHTML = `<dt>Total</dt><dd><strong>${usd(m.ia?.custo_total_usd || 0)}</strong></dd>
     <dt>Resumos gerados</dt><dd>${fmt.num(itens)}</dd><dt>Modelos</dt><dd>${fmt.escapar([...new Set(c.map((d) => d.modelo))].join(', '))}</dd>`;

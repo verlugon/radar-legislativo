@@ -151,15 +151,17 @@ const ICONE_TRACEJADO = 'path://M0,4h5v2h-5zM7,4h5v2h-5zM14,4h5v2h-5z';
 /** Média como item da legenda (gráficos semanais com linha horizontal): a linha tracejada vira uma
  *  série própria, sem pontos, com o valor no nome ("média semanal 167,7"); o texto sai da lateral do
  *  gráfico e clicar na legenda mostra ou esconde a média, como as demais séries. */
-function mediaNaLegenda(op, media, t, texto, cor) {
-  const eixoX = Array.isArray(op.xAxis) ? op.xAxis[0] : op.xAxis;
-  const n = (eixoX?.data || []).length;
+function mediaNaLegenda(op, media, t, texto, cor, eixo = 'y') {
+  // a série das categorias: eixo x nas barras verticais e linhas; eixo y nas barras horizontais
+  const eixoCat = [op.xAxis, op.yAxis].map((e) => (Array.isArray(e) ? e[0] : e)).find((e) => e?.type === 'category');
+  const n = (eixoCat?.data || []).length;
   const c = cor || t.text;
   op.series.push({
-    name: texto, type: 'line', data: Array(n).fill(null), symbol: 'none', silent: true, tooltip: { show: false },
+    // z abaixo das barras: a linha passa por trás das barras e dos rótulos de valor
+    name: texto, type: 'line', z: 1, data: Array(n).fill(null), symbol: 'none', silent: true, tooltip: { show: false },
     itemStyle: { color: c }, lineStyle: { color: c, type: 'dashed', width: 1.5 },
-    markLine: { silent: true, symbol: 'none', label: { show: false },
-                lineStyle: { color: c, type: 'dashed', width: 1.5, opacity: 0.8 }, data: [{ yAxis: media }] },
+    markLine: { z: 0, silent: true, symbol: 'none', label: { show: false },
+                lineStyle: { color: c, type: 'dashed', width: 1.5, opacity: 0.8 }, data: [eixo === 'x' ? { xAxis: media } : { yAxis: media }] },
   });
   // gráfico de uma série só (sem legenda): a legenda nasce só com a média, e o topo abre espaço para ela
   const soMedia = !op.legend || (Array.isArray(op.legend) && !op.legend.length);
@@ -174,7 +176,7 @@ function mediaNaLegenda(op, media, t, texto, cor) {
 
 export function linhaMedia(op, media, t, { eixo = 'x', formatter = fmt.num, rotulo = 'média', serie = 0, cor, posicao, distancia = 6, legenda = false } = {}) {
   if (media === null || media === undefined || Number.isNaN(media) || !op.series?.[serie]) return op;
-  if (legenda && eixo === 'y') return mediaNaLegenda(op, media, t, `${rotulo} ${formatter(Math.round(media * 10) / 10)}`, cor);
+  if (legenda) return mediaNaLegenda(op, media, t, `${rotulo} ${formatter(Math.round(media * 10) / 10)}`, cor, eixo);
   const s = op.series[serie];
   const ponto = eixo === 'x' ? { xAxis: media } : { yAxis: media };
   const estilo = { color: cor || t.text, type: 'dashed', width: 1.5, opacity: 0.8 };

@@ -127,7 +127,7 @@ function etiquetaUfSelecionada(inst, t, ufs) {
   inst.setOption({ graphic: [{ id: 'uf-sel', type: 'group', z: 100, children: filhos }] }, { replaceMerge: ['graphic'] });
 }
 
-// Destaques do painel ao lado do mapa: 5 maiores e 5 menores UFs (ou as regiões) na métrica escolhida,
+// Destaques do painel ao lado do mapa: 7 maiores e 7 menores UFs (ou as regiões) na métrica escolhida,
 // com a cor da mesma escala do mapa; no modo UF, clicar num item filtra a página por aquela UF
 function desenharDestaques(itens, formatter, rotulo, metrica) {
   const el = document.getElementById('destaques-mapa');
@@ -138,11 +138,12 @@ function desenharDestaques(itens, formatter, rotulo, metrica) {
   const item = (i) => `<li>${modoMapa === 'uf' ? `<button type="button" data-uf="${fmt.escapar(i.chave)}">` : '<span>'}`
     + `<span class="barra" style="background:${cor(i.valor)}"></span>${fmt.escapar(i.nome)}${modoMapa === 'uf' ? '</button>' : '</span>'}`
     + `<span class="valor">${formatter(i.valor)}</span></li>`;
-  const n = modoMapa === 'uf' ? 5 : 2;
+  // 7 + 7 preenche a altura do mapa; com poucas UFs (filtro de partido) as listas não repetem itens
+  const n = Math.min(modoMapa === 'uf' ? 7 : 2, Math.ceil(vs.length / 2));
   const totalDeps = itens.reduce((t, i) => t + (i.deputados || 0), 0);
   el.innerHTML = `<p class="painel-mapa__nota">${fmt.escapar(rotulo)} · ${fmt.num(totalDeps)} deputados${selPartido.value ? ` do ${fmt.escapar(selPartido.value)}` : ''}</p>`
     + `<div><h3>Maiores</h3><ol>${vs.slice(0, n).map(item).join('')}</ol></div>`
-    + `<div><h3>Menores</h3><ol>${vs.slice(-n).reverse().map(item).join('')}</ol></div>`;
+    + `<div><h3>Menores</h3><ol>${vs.slice(Math.max(n, vs.length - n)).reverse().map(item).join('')}</ol></div>`;
   el.querySelectorAll('button[data-uf]').forEach((b) => b.addEventListener('click', () => {
     selUf.value = selUf.value === b.dataset.uf ? '' : b.dataset.uf; aplicar();
   }));

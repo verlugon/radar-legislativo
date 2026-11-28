@@ -22,7 +22,19 @@ await seguro(document.getElementById('graf-execucoes'), async () => {
       series: [{ name: 'Duração', data: ops.map((e) => ({ value: e.duracao_s, itemStyle: { color: { success: t.positive, partial: t.warning, failed: t.negative }[e.status] || t.muted } })) }],
     })(t);
     op.yAxis = { ...op.yAxis, interval: passo * 60, max: Math.ceil(maiorMin / passo) * passo * 60 };
+    // barras e rótulos numa camada acima da linha da média (ela cruzava o rótulo "68 min"); fundo da cor
+    // do cartão no rótulo para a linha passar por trás do texto
+    op.series[0].zlevel = 1;
+    op.series[0].label = { ...op.series[0].label, backgroundColor: t.surface, padding: [1, 3], borderRadius: 3 };
     linhaMedia(op, mediaDe(ops.map((e) => e.duracao_s)), t, { eixo: 'y', formatter: min, legenda: true });  // duração média das execuções
+    // legenda das cores de status (só os que aparecem), antes da média: séries vazias só para a legenda
+    const STATUS = [['success', 'Sucesso', t.positive], ['partial', 'Parcial', t.warning], ['failed', 'Falha', t.negative]]
+      .filter(([s]) => ops.some((e) => e.status === s));
+    for (const [, nome, cor] of STATUS) {
+      op.series.push({ name: nome, type: 'line', data: ops.map(() => null), symbol: 'none', silent: true, tooltip: { show: false }, itemStyle: { color: cor } });
+    }
+    op.legend = { ...op.legend, selectedMode: false,
+      data: [...STATUS.map(([, nome, cor]) => ({ name: nome, icon: 'roundRect', itemStyle: { color: cor } })), ...(op.legend?.data || [])] };
     return op;
   }, { tabela: { colunas: ['Execução', 'Modo', 'Status', 'Duração (min)'], linhas: ops.map((e) => [e.id_execucao, e.modo, e.status, Math.round(e.duracao_s / 60)]) } });
 });

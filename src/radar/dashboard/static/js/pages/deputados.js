@@ -127,9 +127,13 @@ function etiquetaUfSelecionada(inst, t, ufs) {
   inst.setOption({ graphic: [{ id: 'uf-sel', type: 'group', z: 100, children: filhos }] }, { replaceMerge: ['graphic'] });
 }
 
-// Destaques do painel ao lado do mapa: 7 maiores e 7 menores UFs (ou as regiões) na métrica escolhida,
-// com a cor da mesma escala do mapa; no modo UF, clicar num item filtra a página por aquela UF
-function desenharDestaques(itens, formatter, rotulo, metrica) {
+// Destaques do painel ao lado do mapa: maiores e menores UFs (ou as regiões) na métrica escolhida, com a
+// cor da mesma escala do mapa; no modo UF, clicar num item filtra a página por aquela UF.
+// Quantidade: no mínimo 7 + 7; o mapa é quadrado e cresce com a largura da tela, então depois de desenhar
+// o painel mede a sobra da altura do cartão e acrescenta tantos itens quantos couberem (até 13 + 13).
+let ultimosDestaques = null;
+function desenharDestaques(itens, formatter, rotulo, metrica, n = null) {
+  ultimosDestaques = [itens, formatter, rotulo, metrica];
   const el = document.getElementById('destaques-mapa');
   const vs = itens.filter((i) => i.valor !== null && i.valor !== undefined).sort((a, b) => b.valor - a.valor);
   if (!vs.length) { el.innerHTML = ''; return; }
@@ -138,16 +142,37 @@ function desenharDestaques(itens, formatter, rotulo, metrica) {
   const item = (i) => `<li>${modoMapa === 'uf' ? `<button type="button" data-uf="${fmt.escapar(i.chave)}">` : '<span>'}`
     + `<span class="barra" style="background:${cor(i.valor)}"></span>${fmt.escapar(i.nome)}${modoMapa === 'uf' ? '</button>' : '</span>'}`
     + `<span class="valor">${formatter(i.valor)}</span></li>`;
-  // 7 + 7 preenche a altura do mapa; com poucas UFs (filtro de partido) as listas não repetem itens
-  const n = Math.min(modoMapa === 'uf' ? 7 : 2, Math.ceil(vs.length / 2));
+  // com poucas UFs (filtro de partido) as listas dividem o que há, sem repetir itens
+  const metade = Math.ceil(vs.length / 2);
+  const qtd = Math.min(modoMapa === 'uf' ? (n ?? 7) : 2, metade);
   const totalDeps = itens.reduce((t, i) => t + (i.deputados || 0), 0);
   el.innerHTML = `<p class="painel-mapa__nota">${fmt.escapar(rotulo)} · ${fmt.num(totalDeps)} deputados${selPartido.value ? ` do ${fmt.escapar(selPartido.value)}` : ''}</p>`
-    + `<div><h3>Maiores</h3><ol>${vs.slice(0, n).map(item).join('')}</ol></div>`
-    + `<div><h3>Menores</h3><ol>${vs.slice(Math.max(n, vs.length - n)).reverse().map(item).join('')}</ol></div>`;
+    + `<div><h3>Maiores</h3><ol>${vs.slice(0, qtd).map(item).join('')}</ol></div>`
+    + `<div><h3>Menores</h3><ol>${vs.slice(Math.max(qtd, vs.length - qtd)).reverse().map(item).join('')}</ol></div>`;
   el.querySelectorAll('button[data-uf]').forEach((b) => b.addEventListener('click', () => {
     selUf.value = selUf.value === b.dataset.uf ? '' : b.dataset.uf; aplicar();
   }));
+  if (n === null && modoMapa === 'uf' && qtd < Math.min(13, metade)) {
+    const extra = Math.min(Math.min(13, metade) - qtd, sobraEmPares(el));
+    if (extra > 0) desenharDestaques(itens, formatter, rotulo, metrica, qtd + extra);
+  }
 }
+// quantos pares de itens (um em cada lista) cabem na sobra do cartão; 0 quando o painel está embaixo do
+// mapa (tela estreita), onde o cartão cresce com o conteúdo e não há sobra
+function sobraEmPares(el) {
+  const card = el.closest('.card'); const li = el.querySelector('li');
+  if (!card || !li) return 0;
+  const fim = card.getBoundingClientRect().bottom - parseFloat(getComputedStyle(card).paddingBottom);
+  const altura = li.getBoundingClientRect().height + 2;  // + gap da lista
+  return Math.max(0, Math.floor((fim - el.getBoundingClientRect().bottom) / (2 * altura)));
+}
+// a largura da tela muda o tamanho do mapa: recalcula a quantidade
+let esperaResize;
+window.addEventListener('resize', () => {
+  clearTimeout(esperaResize);
+  esperaResize = setTimeout(() => { if (ultimosDestaques) desenharDestaques(...ultimosDestaques); }, 200);
+});
+
 
 let ultimoCliqueMapa = 0;
 function desenharMapa() {

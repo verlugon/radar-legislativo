@@ -14,7 +14,7 @@ function temaAtual() {
   const t = {
     text: css('--text'), muted: css('--text-muted'), grid: css('--chart-grid'), axis: css('--chart-axis'),
     surface: css('--surface'), border: css('--border'), accent: css('--accent'), soft: css('--accent-soft'),
-    positive: css('--positive'), negative: css('--negative'), warning: css('--warning'),
+    positive: css('--positive'), negative: css('--negative'), warning: css('--warning'), warningChart: css('--warning-chart') || css('--warning'),
   };
   return {
     t,

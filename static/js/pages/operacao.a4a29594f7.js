@@ -1,7 +1,7 @@
 // Operação e Qualidade: execuções, banco, cobertura, funil, rejeições e custos de IA.
 import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados } from '../data.4fb3031e8e.js';
-import { barras, montar, rosca, linhaMedia, mediaDe } from '../charts.fc893b48d8.js';
+import { barras, montar, rosca, linhaMedia, mediaDe } from '../charts.7af8099ed3.js';
 import { badgeStatus, Tabela } from '../ui.6a7de658b0.js';
 import * as fmt from '../format.20a0ca273f.js';
 
@@ -19,7 +19,7 @@ await seguro(document.getElementById('graf-execucoes'), async () => {
   montar(limpa('graf-execucoes'), (t) => {
     const op = barras({
       categorias: ops.map((e) => `#${e.id_execucao}`), formatter: min, rotulo: true,
-      series: [{ name: 'Duração', data: ops.map((e) => ({ value: e.duracao_s, itemStyle: { color: { success: t.positive, partial: t.warning, failed: t.negative }[e.status] || t.muted } })) }],
+      series: [{ name: 'Duração', data: ops.map((e) => ({ value: e.duracao_s, itemStyle: { color: { success: t.positive, partial: t.warningChart, failed: t.negative }[e.status] || t.muted } })) }],
     })(t);
     op.yAxis = { ...op.yAxis, interval: passo * 60, max: Math.ceil(maiorMin / passo) * passo * 60 };
     // barras e rótulos numa camada acima da linha da média (ela cruzava o rótulo "68 min"); fundo da cor
@@ -28,7 +28,7 @@ await seguro(document.getElementById('graf-execucoes'), async () => {
     op.series[0].label = { ...op.series[0].label, backgroundColor: t.surface, padding: [1, 3], borderRadius: 3 };
     linhaMedia(op, mediaDe(ops.map((e) => e.duracao_s)), t, { eixo: 'y', formatter: min, legenda: true });  // duração média das execuções
     // legenda das cores de status (só os que aparecem), antes da média: séries vazias só para a legenda
-    const STATUS = [['success', 'Sucesso', t.positive], ['partial', 'Parcial', t.warning], ['failed', 'Falha', t.negative]]
+    const STATUS = [['success', 'Sucesso', t.positive], ['partial', 'Parcial', t.warningChart], ['failed', 'Falha', t.negative]]
       .filter(([s]) => ops.some((e) => e.status === s));
     for (const [, nome, cor] of STATUS) {
       op.series.push({ name: nome, type: 'line', data: ops.map(() => null), symbol: 'none', silent: true, tooltip: { show: false }, itemStyle: { color: cor } });

@@ -46,7 +46,12 @@
 .painel-mapa__destaques .valor { font-variant-numeric: tabular-nums; font-weight: 600; }
 .painel-mapa__destaques .barra { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
 .painel-mapa__nota { font-size: var(--fs-xs); color: var(--text-muted); margin: 0; }
-@media (max-width: 1280px) { .painel-mapa { grid-column: span 12; order: -1; } }  /* tela estreita: filtros antes do mapa */
+@media (max-width: 1280px) {
+  .painel-mapa { grid-column: span 12; order: -1; }  /* tela estreita: filtros antes do mapa */
+  /* a lista de maiores/menores (7 + 7) é preenchida pelo JS: reservar a altura final evita que o painel
+     cresça depois do carregamento e empurre o mapa para baixo (Lighthouse, CLS 0,25 no celular) */
+  .painel-mapa__destaques { min-height: 556px; }
+}
 /* cresce o pouco que falta para o rodapé ("Ver dados em tabela") alinhar com o card vizinho, cujo
    subtítulo ocupa mais linhas; o teto evita esticar quando a tabela do vizinho é aberta */
 .chart--estica { flex: 1 0 auto; }

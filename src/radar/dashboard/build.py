@@ -19,6 +19,7 @@ from typing import Any
 
 import yaml
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markupsafe import Markup, escape
 from sqlalchemy import Engine, text
 
 from radar import __version__
@@ -207,13 +208,51 @@ def copiar_static(out_dir: Path) -> dict[str, str]:
     return mapa
 
 
+def _ler_dataset(caminho: Path) -> list[dict]:
+    """Linhas de um `data/*.json` já gravado (formato normal ou colunar; sem partes)."""
+    if not caminho.exists():
+        return []
+    doc = json.loads(caminho.read_text(encoding="utf-8"))
+    dados, colunas = doc.get("dados") or [], doc.get("meta", {}).get("colunas")
+    return [dict(zip(colunas, linha, strict=True)) for linha in dados] if colunas else list(dados)
+
+
+def _num(v: int) -> str:
+    return f"{v:,}".replace(",", ".")
+
+
+def texto_lotes(lotes: list[dict]) -> Markup:
+    """Mesmo texto de `textoLotes` (ui.js): a nota nasce no HTML e o JS só a confirma."""
+    por_dia: dict[str, list[dict]] = {}
+    for lote in lotes:
+        por_dia.setdefault(str(lote["data"])[:10], []).append(lote)
+    partes = []
+    for dia, ls in por_dia.items():
+        total = sum(int(x["qtd"]) for x in ls)
+        quem = "; ".join(f"{escape(x['nome'])} ({escape(x['sigla_partido'])}-{escape(x['sigla_uf'])}), "
+                         f"{_num(int(x['qtd']))}" for x in ls)  # fmt: skip
+        sujeito = "um deputado protocolou" if len(ls) == 1 else f"{len(ls)} deputados protocolaram"
+        a, m, d = dia.split("-")
+        partes.append(f"Em {d}/{m}/{a}, {sujeito} {_num(total)} projetos num só dia — {quem}. "
+                      "O pico é real (conferido na API da Câmara), não erro de dados.")  # fmt: skip
+    return Markup(" ".join(partes))
+
+
+def notas_estaticas(data_dir: Path) -> dict[str, Markup]:
+    """Notas de divergência que não dependem de filtro: geradas no build, já no lugar (sem o
+    deslocamento de layout que a inserção pelo JS depois do carregamento causava — Lighthouse/CLS)."""
+    lotes = _ler_dataset(data_dir / "lotes_autoria.json")
+    return {"lotes": texto_lotes(lotes) if lotes else Markup("")}
+
+
 def renderizar(out_dir: Path, cfg: dict, assets: dict[str, str]) -> list[str]:
     env = Environment(
         loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html", "j2"]),
         trim_blocks=True, lstrip_blocks=True,
     )  # fmt: skip
     env.globals.update(cfg=cfg, asset=lambda rel: assets[rel], echarts=ECHARTS,
-                       ano=datetime.now().year, **carregar_glossario())  # fmt: skip
+                       ano=datetime.now().year, notas=notas_estaticas(out_dir / "data"),
+                       **carregar_glossario())  # fmt: skip
     geradas = []
     for pagina in cfg["paginas"]:
         tpl = env.get_template(f"pages/{pagina['slug']}.html.j2")

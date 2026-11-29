@@ -80,7 +80,7 @@ proposições). O histórico completo está no painel **Operação e Qualidade**
 - **n8n:** já existente na VPS; orquestra a carga, os alertas e o e-mail. Ver [automação](automacao.md).
 - **Backup:** `pg_dump` diário às 03:00 (7 diários + 4 semanais) e teste mensal de restauração.
 - **Publicação:** o runner envia o site ao GitHub com uma *deploy key* de escrita restrita a este repositório.
-- **Qualidade de código:** 310 testes (unitários e de integração com PostgreSQL + pgvector no CI), `ruff`,
+- **Qualidade de código:** mais de 300 testes (unitários e de integração com PostgreSQL + pgvector no CI), `ruff`,
   *pre-commit* com detecção de segredos e GitHub Actions a cada envio.
 
 ## Tecnologias

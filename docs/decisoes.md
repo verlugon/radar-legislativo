@@ -90,5 +90,5 @@ um clique a menos de 0,7 s do anterior. → Controles que ligam/desligam algo pr
 toque.
 
 **Qualidade de engenharia.**
-310 testes (unitários e de integração com PostgreSQL + pgvector no CI), `ruff`, *pre-commit* com detecção de
+Mais de 300 testes (unitários e de integração com PostgreSQL + pgvector no CI), `ruff`, *pre-commit* com detecção de
 segredos, nenhuma chave no repositório (`.env` fora do Git) e histórico de commits por marco (M0 a M7).

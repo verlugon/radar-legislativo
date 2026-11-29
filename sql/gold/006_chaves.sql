@@ -38,3 +38,16 @@ SELECT gold._criar_fk('ponte_bloco_partido', 'fk_pbloco_bloco',
        'FOREIGN KEY (id_bloco) REFERENCES gold.dim_bloco (id_bloco)');
 SELECT gold._criar_fk('ponte_bloco_partido', 'fk_pbloco_partido',
        'FOREIGN KEY (id_partido) REFERENCES gold.dim_partido (id_partido)');
+
+-- órgãos e frentes (M7, passo 2): dim_orgao com a lista completa da API (+ "não cadastrado na API")
+-- e dim_frente com as frentes de legislaturas anteriores
+SELECT gold._criar_fk('fato_tramitacao', 'fk_ftram_orgao',
+       'FOREIGN KEY (id_orgao) REFERENCES gold.dim_orgao (id_orgao)');
+SELECT gold._criar_fk('fato_votacao', 'fk_fvotacao_orgao',
+       'FOREIGN KEY (id_orgao) REFERENCES gold.dim_orgao (id_orgao)');
+SELECT gold._criar_fk('fato_evento', 'fk_fevento_orgao',
+       'FOREIGN KEY (id_orgao_principal) REFERENCES gold.dim_orgao (id_orgao)');
+SELECT gold._criar_fk('ponte_orgao_membro', 'fk_porgao_orgao',
+       'FOREIGN KEY (id_orgao) REFERENCES gold.dim_orgao (id_orgao)');
+SELECT gold._criar_fk('ponte_frente_membro', 'fk_pfrente_frente',
+       'FOREIGN KEY (id_frente) REFERENCES gold.dim_frente (id_frente)');

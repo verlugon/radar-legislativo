@@ -100,7 +100,7 @@ custo, recria os marts e publica os painéis. Detalhes em **[arquitetura](docs/a
 | Banco com ≥ 30 dias de dados | ~5 meses na produção; [cópia de leitura no Supabase](docs/acesso_ao_banco.md) |
 | Workflow n8n exportado + print | `n8n/workflows/` + [automação](docs/automacao.md) |
 | Documentação técnica (diagrama, modelo, decisões, prompts) | [docs/](docs/README.md) |
-| Apresentação executiva | [docs/pitch/](docs/pitch/roteiro.md) — 6 slides e roteiro de fala |
+| Apresentação executiva | [slides em PDF](docs/pitch/Radar_Legislativo_pitch.pdf) e [roteiro de fala](docs/pitch/roteiro.md) |
 
 ## Como rodar
 

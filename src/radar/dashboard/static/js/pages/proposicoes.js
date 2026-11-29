@@ -13,14 +13,15 @@ const passa = (tema) => !filtro.temas.length || filtro.temas.includes(tema);
 
 // ------------------------------------------------------------------ filtro de temas (chips)
 const caixa = document.getElementById('filtro-temas');
+// Os botões já vêm no HTML (gerados no build, sem deslocamento de layout); aqui só estado e eventos.
+const botoesTema = [...caixa.querySelectorAll('button[data-tema]')];
+botoesTema.forEach((b) => b.addEventListener('click', () => {
+  const t = b.dataset.tema;
+  const temas = filtro.temas.includes(t) ? filtro.temas.filter((x) => x !== t) : [...filtro.temas, t];
+  filtro = estado.gravar({ temas });
+}));
 function desenharFiltro() {
-  caixa.innerHTML = nomesTemas.map((t) => `<button type="button" class="btn" aria-pressed="${filtro.temas.includes(t)}" data-tema="${fmt.escapar(t)}">
-    <span class="chip__dot" style="background:${corTema(t)}"></span>${fmt.escapar(t)}</button>`).join('');
-  caixa.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-    const t = b.dataset.tema;
-    const temas = filtro.temas.includes(t) ? filtro.temas.filter((x) => x !== t) : [...filtro.temas, t];
-    filtro = estado.gravar({ temas });
-  }));
+  botoesTema.forEach((b) => b.setAttribute('aria-pressed', String(filtro.temas.includes(b.dataset.tema))));
 }
 document.getElementById('limpar-temas').addEventListener('click', () => { filtro = estado.gravar({ temas: [] }); });
 desenharFiltro();

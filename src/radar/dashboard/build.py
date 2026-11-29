@@ -245,6 +245,14 @@ def notas_estaticas(data_dir: Path) -> dict[str, Markup]:
     return {"lotes": texto_lotes(lotes) if lotes else Markup("")}
 
 
+def temas_do_filtro(data_dir: Path) -> list[dict]:
+    """Temas (nome, cor) de data/meta.json, na ordem do painel: viram os chips do filtro já no HTML."""
+    caminho = data_dir / "meta.json"
+    if not caminho.exists():
+        return []
+    return json.loads(caminho.read_text(encoding="utf-8"))["dados"].get("temas", [])
+
+
 def renderizar(out_dir: Path, cfg: dict, assets: dict[str, str]) -> list[str]:
     env = Environment(
         loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html", "j2"]),
@@ -253,6 +261,7 @@ def renderizar(out_dir: Path, cfg: dict, assets: dict[str, str]) -> list[str]:
     env.globals.update(cfg=cfg, asset=lambda rel: assets[rel], echarts=ECHARTS,
                        ano=datetime.now().year, notas=notas_estaticas(out_dir / "data"),
                        **carregar_glossario())  # fmt: skip
+    env.globals["temas_filtro"] = temas_do_filtro(out_dir / "data")
     geradas = []
     for pagina in cfg["paginas"]:
         tpl = env.get_template(f"pages/{pagina['slug']}.html.j2")

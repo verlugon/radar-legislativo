@@ -23,6 +23,7 @@ DDL = (
     "gold/003_pontes.sql",
     "gold/004_ia.sql",
     "gold/005_funcoes.sql",
+    "gold/006_chaves.sql",  # FKs do modelo estrela (M7)
 )
 CARGAS = ("gold/010_load_dimensoes.sql", "gold/020_load_fatos.sql", "gold/030_load_pontes.sql")
 TEMAS = RAIZ_PROJETO / "config" / "temas.yaml"
@@ -35,6 +36,12 @@ INTEGRIDADE = {
     "pauta_sem_proposicao": "SELECT count(*) FROM gold.fato_pauta_item p LEFT JOIN gold.fato_proposicao f USING (id_proposicao) WHERE p.id_proposicao > 0 AND f.id_proposicao IS NULL",
     "presenca_sem_deputado": "SELECT count(*) FROM gold.fato_presenca_evento p WHERE NOT EXISTS (SELECT 1 FROM gold.dim_deputado d WHERE d.id_deputado = p.id_deputado)",
     "autor_deputado_sem_dimensao": "SELECT count(*) FROM gold.ponte_proposicao_autor a WHERE a.id_deputado IS NOT NULL AND NOT EXISTS (SELECT 1 FROM gold.dim_deputado d WHERE d.id_deputado = a.id_deputado)",
+    # registros que a carga deixou de fora por não terem par (FKs do 006_chaves.sql)
+    "voto_silver_sem_votacao": "SELECT count(*) FROM silver.votos s WHERE NOT EXISTS (SELECT 1 FROM gold.fato_votacao f WHERE f.id_votacao = s.id_votacao)",
+    "orientacao_silver_sem_votacao": "SELECT count(*) FROM silver.votacoes_orientacoes s WHERE NOT EXISTS (SELECT 1 FROM gold.fato_votacao f WHERE f.id_votacao = s.id_votacao)",
+    "pauta_silver_sem_evento": "SELECT count(*) FROM silver.eventos_pauta s WHERE NOT EXISTS (SELECT 1 FROM gold.fato_evento f WHERE f.id_evento = s.id_evento)",
+    "presenca_silver_sem_evento": "SELECT count(*) FROM silver.eventos_deputados s WHERE NOT EXISTS (SELECT 1 FROM gold.fato_evento f WHERE f.id_evento = s.id_evento)",
+    "bloco_partido_silver_sem_bloco": "SELECT count(*) FROM silver.blocos_partidos s WHERE NOT EXISTS (SELECT 1 FROM gold.dim_bloco d WHERE d.id_bloco = s.id_bloco)",
     "deputado_com_mais_de_uma_versao_atual": "SELECT count(*) FROM (SELECT id_deputado FROM gold.dim_deputado WHERE atual GROUP BY 1 HAVING count(*) > 1) x",
 }
 

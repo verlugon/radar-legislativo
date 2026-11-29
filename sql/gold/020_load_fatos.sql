@@ -111,7 +111,9 @@ ON CONFLICT (id_votacao) DO UPDATE SET
 INSERT INTO gold.fato_orientacao
 SELECT id_votacao, sigla_partido_bloco, orientacao_voto, cod_tipo_lideranca,
        sigla_partido_bloco ILIKE 'Governo%'
-FROM silver.votacoes_orientacoes
+FROM silver.votacoes_orientacoes o
+-- só orientações de votações que estão na Gold (FK fk_forient_votacao; as demais aparecem na integridade)
+WHERE EXISTS (SELECT 1 FROM gold.fato_votacao f WHERE f.id_votacao = o.id_votacao)
 ON CONFLICT (id_votacao, sigla_partido_bloco) DO UPDATE SET
     orientacao_voto = EXCLUDED.orientacao_voto, tipo_lideranca = EXCLUDED.tipo_lideranca,
     eh_governo = EXCLUDED.eh_governo;
@@ -203,6 +205,8 @@ FROM silver.eventos_pauta p
 LEFT JOIN silver.eventos e USING (id_evento)
 LEFT JOIN gold.fato_proposicao fp USING (id_proposicao)
 LEFT JOIN gold.dim_tema t ON t.nome = fp.tema_ia
+-- só itens de eventos que estão na Gold (FK fk_fpauta_evento)
+WHERE EXISTS (SELECT 1 FROM gold.fato_evento f WHERE f.id_evento = p.id_evento)
 ON CONFLICT (id_evento, ordem, id_proposicao) DO UPDATE SET
     data = EXCLUDED.data, regime = EXCLUDED.regime, titulo = EXCLUDED.titulo, id_relator = EXCLUDED.id_relator,
     situacao_item = EXCLUDED.situacao_item, tema_ia = EXCLUDED.tema_ia, critico = EXCLUDED.critico;
@@ -212,6 +216,8 @@ INSERT INTO gold.fato_presenca_evento
 SELECT d.id_evento, d.id_deputado, (e.data_hora_inicio AT TIME ZONE 'America/Sao_Paulo')::date, d.sigla_partido
 FROM silver.eventos_deputados d
 LEFT JOIN silver.eventos e USING (id_evento)
+-- só presenças de eventos que estão na Gold (FK fk_fpres_evento)
+WHERE EXISTS (SELECT 1 FROM gold.fato_evento f WHERE f.id_evento = d.id_evento)
 ON CONFLICT (id_evento, id_deputado) DO UPDATE SET data = EXCLUDED.data, sigla_partido = EXCLUDED.sigla_partido;
 
 -- ---------------------------------------------------------------- fato_discurso

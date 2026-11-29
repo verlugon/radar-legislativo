@@ -34,4 +34,5 @@ INSERT INTO gold.ponte_bloco_partido
 SELECT b.id_bloco, p.id_partido, b.sigla_partido
 FROM silver.blocos_partidos b
 JOIN LATERAL (SELECT max(id_partido) AS id_partido FROM gold.dim_partido d WHERE d.sigla = b.sigla_partido) p ON p.id_partido IS NOT NULL
+WHERE EXISTS (SELECT 1 FROM gold.dim_bloco d WHERE d.id_bloco = b.id_bloco)  -- FK fk_pbloco_bloco
 ON CONFLICT (id_bloco, id_partido) DO UPDATE SET sigla_partido = EXCLUDED.sigla_partido;

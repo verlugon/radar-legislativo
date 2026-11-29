@@ -119,6 +119,15 @@ ORDER BY sigla, cod
 ON CONFLICT (sigla_tipo) DO UPDATE SET nome = EXCLUDED.nome, descricao = EXCLUDED.descricao,
     peso_relevancia = EXCLUDED.peso_relevancia;
 
+-- Garantia para a FK fk_fprop_tipo: uma sigla nova que a API ainda não lista nas referências entra como
+-- "não catalogada" (peso padrão) em vez de travar a carga de fato_proposicao
+INSERT INTO gold.dim_tipo_proposicao (sigla_tipo, nome, descricao, peso_relevancia)
+SELECT DISTINCT p.sigla_tipo, p.sigla_tipo, 'Tipo não catalogado nas referências da API', 0.20
+FROM silver.proposicoes p
+WHERE p.sigla_tipo IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM gold.dim_tipo_proposicao d WHERE d.sigla_tipo = p.sigla_tipo)
+ON CONFLICT (sigla_tipo) DO NOTHING;
+
 INSERT INTO gold.dim_frente (id_frente, titulo, id_legislatura, situacao, keywords, id_coordenador)
 SELECT id_frente, titulo, id_legislatura, situacao, keywords, id_coordenador
 FROM silver.frentes

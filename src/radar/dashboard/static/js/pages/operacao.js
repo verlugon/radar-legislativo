@@ -40,29 +40,106 @@ await seguro(document.getElementById('graf-execucoes'), async () => {
 });
 
 await seguro(document.getElementById('graf-banco'), async () => {
-  const tam = await dados('tamanho_schemas');
-  // rótulos ao lado da rosca: camada, tamanho e % do banco, com linha-guia
+  const lidos = await dados('tamanho_schemas');
+  // ops (a camada pequena) primeiro: a rosca começa no alto e vai no sentido horário, então ops e bronze
+  // ficam à direita e gold e silver à esquerda — dois rótulos de cada lado
+  const tam = [...lidos.filter((s) => s.schema === 'ops'), ...lidos.filter((s) => s.schema !== 'ops')];
   const totalMb = tam.reduce((a, s) => a + s.tamanho_mb, 0);
   const pcts = fmt.pctsExatos(tam.map((s) => s.tamanho_mb));
+  const porNome = Object.fromEntries(tam.map((s, i) => [s.schema, i]));
+  // acima de 400 MB, em GB com 2 casas (1 GB = 1.024 MB, como o PostgreSQL); abaixo, em MB
+  const tamanho = (mb) => (mb > 400
+    ? `${(mb / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} GB`
+    : `${fmt.num1(mb)} MB`);
+  // lado (direita/esquerda) e posição vertical de cada fatia, pelo ângulo do meio dela (início no alto,
+  // sentido horário); em cada lado os rótulos ocupam as mesmas "linhas", de cima para baixo
+  const lados = (() => {
+    let acc = 0;
+    const meios = tam.map((s) => { const a = acc + s.tamanho_mb / totalMb / 2; acc += s.tamanho_mb / totalMb; return a * 2 * Math.PI; });
+    const itens = meios.map((m, i) => ({ i, direita: Math.sin(m) >= 0, altura: -Math.cos(m) }));
+    const linha = {};
+    for (const lado of [true, false]) {
+      itens.filter((x) => x.direita === lado).sort((a, b) => a.altura - b.altura).forEach((x, k) => { linha[x.i] = k; });
+    }
+    const n = Math.max(...[true, false].map((lado) => itens.filter((x) => x.direita === lado).length));
+    const direita = Object.fromEntries(itens.map((x) => [x.i, x.direita]));
+    return { linha, n, direita, meios };
+  })();
+  // largura do rótulo de uma linha ("silver  23,23%  0,49 GB"): nome em negrito 13 px, o resto em 12 px
+  const medidor = document.createElement('canvas').getContext('2d');
+  const larguraRotulo = (texto) => {
+    const fam = getComputedStyle(document.body).fontFamily;
+    const [nome, ...resto] = String(texto).replace(/\{\w+\|([^}]*)\}/g, '$1').split('  ');  // sem as marcas {n|…}
+    medidor.font = `700 13px ${fam}`; const a = medidor.measureText(nome).width;
+    medidor.font = `12px ${fam}`; return a + medidor.measureText(`  ${resto.join('  ')}`).width;
+  };
+  // Dois arranjos, escolhidos pela largura do card (e refeitos ao redimensionar):
+  // - largo: rótulos acima e abaixo do anel, um por canto, numa linha só (camada · % · tamanho): os da
+  //   esquerda junto à borda esquerda, os da direita junto à direita, os de cima na mesma altura entre si e
+  //   os de baixo também; linhas-guia curtas, sem cruzar o anel;
+  // - estreito (celular, < 320 px): rosca em cima e, embaixo, a lista camada · tamanho · % (em ordem de tamanho).
+  const arranjo = (t, largo, w = 0, h = 0) => {
+    if (!largo) {
+      return {
+        legend: { show: true, orient: 'vertical', left: 'center', bottom: 4, itemGap: 10, itemWidth: 12, itemHeight: 12,
+          icon: 'roundRect', selectedMode: false, data: lidos.map((s) => s.schema),
+          formatter: (nome) => { const k = porNome[nome]; return `{n|${nome}}{v|${tamanho(tam[k].tamanho_mb)} · ${pcts[k]}}`; },
+          textStyle: { rich: { n: { width: 64, fontWeight: 700, color: t.text, fontSize: 13 }, v: { color: t.muted, fontSize: 13 } } } },
+        title: { top: '29%' },
+        series: [{ center: ['50%', '36%'], radius: ['42%', '64%'], label: { show: false }, labelLine: { show: false }, labelLayout: null }],
+      };
+    }
+    // anel o maior possível, deixando ~44 px acima e abaixo para as faixas de rótulos
+    const r = Math.max(50, Math.min(w * 0.36, (h - 120) / 2));
+    const cy = h / 2;
+    const yTopo = cy - r - 30; const yBase = cy + r + 30;
+    // linha 0 de cada lado = faixa de cima, a última = faixa de baixo (as do meio, se houver, entre as duas)
+    const yDaLinha = (k) => (lados.n === 1 ? yBase : yTopo + ((yBase - yTopo) * k) / (lados.n - 1));
+    return {
+      legend: { show: false },
+      title: { top: 'middle' },
+      series: [{
+        center: ['50%', '50%'], radius: [Math.round(r * 0.66), Math.round(r)],
+        label: { show: true, position: 'outside', alignTo: 'none',
+          formatter: (p) => `{n|${p.name}}  {p|${pcts[p.dataIndex]}}  {v|${tamanho(p.value)}}`,
+          rich: { n: { fontWeight: 700, color: t.text, fontSize: 13 }, p: { color: t.text, fontSize: 12 }, v: { color: t.muted, fontSize: 12 } } },
+        labelLine: { show: true, smooth: false, lineStyle: { color: t.muted } },
+        labelLayout: (p) => {
+          const i = p.dataIndex; const direita = lados.direita[i];
+          const y = yDaLinha(lados.linha[i]); const emCima = y < cy;
+          // linha-guia: sai do meio da fatia, vai na vertical (por fora do anel) até a borda do rótulo e,
+          // se a fatia estiver mais para o centro que o rótulo, segue na horizontal até a ponta dele
+          const m = lados.meios[i]; const cx = w / 2;
+          const x1 = cx + (r + 3) * Math.sin(m); const y1 = cy - (r + 3) * Math.cos(m);
+          const yBorda = emCima ? y + 10 : y - 10;
+          const larg = larguraRotulo(p.text);
+          const ponta = direita ? w - 8 - larg : 8 + larg;  // ponta do rótulo voltada para o centro
+          const x3 = direita ? Math.max(x1, ponta) : Math.min(x1, ponta);  // fatia sob o rótulo: só a vertical
+          return { x: direita ? w - 8 : 8, y, align: direita ? 'right' : 'left', verticalAlign: 'middle',
+                   labelLinePoints: [[x1, y1], [x1, yBorda], [x3, yBorda]] };
+        },
+      }],
+    };
+  };
+  let largoAtual = null;
   montar(limpa('graf-banco'), (t) => {
+    largoAtual = null;
     const op = rosca({ itens: tam.map((s) => ({ name: s.schema, value: s.tamanho_mb, itemStyle: COR_CAMADA[s.schema] ? { color: COR_CAMADA[s.schema] } : undefined })),
-                       formatter: (v) => `${fmt.num1(v)} MB` })(t);
-    // card estreito e alto (ao lado do Funil): rosca em cima e, embaixo, a lista camada · tamanho · % —
-    // os rótulos ao redor do anel ficavam por cima dele nessa largura
-    op.series[0].label = { show: false };
-    op.series[0].labelLine = { show: false };
-    op.series[0].center = ['50%', '36%'];
-    op.series[0].radius = ['42%', '64%'];
-    op.title = { text: `${fmt.num1(totalMb)} MB`, subtext: 'total', left: 'center', top: '29%', itemGap: 4,
+                       formatter: tamanho })(t);
+    op.series[0].avoidLabelOverlap = false;  // a posição dos rótulos é a das linhas acima
+    op.title = { text: tamanho(totalMb), subtext: 'total', left: 'center', top: '29%', itemGap: 4,
       textStyle: { fontSize: 18, fontWeight: 700, color: t.text }, subtextStyle: { color: t.muted, fontSize: 12 } };
-    const porNome = Object.fromEntries(tam.map((s, i) => [s.schema, i]));
-    op.legend = { show: true, orient: 'vertical', left: 'center', bottom: 4, itemGap: 10, itemWidth: 12, itemHeight: 12,
-      icon: 'roundRect', selectedMode: false,
-      formatter: (nome) => { const k = porNome[nome]; return `{n|${nome}}{v|${fmt.num1(tam[k].tamanho_mb)} MB · ${pcts[k]}}`; },
-      textStyle: { rich: { n: { width: 64, fontWeight: 700, color: t.text, fontSize: 13 }, v: { color: t.muted, fontSize: 13 } } } };
+    const a = arranjo(t, false);
+    op.legend = a.legend; op.series[0] = { ...op.series[0], ...a.series[0] };
     return op;
-  },
-    { tabela: { colunas: ['Schema', 'Tabelas', 'MB'], linhas: tam.map((s) => [s.schema, s.tabelas, fmt.num1(s.tamanho_mb)]) } });
+  }, {
+    tabela: { colunas: ['Schema', 'Tabelas', 'MB'], linhas: lidos.map((s) => [s.schema, s.tabelas, fmt.num1(s.tamanho_mb)]) },
+    // depois do desenho e a cada redimensionamento: no modo largo o raio acompanha a largura
+    depois: (inst, t) => {
+      const largo = inst.getWidth() >= 320;
+      if (largo || largo !== largoAtual) { largoAtual = largo; inst.setOption(arranjo(t, largo, inst.getWidth(), inst.getHeight())); }
+    },
+  });
 });
 
 // Cobertura dos endpoints: a grade nasce no HTML (build.py, grade_cobertura), sem deslocamento de layout.

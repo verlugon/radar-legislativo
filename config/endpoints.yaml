@@ -529,7 +529,8 @@ endpoints:
   frequencia: semanal
   chave:
   - id
-  janela: *id003
+  observacao: Sem janela de datas (M7). Com dataInicio/dataFim a API devolve só os órgãos criados
+    no período e ficavam de fora Plenário, Mesa e comissões permanentes; sem filtro vêm ~1.700.
 - nome: orgaos_detalhe
   path: /orgaos/{id}
   grupo: orgaos

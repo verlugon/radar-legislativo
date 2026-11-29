@@ -108,6 +108,22 @@ ON CONFLICT (id_orgao) DO UPDATE SET
     cod_tipo_orgao = EXCLUDED.cod_tipo_orgao, data_inicio = EXCLUDED.data_inicio,
     data_fim = EXCLUDED.data_fim, casa = EXCLUDED.casa;
 
+-- Garantia para as FKs de órgão: um órgão citado por tramitação, votação, evento ou membro que a lista
+-- da API não trouxe entra com id e sigla, marcado "não cadastrado na API"; quando a lista o trouxer, a
+-- carga acima sobrescreve com os dados completos
+INSERT INTO gold.dim_orgao (id_orgao, sigla, nome)
+SELECT DISTINCT ON (r.id_orgao) r.id_orgao, r.sigla, coalesce(r.nome, r.sigla) || ' (não cadastrado na API)'
+FROM (
+    SELECT id_orgao, sigla_orgao AS sigla, NULL::text AS nome FROM silver.proposicoes_tramitacoes
+    UNION ALL SELECT id_orgao, sigla_orgao, NULL FROM silver.votacoes
+    UNION ALL SELECT id_orgao, sigla_orgao, nome_orgao FROM silver.eventos_orgaos
+    UNION ALL SELECT id_orgao, NULL, NULL FROM silver.orgaos_membros
+) r
+WHERE r.id_orgao IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM gold.dim_orgao d WHERE d.id_orgao = r.id_orgao)
+ORDER BY r.id_orgao, (r.nome IS NULL), (r.sigla IS NULL)
+ON CONFLICT (id_orgao) DO NOTHING;
+
 -- Peso de relevância por tipo (SPEC 10.7): PEC 1.0 · MPV 0.9 · PLP 0.8 · PL 0.6 · PDL 0.5 · demais 0.2.
 INSERT INTO gold.dim_tipo_proposicao (sigla_tipo, nome, descricao, peso_relevancia)
 SELECT DISTINCT ON (sigla) sigla, nome, descricao,
@@ -134,6 +150,16 @@ FROM silver.frentes
 ON CONFLICT (id_frente) DO UPDATE SET
     titulo = EXCLUDED.titulo, id_legislatura = EXCLUDED.id_legislatura, situacao = EXCLUDED.situacao,
     keywords = EXCLUDED.keywords, id_coordenador = EXCLUDED.id_coordenador;
+
+-- Frentes de legislaturas anteriores: a lista da API vem só da legislatura atual, mas a lista de frentes
+-- de cada deputado traz também as antigas (título e legislatura). Completa a dimensão sem novas chamadas.
+INSERT INTO gold.dim_frente (id_frente, titulo, id_legislatura)
+SELECT DISTINCT ON (id_frente) id_frente, titulo, id_legislatura
+FROM silver.deputados_frentes
+WHERE id_frente IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM gold.dim_frente d WHERE d.id_frente = deputados_frentes.id_frente)
+ORDER BY id_frente, atualizado_em DESC NULLS LAST
+ON CONFLICT (id_frente) DO NOTHING;
 
 INSERT INTO gold.dim_bloco (id_bloco, nome, id_legislatura)
 SELECT id_bloco, nome, id_legislatura FROM silver.blocos

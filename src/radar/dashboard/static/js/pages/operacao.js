@@ -134,7 +134,7 @@ await seguro(document.getElementById('graf-custos'), async () => {
   comPercentual('graf-custos', ls, valor, 'Custo (US$)', 'do custo total');
   const itens = c.filter((d) => d.operacao === 'resumo').reduce((a, d) => a + d.itens, 0);
   document.getElementById('kv-custos').innerHTML = `<div><dt>Total</dt><dd><strong>${usd(m.ia?.custo_total_usd || 0)}</strong></dd></div>
-    <div><dt>Resumos gerados</dt><dd>${fmt.num(itens)}</dd></div><div><dt>Modelos</dt><dd>${fmt.escapar([...new Set(c.map((d) => d.modelo))].join(', '))}</dd></div>`;
+    <div><dt>Resumos</dt><dd>${fmt.num(itens)}</dd></div><div><dt>Modelos</dt><dd>${fmt.escapar([...new Set(c.map((d) => d.modelo))].join(', '))}</dd></div>`;
 });
 
 await seguro(document.getElementById('tabela-execucoes'), async () => {

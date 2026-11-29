@@ -88,7 +88,7 @@ CREATE MATERIALIZED VIEW IF NOT EXISTS gold.mart_proposicoes_recentes AS
 SELECT p.id_proposicao, p.sigla_tipo, p.numero, p.ano, p.data_apresentacao, p.ementa,
        p.tema_ia, p.tema_ia_score, p.tema_ia_segundo, p.temas_oficiais, p.resumo_executivo,
        p.nivel_impacto, p.setores_afetados, p.relevancia_score, p.situacao,
-       coalesce(o.sigla, sp.orgao_situacao) AS orgao,          -- dim_orgao só tem os órgãos atuais
+       coalesce(o.sigla, sp.orgao_situacao) AS orgao,          -- sigla da dim_orgao; senão, a da proposição
        p.regime, p.link_camara, p.em_pauta_proximos_7d AS em_pauta, p.qtd_autores,
        p.dias_em_tramitacao, p.data_ultima_tramitacao
 FROM gold.fato_proposicao p
@@ -410,6 +410,8 @@ FROM gold.dim_frente f
 JOIN membros m ON m.id_frente = f.id_frente
 LEFT JOIN silver.deputados c ON c.id_deputado = f.id_coordenador
 LEFT JOIN top ON top.id_frente = f.id_frente
+-- só as frentes da legislatura atual: dim_frente também guarda as antigas (para a FK dos membros)
+WHERE f.id_legislatura = (SELECT max(id_legislatura) FROM silver.frentes)
 GROUP BY f.id_frente, f.titulo, c.nome, top.top_partido;
 CREATE UNIQUE INDEX IF NOT EXISTS ux_mart_articulacao ON gold.mart_articulacao (id_frente);
 

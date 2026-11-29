@@ -16,12 +16,42 @@ senha, sem ganho para quem só precisa ler os dados.
 ## Cópia de leitura para os avaliadores
 
 Para quem quiser consultar ou fazer algo com os dados, há uma **cópia da camada Gold num projeto Supabase
-separado**, na nuvem, com acesso somente leitura:
+separado**, na nuvem, com um usuário somente leitura:
 
-> **Em preparação.** O link do projeto e a conexão de leitura entram aqui quando a cópia for publicada.
+| Campo | Valor |
+|---|---|
+| Host | `aws-2-us-east-1.pooler.supabase.com` |
+| Porta | `5432` (Session pooler) |
+| Banco | `postgres` |
+| Usuário | `avaliador_radar.oioiirarsyrdifuytrue` |
+| Senha | enviada aos professores junto com a entrega (não fica no repositório) |
+| Schema | `gold` |
 
-A cópia traz as tabelas analíticas (fatos, dimensões, pontes e marts) e é atualizada sob demanda; a fonte
-oficial continua sendo o banco da VPS.
+Funciona em qualquer cliente PostgreSQL (DBeaver, psql, pgAdmin, Python). Exemplo:
+
+```bash
+psql "postgresql://avaliador_radar.oioiirarsyrdifuytrue@aws-2-us-east-1.pooler.supabase.com:5432/postgres"
+```
+
+```sql
+-- quando a cópia foi feita e qual a janela dos painéis
+SELECT * FROM gold._sobre;
+-- proposições mais relevantes, com tema e resumo da IA
+SELECT sigla_tipo, numero, ano, tema_ia, nivel_impacto, relevancia_score, resumo_executivo
+FROM gold.fato_proposicao ORDER BY relevancia_score DESC NULLS LAST LIMIT 10;
+```
+
+**O que tem na cópia:** as 22 tabelas da Gold (fatos, dimensões e pontes) com as chaves primárias e as
+chaves estrangeiras, e os 26 marts dos painéis como tabelas. Fica de fora só `proposicao_embeddings` (os
+vetores de 1.536 dimensões; o tema, o resumo e a relevância que eles produzem já estão em
+`fato_proposicao`), por isso a cópia tem 19 FKs e a produção, 20. Ocupa ~185 MB.
+
+**Proteções do usuário de leitura:** só tem permissão de `SELECT` no schema `gold`; a sessão é somente
+leitura; consultas são interrompidas depois de 60 s (o projeto está no plano gratuito); não enxerga as
+tabelas internas do Supabase. Testado: `INSERT`, `UPDATE`, `DELETE` e `CREATE` são recusados.
+
+**Atualização:** a cópia é recriada por inteiro, numa transação, com `make copia-supabase` (leva cerca de
+1 minuto). A data da última cópia está em `gold._sobre`. A fonte oficial continua sendo o banco da VPS.
 
 ## Outras formas de ver os dados sem acessar o banco
 

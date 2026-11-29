@@ -74,6 +74,31 @@ ON CONFLICT (id_proposicao, sequencia) DO UPDATE SET
     sigla_orgao = EXCLUDED.sigla_orgao, descricao_tramitacao = EXCLUDED.descricao_tramitacao,
     descricao_situacao = EXCLUDED.descricao_situacao, despacho = EXCLUDED.despacho, regime = EXCLUDED.regime;
 
+-- ---------------------------------------------------------------- fato_evento
+-- antes de fato_votacao: a votação aponta para o evento (FK fk_fvotacao_evento)
+WITH orgao AS (
+    SELECT DISTINCT ON (id_evento) id_evento, id_orgao, sigla_orgao
+    FROM silver.eventos_orgaos ORDER BY id_evento, id_orgao
+),
+pauta AS (SELECT id_evento, count(*) AS qtd FROM silver.eventos_pauta GROUP BY id_evento),
+presentes AS (SELECT id_evento, count(*) AS qtd FROM silver.eventos_deputados GROUP BY id_evento)
+INSERT INTO gold.fato_evento
+SELECT e.id_evento, (e.data_hora_inicio AT TIME ZONE 'America/Sao_Paulo')::date, e.data_hora_inicio,
+       e.data_hora_fim, o.id_orgao, o.sigla_orgao, e.descricao_tipo, e.situacao, e.descricao,
+       coalesce(e.local_camara_nome, e.local_externo), coalesce(p.qtd, 0), 0, coalesce(pr.qtd, 0),
+       e.url_registro
+FROM silver.eventos e
+LEFT JOIN orgao o USING (id_evento)
+LEFT JOIN pauta p USING (id_evento)
+LEFT JOIN presentes pr USING (id_evento)
+ON CONFLICT (id_evento) DO UPDATE SET
+    data = EXCLUDED.data, data_hora_inicio = EXCLUDED.data_hora_inicio, data_hora_fim = EXCLUDED.data_hora_fim,
+    id_orgao_principal = EXCLUDED.id_orgao_principal, sigla_orgao = EXCLUDED.sigla_orgao,
+    tipo_evento = EXCLUDED.tipo_evento, situacao = EXCLUDED.situacao, descricao = EXCLUDED.descricao,
+    local = EXCLUDED.local, qtd_itens_pauta = EXCLUDED.qtd_itens_pauta,
+    qtd_presentes = EXCLUDED.qtd_presentes, url_registro = EXCLUDED.url_registro;
+    -- qtd_itens_criticos é recalculada depois da IA (M4)
+
 -- ---------------------------------------------------------------- fato_votacao
 WITH objeto AS (                    -- prioridade: objeto > afetada > votada na tramitação > possível
     SELECT DISTINCT ON (id_votacao) id_votacao, id_proposicao
@@ -91,8 +116,13 @@ contagem AS (
     FROM silver.votos GROUP BY id_votacao
 )
 INSERT INTO gold.fato_votacao
-SELECT v.id_votacao, v.data, v.data_hora_registro, v.id_orgao, v.sigla_orgao, v.id_evento,
-       o.id_proposicao, v.aprovacao,
+SELECT v.id_votacao, v.data, v.data_hora_registro, v.id_orgao, v.sigla_orgao,
+       -- evento/proposição ainda não carregados ficam nulos (FKs); a busca de órfãos traz o que falta
+       -- e a próxima carga preenche (o ON CONFLICT atualiza as duas colunas)
+       CASE WHEN EXISTS (SELECT 1 FROM gold.fato_evento e WHERE e.id_evento = v.id_evento) THEN v.id_evento END,
+       CASE WHEN EXISTS (SELECT 1 FROM gold.fato_proposicao p WHERE p.id_proposicao = o.id_proposicao)
+            THEN o.id_proposicao END,
+       v.aprovacao,
        coalesce(c.sim, 0), coalesce(c.nao, 0), coalesce(c.outros, 0), coalesce(c.total, 0),
        v.descricao, coalesce(c.total, 0) > 0
 FROM silver.votacoes v
@@ -172,30 +202,6 @@ ON CONFLICT (chave_despesa) DO UPDATE SET
     tipo_despesa = EXCLUDED.tipo_despesa, nome_fornecedor = EXCLUDED.nome_fornecedor,
     valor_documento = EXCLUDED.valor_documento, valor_liquido = EXCLUDED.valor_liquido,
     valor_glosa = EXCLUDED.valor_glosa, url_documento = EXCLUDED.url_documento;
-
--- ---------------------------------------------------------------- fato_evento
-WITH orgao AS (
-    SELECT DISTINCT ON (id_evento) id_evento, id_orgao, sigla_orgao
-    FROM silver.eventos_orgaos ORDER BY id_evento, id_orgao
-),
-pauta AS (SELECT id_evento, count(*) AS qtd FROM silver.eventos_pauta GROUP BY id_evento),
-presentes AS (SELECT id_evento, count(*) AS qtd FROM silver.eventos_deputados GROUP BY id_evento)
-INSERT INTO gold.fato_evento
-SELECT e.id_evento, (e.data_hora_inicio AT TIME ZONE 'America/Sao_Paulo')::date, e.data_hora_inicio,
-       e.data_hora_fim, o.id_orgao, o.sigla_orgao, e.descricao_tipo, e.situacao, e.descricao,
-       coalesce(e.local_camara_nome, e.local_externo), coalesce(p.qtd, 0), 0, coalesce(pr.qtd, 0),
-       e.url_registro
-FROM silver.eventos e
-LEFT JOIN orgao o USING (id_evento)
-LEFT JOIN pauta p USING (id_evento)
-LEFT JOIN presentes pr USING (id_evento)
-ON CONFLICT (id_evento) DO UPDATE SET
-    data = EXCLUDED.data, data_hora_inicio = EXCLUDED.data_hora_inicio, data_hora_fim = EXCLUDED.data_hora_fim,
-    id_orgao_principal = EXCLUDED.id_orgao_principal, sigla_orgao = EXCLUDED.sigla_orgao,
-    tipo_evento = EXCLUDED.tipo_evento, situacao = EXCLUDED.situacao, descricao = EXCLUDED.descricao,
-    local = EXCLUDED.local, qtd_itens_pauta = EXCLUDED.qtd_itens_pauta,
-    qtd_presentes = EXCLUDED.qtd_presentes, url_registro = EXCLUDED.url_registro;
-    -- qtd_itens_criticos é recalculada depois da IA (M4)
 
 -- ---------------------------------------------------------------- fato_pauta_item
 INSERT INTO gold.fato_pauta_item

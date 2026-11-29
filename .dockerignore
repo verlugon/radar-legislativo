@@ -5,6 +5,7 @@
 !.env.example
 data
 docs
+docs_internos
 negocio
 site
 notebooks

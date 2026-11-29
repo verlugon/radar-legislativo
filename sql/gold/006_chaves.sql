@@ -51,3 +51,10 @@ SELECT gold._criar_fk('ponte_orgao_membro', 'fk_porgao_orgao',
        'FOREIGN KEY (id_orgao) REFERENCES gold.dim_orgao (id_orgao)');
 SELECT gold._criar_fk('ponte_frente_membro', 'fk_pfrente_frente',
        'FOREIGN KEY (id_frente) REFERENCES gold.dim_frente (id_frente)');
+
+-- votação → evento e proposição-objeto (M7, passo 3): com os órfãos buscados (eventos desde 2003 e
+-- proposições citadas fora da janela), a carga deixa nula a referência ainda não carregada
+SELECT gold._criar_fk('fato_votacao', 'fk_fvotacao_evento',
+       'FOREIGN KEY (id_evento) REFERENCES gold.fato_evento (id_evento)');
+SELECT gold._criar_fk('fato_votacao', 'fk_fvotacao_proposicao',
+       'FOREIGN KEY (id_proposicao_objeto) REFERENCES gold.fato_proposicao (id_proposicao)');

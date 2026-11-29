@@ -41,7 +41,7 @@ vps-sync:         ## copia infra/vps para a VPS (não executa nada lá)
 
 vps-deploy-sync:  ## copia o código do projeto para a VPS (M6; não executa nada lá)
 	rsync -av --delete --exclude='/.git' --exclude='/.venv' --exclude='/.env' --exclude='/data' \
-	  --exclude='/docs' --exclude='/negocio' --exclude='/site' --exclude='/notebooks' \
+	  --exclude='/docs' --exclude='/docs_internos' --exclude='/negocio' --exclude='/site' --exclude='/notebooks' \
 	  --exclude='__pycache__' --exclude='.*_cache' --exclude='*.raw.txt' --exclude='.coverage' \
 	  ./ $(VPS_SSH):$(VPS_DIR)/
 

@@ -65,20 +65,7 @@ await seguro(document.getElementById('graf-banco'), async () => {
     { tabela: { colunas: ['Schema', 'Tabelas', 'MB'], linhas: tam.map((s) => [s.schema, s.tabelas, fmt.num1(s.tamanho_mb)]) } });
 });
 
-await seguro(document.getElementById('grade-cobertura'), async () => {
-  const cob = await dados('cobertura');
-  const grupos = [...new Set(cob.map((c) => c.grupo))];
-  const classe = (s) => (s === 'ok' ? '' : s === 'erro' || s === 'falha' ? 'is-err' : 'is-warn');
-  // grupos em 2 colunas (o grupo grande, "referencias", ocupa a linha toda), com "ok/total" ao lado do nome
-  const grupo = (g) => {
-    const cs = cob.filter((c) => c.grupo === g); const ok = cs.filter((c) => c.status === 'ok').length;
-    return `<div class="cobertura__grupo${cs.length > 12 ? ' cobertura__grupo--largo' : ''}">
-      <div class="cobertura__nome"><span>${fmt.escapar(g)}</span><span class="muted">${ok}/${cs.length}</span></div>
-      <div class="coverage" role="list">${cs.map((c) => `<span role="listitem" class="${classe(c.status)}" title="${fmt.escapar(c.endpoint)}: ${fmt.escapar(c.status)} · ${fmt.num(c.linhas_bronze)} linhas na Bronze" aria-label="${fmt.escapar(c.endpoint)}: ${fmt.escapar(c.status)}"></span>`).join('')}</div></div>`;
-  };
-  document.getElementById('grade-cobertura').innerHTML = `<p class="cobertura__total"><strong>${m.cobertura}</strong> endpoints com status ok</p>
-    <div class="cobertura__grupos">${grupos.map(grupo).join('')}</div>`;
-});
+// Cobertura dos endpoints: a grade nasce no HTML (build.py, grade_cobertura), sem deslocamento de layout.
 
 await seguro(document.getElementById('graf-funil'), async () => {
   const f = await dados('funil_camadas');
@@ -133,8 +120,8 @@ await seguro(document.getElementById('graf-custos'), async () => {
   const valor = (v) => (v ? v.toFixed(v < 0.01 ? 4 : 2).replace('.', ',') : '0');
   comPercentual('graf-custos', ls, valor, 'Custo (US$)', 'do custo total');
   const itens = c.filter((d) => d.operacao === 'resumo').reduce((a, d) => a + d.itens, 0);
-  document.getElementById('kv-custos').innerHTML = `<dt>Total</dt><dd><strong>${usd(m.ia?.custo_total_usd || 0)}</strong></dd>
-    <dt>Resumos gerados</dt><dd>${fmt.num(itens)}</dd><dt>Modelos</dt><dd>${fmt.escapar([...new Set(c.map((d) => d.modelo))].join(', '))}</dd>`;
+  document.getElementById('kv-custos').innerHTML = `<div><dt>Total</dt><dd><strong>${usd(m.ia?.custo_total_usd || 0)}</strong></dd></div>
+    <div><dt>Resumos</dt><dd>${fmt.num(itens)}</dd></div><div><dt>Modelos</dt><dd>${fmt.escapar([...new Set(c.map((d) => d.modelo))].join(', '))}</dd></div>`;
 });
 
 await seguro(document.getElementById('tabela-execucoes'), async () => {

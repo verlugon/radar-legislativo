@@ -14,9 +14,9 @@
     try { if (localStorage.getItem('radar-cores') === 'daltonico') document.documentElement.dataset.cores = 'daltonico'; } catch (e) {}
   </script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="static/css/tokens.b12f57326f.css">
+  <link rel="stylesheet" href="static/css/tokens.2a81d63233.css">
   <link rel="stylesheet" href="static/css/layout.b090a52276.css">
-  <link rel="stylesheet" href="static/css/components.1bf47cf40b.css">
+  <link rel="stylesheet" href="static/css/components.be0eb67d80.css">
 </head>
 <body>
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -63,32 +63,80 @@
   <header class="card__head">
     <div><h2 class="card__title" id="execucoes-t">Execuções do pipeline</h2><p class="card__sub">Duração e status das últimas execuções</p></div>
 <div class="card__actions"><a class="btn" href="glossario.html#execucao" title="Ver no glossário">O que é?<span class="sr-only"> Execuções do pipeline no glossário</span></a></div>  </header>
-  <div class="chart  skeleton" id="graf-execucoes" aria-label="Barras de duração das execuções coloridas pelo status"></div>
+  <div class="chart  skeleton" id="graf-execucoes" aria-label="Barras de duração das execuções coloridas pelo status"></div><details class="chart-alt"><summary>Ver dados em tabela</summary></details>
 </section><section class="card span-4 " aria-labelledby="cobertura-t">
   <header class="card__head">
     <div><h2 class="card__title" id="cobertura-t">Cobertura dos 78 endpoints</h2><p class="card__sub">Um quadrado por endpoint: verde = ok</p></div>
 <div class="card__actions"><a class="btn" href="glossario.html#cobertura" title="Ver no glossário">O que é?<span class="sr-only"> Cobertura dos 78 endpoints no glossário</span></a></div>  </header>
-  <div id="grade-cobertura"></div>
+  <div id="grade-cobertura">
+    <p class="cobertura__total"><strong>78/78</strong> endpoints com status ok</p>
+    <div class="cobertura__grupos">
+      <div class="cobertura__grupo">
+        <div class="cobertura__nome"><span>blocos</span><span class="muted">3/3</span></div>
+        <div class="coverage" role="list"><span role="listitem" class="" title="blocos: ok · 0 linhas na Bronze" aria-label="blocos: ok"></span><span role="listitem" class="" title="blocos_detalhe: ok · 0 linhas na Bronze" aria-label="blocos_detalhe: ok"></span><span role="listitem" class="" title="blocos_partidos: ok · 0 linhas na Bronze" aria-label="blocos_partidos: ok"></span></div>
+      </div>
+      <div class="cobertura__grupo">
+        <div class="cobertura__nome"><span>deputados</span><span class="muted">11/11</span></div>
+        <div class="coverage" role="list"><span role="listitem" class="" title="deputados: ok · 875 linhas na Bronze" aria-label="deputados: ok"></span><span role="listitem" class="" title="deputados_despesas: ok · 114.493 linhas na Bronze" aria-label="deputados_despesas: ok"></span><span role="listitem" class="" title="deputados_detalhe: ok · 1.302 linhas na Bronze" aria-label="deputados_detalhe: ok"></span><span role="listitem" class="" title="deputados_discursos: ok · 2.921 linhas na Bronze" aria-label="deputados_discursos: ok"></span><span role="listitem" class="" title="deputados_eventos: ok · 26.876 linhas na Bronze" aria-label="deputados_eventos: ok"></span><span role="listitem" class="" title="deputados_frentes: ok · 146.325 linhas na Bronze" aria-label="deputados_frentes: ok"></span><span role="listitem" class="" title="deputados_historico: ok · 12.845 linhas na Bronze" aria-label="deputados_historico: ok"></span><span role="listitem" class="" title="deputados_mandatos_externos: ok · 770 linhas na Bronze" aria-label="deputados_mandatos_externos: ok"></span><span role="listitem" class="" title="deputados_ocupacoes: ok · 1.610 linhas na Bronze" aria-label="deputados_ocupacoes: ok"></span><span role="listitem" class="" title="deputados_orgaos: ok · 20.415 linhas na Bronze" aria-label="deputados_orgaos: ok"></span><span role="listitem" class="" title="deputados_profissoes: ok · 862 linhas na Bronze" aria-label="deputados_profissoes: ok"></span></div>
+      </div>
+      <div class="cobertura__grupo">
+        <div class="cobertura__nome"><span>eventos</span><span class="muted">6/6</span></div>
+        <div class="coverage" role="list"><span role="listitem" class="" title="eventos: ok · 702 linhas na Bronze" aria-label="eventos: ok"></span><span role="listitem" class="" title="eventos_deputados: ok · 25.321 linhas na Bronze" aria-label="eventos_deputados: ok"></span><span role="listitem" class="" title="eventos_detalhe: ok · 2.434 linhas na Bronze" aria-label="eventos_detalhe: ok"></span><span role="listitem" class="" title="eventos_orgaos: ok · 565 linhas na Bronze" aria-label="eventos_orgaos: ok"></span><span role="listitem" class="" title="eventos_pauta: ok · 5.165 linhas na Bronze" aria-label="eventos_pauta: ok"></span><span role="listitem" class="" title="eventos_votacoes: ok · 3.041 linhas na Bronze" aria-label="eventos_votacoes: ok"></span></div>
+      </div>
+      <div class="cobertura__grupo">
+        <div class="cobertura__nome"><span>frentes</span><span class="muted">3/3</span></div>
+        <div class="coverage" role="list"><span role="listitem" class="" title="frentes: ok · 320 linhas na Bronze" aria-label="frentes: ok"></span><span role="listitem" class="" title="frentes_detalhe: ok · 320 linhas na Bronze" aria-label="frentes_detalhe: ok"></span><span role="listitem" class="" title="frentes_membros: ok · 65.318 linhas na Bronze" aria-label="frentes_membros: ok"></span></div>
+      </div>
+      <div class="cobertura__grupo">
+        <div class="cobertura__nome"><span>grupos</span><span class="muted">4/4</span></div>
+        <div class="coverage" role="list"><span role="listitem" class="" title="grupos: ok · 118 linhas na Bronze" aria-label="grupos: ok"></span><span role="listitem" class="" title="grupos_detalhe: ok · 118 linhas na Bronze" aria-label="grupos_detalhe: ok"></span><span role="listitem" class="" title="grupos_historico: ok · 412 linhas na Bronze" aria-label="grupos_historico: ok"></span><span role="listitem" class="" title="grupos_membros: ok · 0 linhas na Bronze" aria-label="grupos_membros: ok"></span></div>
+      </div>
+      <div class="cobertura__grupo">
+        <div class="cobertura__nome"><span>legislaturas</span><span class="muted">4/4</span></div>
+        <div class="coverage" role="list"><span role="listitem" class="" title="legislaturas: ok · 57 linhas na Bronze" aria-label="legislaturas: ok"></span><span role="listitem" class="" title="legislaturas_detalhe: ok · 0 linhas na Bronze" aria-label="legislaturas_detalhe: ok"></span><span role="listitem" class="" title="legislaturas_lideres: ok · 10.728 linhas na Bronze" aria-label="legislaturas_lideres: ok"></span><span role="listitem" class="" title="legislaturas_mesa: ok · 74 linhas na Bronze" aria-label="legislaturas_mesa: ok"></span></div>
+      </div>
+      <div class="cobertura__grupo">
+        <div class="cobertura__nome"><span>orgaos</span><span class="muted">5/5</span></div>
+        <div class="coverage" role="list"><span role="listitem" class="" title="orgaos: ok · 1.733 linhas na Bronze" aria-label="orgaos: ok"></span><span role="listitem" class="" title="orgaos_detalhe: ok · 1.733 linhas na Bronze" aria-label="orgaos_detalhe: ok"></span><span role="listitem" class="" title="orgaos_eventos: ok · 715 linhas na Bronze" aria-label="orgaos_eventos: ok"></span><span role="listitem" class="" title="orgaos_membros: ok · 14.148 linhas na Bronze" aria-label="orgaos_membros: ok"></span><span role="listitem" class="" title="orgaos_votacoes: ok · 3.281 linhas na Bronze" aria-label="orgaos_votacoes: ok"></span></div>
+      </div>
+      <div class="cobertura__grupo">
+        <div class="cobertura__nome"><span>partidos</span><span class="muted">4/4</span></div>
+        <div class="coverage" role="list"><span role="listitem" class="" title="partidos: ok · 0 linhas na Bronze" aria-label="partidos: ok"></span><span role="listitem" class="" title="partidos_detalhe: ok · 0 linhas na Bronze" aria-label="partidos_detalhe: ok"></span><span role="listitem" class="" title="partidos_lideres: ok · 59 linhas na Bronze" aria-label="partidos_lideres: ok"></span><span role="listitem" class="" title="partidos_membros: ok · 876 linhas na Bronze" aria-label="partidos_membros: ok"></span></div>
+      </div>
+      <div class="cobertura__grupo">
+        <div class="cobertura__nome"><span>proposicoes</span><span class="muted">7/7</span></div>
+        <div class="coverage" role="list"><span role="listitem" class="" title="proposicoes: ok · 27.465 linhas na Bronze" aria-label="proposicoes: ok"></span><span role="listitem" class="" title="proposicoes_autores: ok · 37.111 linhas na Bronze" aria-label="proposicoes_autores: ok"></span><span role="listitem" class="" title="proposicoes_detalhe: ok · 32.200 linhas na Bronze" aria-label="proposicoes_detalhe: ok"></span><span role="listitem" class="" title="proposicoes_relacionadas: ok · 55.621 linhas na Bronze" aria-label="proposicoes_relacionadas: ok"></span><span role="listitem" class="" title="proposicoes_temas: ok · 28.125 linhas na Bronze" aria-label="proposicoes_temas: ok"></span><span role="listitem" class="" title="proposicoes_tramitacoes: ok · 212.666 linhas na Bronze" aria-label="proposicoes_tramitacoes: ok"></span><span role="listitem" class="" title="proposicoes_votacoes: ok · 8.512 linhas na Bronze" aria-label="proposicoes_votacoes: ok"></span></div>
+      </div>
+      <div class="cobertura__grupo cobertura__grupo--largo">
+        <div class="cobertura__nome"><span>referencias</span><span class="muted">27/27</span></div>
+        <div class="coverage" role="list"><span role="listitem" class="" title="referencias_deputados: ok · 0 linhas na Bronze" aria-label="referencias_deputados: ok"></span><span role="listitem" class="" title="referencias_deputados_cod_situacao: ok · 0 linhas na Bronze" aria-label="referencias_deputados_cod_situacao: ok"></span><span role="listitem" class="" title="referencias_deputados_cod_tipo_profissao: ok · 174 linhas na Bronze" aria-label="referencias_deputados_cod_tipo_profissao: ok"></span><span role="listitem" class="" title="referencias_deputados_sigla_uf: ok · 0 linhas na Bronze" aria-label="referencias_deputados_sigla_uf: ok"></span><span role="listitem" class="" title="referencias_deputados_tipo_despesa: ok · 0 linhas na Bronze" aria-label="referencias_deputados_tipo_despesa: ok"></span><span role="listitem" class="" title="referencias_eventos: ok · 0 linhas na Bronze" aria-label="referencias_eventos: ok"></span><span role="listitem" class="" title="referencias_eventos_cod_situacao_evento: ok · 0 linhas na Bronze" aria-label="referencias_eventos_cod_situacao_evento: ok"></span><span role="listitem" class="" title="referencias_eventos_cod_tipo_evento: ok · 0 linhas na Bronze" aria-label="referencias_eventos_cod_tipo_evento: ok"></span><span role="listitem" class="" title="referencias_orgaos: ok · 0 linhas na Bronze" aria-label="referencias_orgaos: ok"></span><span role="listitem" class="" title="referencias_orgaos_cod_situacao: ok · 0 linhas na Bronze" aria-label="referencias_orgaos_cod_situacao: ok"></span><span role="listitem" class="" title="referencias_orgaos_cod_tipo_orgao: ok · 55 linhas na Bronze" aria-label="referencias_orgaos_cod_tipo_orgao: ok"></span><span role="listitem" class="" title="referencias_proposicoes: ok · 0 linhas na Bronze" aria-label="referencias_proposicoes: ok"></span><span role="listitem" class="" title="referencias_proposicoes_cod_situacao: ok · 99 linhas na Bronze" aria-label="referencias_proposicoes_cod_situacao: ok"></span><span role="listitem" class="" title="referencias_proposicoes_cod_tema: ok · 0 linhas na Bronze" aria-label="referencias_proposicoes_cod_tema: ok"></span><span role="listitem" class="" title="referencias_proposicoes_cod_tipo_autor: ok · 58 linhas na Bronze" aria-label="referencias_proposicoes_cod_tipo_autor: ok"></span><span role="listitem" class="" title="referencias_proposicoes_cod_tipo_tramitacao: ok · 235 linhas na Bronze" aria-label="referencias_proposicoes_cod_tipo_tramitacao: ok"></span><span role="listitem" class="" title="referencias_proposicoes_sigla_tipo: ok · 544 linhas na Bronze" aria-label="referencias_proposicoes_sigla_tipo: ok"></span><span role="listitem" class="" title="referencias_situacoes_deputado: ok · 0 linhas na Bronze" aria-label="referencias_situacoes_deputado: ok"></span><span role="listitem" class="" title="referencias_situacoes_evento: ok · 0 linhas na Bronze" aria-label="referencias_situacoes_evento: ok"></span><span role="listitem" class="" title="referencias_situacoes_orgao: ok · 0 linhas na Bronze" aria-label="referencias_situacoes_orgao: ok"></span><span role="listitem" class="" title="referencias_situacoes_proposicao: ok · 99 linhas na Bronze" aria-label="referencias_situacoes_proposicao: ok"></span><span role="listitem" class="" title="referencias_tipos_autor: ok · 58 linhas na Bronze" aria-label="referencias_tipos_autor: ok"></span><span role="listitem" class="" title="referencias_tipos_evento: ok · 0 linhas na Bronze" aria-label="referencias_tipos_evento: ok"></span><span role="listitem" class="" title="referencias_tipos_orgao: ok · 55 linhas na Bronze" aria-label="referencias_tipos_orgao: ok"></span><span role="listitem" class="" title="referencias_tipos_proposicao: ok · 544 linhas na Bronze" aria-label="referencias_tipos_proposicao: ok"></span><span role="listitem" class="" title="referencias_tipos_tramitacao: ok · 235 linhas na Bronze" aria-label="referencias_tipos_tramitacao: ok"></span><span role="listitem" class="" title="referencias_uf: ok · 0 linhas na Bronze" aria-label="referencias_uf: ok"></span></div>
+      </div>
+      <div class="cobertura__grupo">
+        <div class="cobertura__nome"><span>votacoes</span><span class="muted">4/4</span></div>
+        <div class="coverage" role="list"><span role="listitem" class="" title="votacoes: ok · 3.368 linhas na Bronze" aria-label="votacoes: ok"></span><span role="listitem" class="" title="votacoes_detalhe: ok · 8.223 linhas na Bronze" aria-label="votacoes_detalhe: ok"></span><span role="listitem" class="" title="votacoes_orientacoes: ok · 2.087 linhas na Bronze" aria-label="votacoes_orientacoes: ok"></span><span role="listitem" class="" title="votacoes_votos: ok · 56.333 linhas na Bronze" aria-label="votacoes_votos: ok"></span></div>
+      </div>
+    </div>
+  </div>
 </section><section class="card span-4 " aria-labelledby="banco-t">
   <header class="card__head">
     <div><h2 class="card__title" id="banco-t">Uso do banco</h2><p class="card__sub">Tamanho por camada no PostgreSQL da VPS</p></div>
   </header>
-  <div class="chart chart--preenche skeleton" id="graf-banco" aria-label="Rosca do tamanho do banco por schema"></div>
+  <div class="chart chart--preenche skeleton" id="graf-banco" aria-label="Rosca do tamanho do banco por schema"></div><details class="chart-alt"><summary>Ver dados em tabela</summary></details>
 </section><section class="card span-4 " aria-labelledby="funil-t">
   <header class="card__head">
     <div><h2 class="card__title" id="funil-t">Funil Bronze → Silver → Gold</h2><p class="card__sub">Linhas por camada nas entidades principais</p></div>
 <div class="card__actions"><a class="btn" href="glossario.html#funil" title="Ver no glossário">O que é?<span class="sr-only"> Funil Bronze → Silver → Gold no glossário</span></a></div>  </header>
-  <div class="chart chart--preenche skeleton" id="graf-funil" aria-label="Barras agrupadas de linhas por camada"></div>
+  <div class="chart chart--preenche skeleton" id="graf-funil" aria-label="Barras agrupadas de linhas por camada"></div><details class="chart-alt"><summary>Ver dados em tabela</summary></details>
 </section><section class="card span-6 " aria-labelledby="qualidade-t">
   <header class="card__head">
     <div><h2 class="card__title" id="qualidade-t">Rejeições por regra</h2><p class="card__sub">Registros em quarentena (ops.qualidade_rejeicoes)</p></div>
   </header>
-  <div class="chart chart--preenche skeleton" id="graf-qualidade" aria-label="Barras de rejeições por regra de qualidade"></div>
+  <div class="chart chart--preenche skeleton" id="graf-qualidade" aria-label="Barras de rejeições por regra de qualidade"></div><details class="chart-alt"><summary>Ver dados em tabela</summary></details>
 </section><section class="card span-6 " aria-labelledby="custos-t">
   <header class="card__head">
     <div><h2 class="card__title" id="custos-t">Custo de IA</h2><p class="card__sub">Acumulado em US$ por operação</p></div>
 <div class="card__actions"><a class="btn" href="glossario.html#custo-ia" title="Ver no glossário">O que é?<span class="sr-only"> Custo de IA no glossário</span></a></div>  </header>
-  <dl class="kv kv--topo" id="kv-custos"></dl><div class="chart  skeleton" id="graf-custos" aria-label="Barras do custo de IA por operação"></div>
+  <dl class="kv kv--linha kv--topo" id="kv-custos"></dl><div class="chart chart--preenche skeleton" id="graf-custos" aria-label="Barras do custo de IA por operação"></div><details class="chart-alt"><summary>Ver dados em tabela</summary></details>
 </section><section class="card span-12 " aria-labelledby="tabela-t">
   <header class="card__head">
     <div><h2 class="card__title" id="tabela-t">Últimas execuções</h2></div>
@@ -102,6 +150,6 @@
     </footer>
   </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" integrity="sha384-Mx5lkUEQPM1pOJCwFtUICyX45KNojXbkWdYhkKUKsbv391mavbfoAmONbzkgYPzR" crossorigin="anonymous" defer></script><script type="module" src="static/js/pages/operacao.a72861fbac.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" integrity="sha384-Mx5lkUEQPM1pOJCwFtUICyX45KNojXbkWdYhkKUKsbv391mavbfoAmONbzkgYPzR" crossorigin="anonymous" defer></script><script type="module" src="static/js/pages/operacao.d93501e608.js"></script>
 </body>
 </html>

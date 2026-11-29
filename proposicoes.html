@@ -14,9 +14,9 @@
     try { if (localStorage.getItem('radar-cores') === 'daltonico') document.documentElement.dataset.cores = 'daltonico'; } catch (e) {}
   </script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="static/css/tokens.b12f57326f.css">
+  <link rel="stylesheet" href="static/css/tokens.2a81d63233.css">
   <link rel="stylesheet" href="static/css/layout.b090a52276.css">
-  <link rel="stylesheet" href="static/css/components.1bf47cf40b.css">
+  <link rel="stylesheet" href="static/css/components.be0eb67d80.css">
 </head>
 <body>
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -60,7 +60,21 @@
       <p class="page-intro">Proposições classificadas por tema com IA, resumos e tempo de tramitação.</p>
 <div class="filters" role="group" aria-label="Filtro de temas">
   <span class="filters__label">Temas:</span>
-  <div id="filtro-temas" class="filters" style="margin:0"></div>
+  <div id="filtro-temas" class="filters" style="margin:0">
+    <button type="button" class="btn" aria-pressed="false" data-tema="Administração Pública"><span class="chip__dot" style="background:#64748B"></span>Administração Pública</button>
+    <button type="button" class="btn" aria-pressed="false" data-tema="Agronegócio"><span class="chip__dot" style="background:#A16207"></span>Agronegócio</button>
+    <button type="button" class="btn" aria-pressed="false" data-tema="Direitos Sociais e Cidadania"><span class="chip__dot" style="background:#9333EA"></span>Direitos Sociais e Cidadania</button>
+    <button type="button" class="btn" aria-pressed="false" data-tema="Economia e Sistema Financeiro"><span class="chip__dot" style="background:#C2410C"></span>Economia e Sistema Financeiro</button>
+    <button type="button" class="btn" aria-pressed="false" data-tema="Educação"><span class="chip__dot" style="background:#DB2777"></span>Educação</button>
+    <button type="button" class="btn" aria-pressed="false" data-tema="Infraestrutura e Transportes"><span class="chip__dot" style="background:#0369A1"></span>Infraestrutura e Transportes</button>
+    <button type="button" class="btn" aria-pressed="false" data-tema="Meio Ambiente e Energia"><span class="chip__dot" style="background:#15803D"></span>Meio Ambiente e Energia</button>
+    <button type="button" class="btn" aria-pressed="false" data-tema="Saúde"><span class="chip__dot" style="background:#0F766E"></span>Saúde</button>
+    <button type="button" class="btn" aria-pressed="false" data-tema="Segurança Pública e Justiça"><span class="chip__dot" style="background:#475569"></span>Segurança Pública e Justiça</button>
+    <button type="button" class="btn" aria-pressed="false" data-tema="Tecnologia e Inovação"><span class="chip__dot" style="background:#2563EB"></span>Tecnologia e Inovação</button>
+    <button type="button" class="btn" aria-pressed="false" data-tema="Trabalho e Previdência"><span class="chip__dot" style="background:#7C3AED"></span>Trabalho e Previdência</button>
+    <button type="button" class="btn" aria-pressed="false" data-tema="Tributário e Fiscal"><span class="chip__dot" style="background:#B45309"></span>Tributário e Fiscal</button>
+    <button type="button" class="btn" aria-pressed="false" data-tema="Outros"><span class="chip__dot" style="background:#94A3B8"></span>Outros</button>
+  </div>
   <button class="btn" type="button" id="limpar-temas">Limpar</button>
 </div>
 <div class="grid">
@@ -117,6 +131,6 @@
     </footer>
   </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" integrity="sha384-Mx5lkUEQPM1pOJCwFtUICyX45KNojXbkWdYhkKUKsbv391mavbfoAmONbzkgYPzR" crossorigin="anonymous" defer></script><script type="module" src="static/js/pages/proposicoes.3148180708.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" integrity="sha384-Mx5lkUEQPM1pOJCwFtUICyX45KNojXbkWdYhkKUKsbv391mavbfoAmONbzkgYPzR" crossorigin="anonymous" defer></script><script type="module" src="static/js/pages/proposicoes.9e36d1642a.js"></script>
 </body>
 </html>

@@ -115,7 +115,7 @@ await seguro(document.getElementById('lista-top'), async () => {
       <div class="item__head"><span class="item__title">${fmt.escapar(fmt.proposicao(p))}</span>${chipTema(p.tema_ia)}${badgeImpacto(p.nivel_impacto)}</div>
       <p class="item__text">${fmt.escapar(p.resumo_executivo)}</p>
       <div class="item__foot"><span>Relevância ${fmt.num1(p.relevancia_score * 100)}</span><span>Apresentada em ${fmt.data(p.data_apresentacao)}</span>
-        <a href="${fmt.escapar(p.link_camara)}" rel="noopener" target="_blank">Ver na Câmara<span class="sr-only"> (abre em nova aba)</span></a></div>
+        <a href="${fmt.escapar(p.link_camara)}" rel="noopener" target="_blank">Ver na Câmara<span class="sr-only"> ${fmt.escapar(fmt.proposicao(p))} (abre em nova aba)</span></a></div>
     </article>`).join('') : vazio('Nenhuma proposição relevante nos últimos 7 dias.');
 });
 
@@ -127,6 +127,6 @@ await seguro(document.getElementById('lista-pauta'), async () => {
       <div class="item__head"><span class="item__title">${fmt.escapar(p.proposicao)}</span>${chipTema(p.tema)}</div>
       <p class="item__text">${fmt.escapar(p.resumo || '')}</p>
       <div class="item__foot"><span>${fmt.data(p.data)} · ${fmt.escapar(p.orgao || '')}</span>
-        <a href="${fmt.escapar(p.link_camara)}" rel="noopener" target="_blank">Ver na Câmara<span class="sr-only"> (abre em nova aba)</span></a></div>
+        <a href="${fmt.escapar(p.link_camara)}" rel="noopener" target="_blank">Ver na Câmara<span class="sr-only"> ${fmt.escapar(p.proposicao)} (abre em nova aba)</span></a></div>
     </article>`).join('') : vazio('Nenhum item de tema crítico na pauta dos próximos 7 dias.');
 });

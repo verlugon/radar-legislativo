@@ -14,6 +14,7 @@
   --bg: #F8FAFC; --surface: #FFFFFF; --surface-2: #F1F5F9; --border: #E2E8F0;
   --text: #0F172A; --text-muted: #5B6B82; --accent: #334155; --accent-soft: #E2E8F0; --accent-text: #FFFFFF;
   --positive: #047857; --negative: #DC2626; --warning: #B45309;
+  --negative-text: #B91C1C; /* texto sobre --negative-soft: contraste ≥ 4,5:1 (Lighthouse) */
   /* âmbar para preencher barras (o --warning escuro é para texto e ficava marrom nas barras) */
   --warning-chart: #F59E0B;
   --positive-soft: #ECFDF5; --negative-soft: #FEF2F2; --warning-soft: #FFFBEB;
@@ -23,7 +24,7 @@
   color-scheme: dark;
   --bg: #0B1120; --surface: #111827; --surface-2: #1F2937; --border: #273244;
   --text: #E5E7EB; --text-muted: #A3B1C6; --accent: #CBD5E1; --accent-soft: #1E293B; --accent-text: #0B1120;
-  --positive: #34D399; --negative: #F87171; --warning: #FBBF24; --warning-chart: #FBBF24;
+  --positive: #34D399; --negative: #F87171; --negative-text: #F87171; --warning: #FBBF24; --warning-chart: #FBBF24;
   --positive-soft: #052E26; --negative-soft: #3B1219; --warning-soft: #3A2A06;
   --chart-grid: #273244; --chart-axis: #94A3B8;
   --shadow-sm: 0 1px 2px rgb(0 0 0 / .4); --shadow-md: 0 8px 24px rgb(0 0 0 / .35);
@@ -33,7 +34,7 @@
     color-scheme: dark;
     --bg: #0B1120; --surface: #111827; --surface-2: #1F2937; --border: #273244;
     --text: #E5E7EB; --text-muted: #A3B1C6; --accent: #CBD5E1; --accent-soft: #1E293B; --accent-text: #0B1120;
-    --positive: #34D399; --negative: #F87171; --warning: #FBBF24; --warning-chart: #FBBF24;
+    --positive: #34D399; --negative: #F87171; --negative-text: #F87171; --warning: #FBBF24; --warning-chart: #FBBF24;
     --positive-soft: #052E26; --negative-soft: #3B1219; --warning-soft: #3A2A06;
     --chart-grid: #273244; --chart-axis: #94A3B8;
     --shadow-sm: 0 1px 2px rgb(0 0 0 / .4); --shadow-md: 0 8px 24px rgb(0 0 0 / .35);
@@ -41,7 +42,7 @@
 }
 /* Modo daltônico: positivo/negativo em azul/laranja (Okabe-Ito) no lugar de verde/vermelho */
 :root[data-cores="daltonico"] {
-  --positive: #0072B2; --negative: #C2410C; --positive-soft: #E6F1F8; --negative-soft: #FDEEE6;
+  --positive: #0072B2; --negative: #C2410C; --negative-text: #C2410C; --positive-soft: #E6F1F8; --negative-soft: #FDEEE6;
 }
 :root[data-cores="daltonico"][data-theme="dark"] {
   --positive: #56B4E9; --negative: #F28B4B; --positive-soft: #0B2A3D; --negative-soft: #3A1E0E;

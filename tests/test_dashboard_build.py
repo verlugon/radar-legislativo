@@ -171,3 +171,28 @@ def test_build_divide_dataset_grande_e_remove_json_antigo(tmp_path):
     assert r["cortados"] == []  # dividido em partes, nada cortado
     assert (tmp_path / "data" / "deputados_p2.json").exists()
     assert not (tmp_path / "data" / "dataset_que_nao_existe_mais.json").exists()
+
+
+def test_brl_compacto_igual_ao_formato_do_painel():
+    assert b._brl_compacto(10_029_573) == "R$ 10 mi"
+    assert b._brl_compacto(1_160_684) == "R$ 1,2 mi"
+    assert b._brl_compacto(563_900) == "R$ 563,9 mil"
+    assert b._brl_compacto(999_960) == "R$ 1 mi"
+    assert b._brl_compacto(451) == "R$ 451"
+
+
+def test_nota_mensal_de_despesas_gerada_no_build():
+    from datetime import datetime
+
+    ms = [{"ano": 2026, "mes": m, "divulgacao": v} for m, v in
+          [(4, 10_000_000), (5, 12_100_000), (6, 1_160_000), (7, 248_000), (8, 9_000_000), (9, 9_500_000)]]  # fmt: skip
+    texto = str(b.texto_mensal(ms, hoje=datetime(2026, 11, 29)))
+    assert texto.startswith(
+        "de jun/26 a jul/26 a divulgação da atividade parlamentar caiu para R$ 1,2 mi / R$ 248 mil"
+    )
+    assert "(era R$ 12,1 mi em mai/26)" in texto
+    assert "set/26 ainda estão incompletos" in texto
+    assert (
+        str(b.texto_mensal([{"ano": 2020, "mes": 1, "divulgacao": 1}], hoje=datetime(2026, 11, 29)))
+        == ""
+    )

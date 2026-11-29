@@ -238,11 +238,59 @@ def texto_lotes(lotes: list[dict]) -> Markup:
     return Markup(" ".join(partes))
 
 
+MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
+
+
+def _brl_compacto(v: float) -> str:
+    """Mesmo formato de `fmt.brl` (Intl pt-BR compacto, 1 casa): R$ 10 mi, R$ 1,2 mi, R$ 563,9 mil."""
+    escalas = [(1e12, "tri"), (1e9, "bi"), (1e6, "mi"), (1e3, "mil")]
+    for i, (lim, suf) in enumerate(escalas):
+        if abs(v) >= lim:
+            x = round(v / lim, 1)
+            if abs(x) >= 1000 and i > 0:  # 999.960 → "R$ 1 mi", não "R$ 1.000 mil"
+                lim, suf = escalas[i - 1]
+                x = round(v / lim, 1)
+            num = f"{x:.1f}".rstrip("0").rstrip(".").replace(".", ",")
+            return f"R$ {num} {suf}"
+    return f"R$ {round(v):d}"
+
+
+def texto_mensal(ms: list[dict], hoje: datetime | None = None) -> Markup:
+    """Mesmo texto de `notaMensal` (despesas.js): queda da divulgação no período eleitoral e meses recentes
+    ainda incompletos. Gerado no build para a nota já nascer no card (sem deslocamento — Lighthouse/CLS)."""
+    hoje = hoje or datetime.now()
+    nome = lambda d: f"{MESES[int(d['mes']) - 1]}/{str(d['ano'])[2:]}"  # noqa: E731
+    partes = []
+    comparaveis = ms[:-1]  # o último mês (parcial) fica de fora da comparação
+    maior = max([0, *[(d.get("divulgacao") or 0) for d in comparaveis]])
+    baixos = [d for d in comparaveis if maior and (d.get("divulgacao") or 0) < 0.2 * maior]
+    if baixos:
+        i = ms.index(baixos[0])
+        antes = ms[i - 1] if i > 0 else None
+        valores = " / ".join(_brl_compacto(d.get("divulgacao") or 0) for d in baixos)
+        parte = (f"de {nome(baixos[0])} a {nome(baixos[-1])} a divulgação da atividade parlamentar caiu para "
+                 f"{valores}")  # fmt: skip
+        if antes:
+            parte += f" (era {_brl_compacto(antes.get('divulgacao') or 0)} em {nome(antes)})"
+        parte += (": em ano eleitoral a Câmara não reembolsa divulgação nos 120 dias antes da eleição; "
+                  "as passagens também caem durante a campanha")  # fmt: skip
+        partes.append(parte)
+    recentes = [
+        d for d in ms if (hoje.year - int(d["ano"])) * 12 + (hoje.month - int(d["mes"])) <= 2
+    ]
+    if recentes:
+        partes.append(f"{', '.join(nome(d) for d in recentes)} ainda estão incompletos: "
+                      "as notas chegam com até 90 dias de atraso")  # fmt: skip
+    return Markup(escape(f"{'. '.join(partes)}.")) if partes else Markup("")
+
+
 def notas_estaticas(data_dir: Path) -> dict[str, Markup]:
     """Notas de divergência que não dependem de filtro: geradas no build, já no lugar (sem o
     deslocamento de layout que a inserção pelo JS depois do carregamento causava — Lighthouse/CLS)."""
     lotes = _ler_dataset(data_dir / "lotes_autoria.json")
-    return {"lotes": texto_lotes(lotes) if lotes else Markup("")}
+    mensal = _ler_dataset(data_dir / "despesas_mensal.json")
+    return {"lotes": texto_lotes(lotes) if lotes else Markup(""),
+            "mensal": texto_mensal(mensal) if mensal else Markup("")}  # fmt: skip
 
 
 def temas_do_filtro(data_dir: Path) -> list[dict]:

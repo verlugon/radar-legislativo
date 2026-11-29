@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {},
-      "id": "12d3d4ab-bffc-5f43-9fec-be2836434723",
+      "id": "cb447c27-cb12-44a2-9a08-601520c92b15",
       "name": "Erro em workflow",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
@@ -20,8 +20,8 @@
           "parse_mode": "HTML"
         }
       },
-      "id": "5cd9d25f-cb89-587f-a44e-4172a783c6fc",
-      "name": "Avisa erro",
+      "id": "12f4e1d1-aa66-4785-a0b7-6730aa611dcd",
+      "name": "Aviso de erro",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
@@ -41,7 +41,7 @@
       "main": [
         [
           {
-            "node": "Avisa erro",
+            "node": "Aviso de erro",
             "type": "main",
             "index": 0
           }

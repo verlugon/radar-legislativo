@@ -5,24 +5,24 @@
       "parameters": {
         "inputSource": "passthrough"
       },
-      "id": "49eae378-4822-55fb-92a4-38dbb111f6b2",
+      "id": "b6881302-1aea-4bc1-b3b3-3f5d0f48d61d",
       "name": "Chamado pelo WF01",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
         0,
-        0
+        -48
       ]
     },
     {
       "parameters": {},
-      "id": "45df37e2-5bd7-5037-a8fa-c4cf90d8e4b9",
+      "id": "6ec8a88f-5ff6-44b4-a115-f89ff1d61159",
       "name": "Manual",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        0,
-        200
+        -16,
+        112
       ]
     },
     {
@@ -31,13 +31,13 @@
         "query": "SELECT * FROM gold.mart_alertas_pendentes LIMIT 20",
         "options": {}
       },
-      "id": "65122eab-8b44-5862-ad69-1ff8fbe696a5",
+      "id": "86a071c2-790b-42e2-a6ab-23482b192a16",
       "name": "Alertas pendentes",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "position": [
         240,
-        100
+        112
       ],
       "credentials": {
         "postgres": {
@@ -54,13 +54,13 @@
           "parse_mode": "HTML"
         }
       },
-      "id": "36cc30f0-8c03-5a5d-9f2d-404025a861d7",
+      "id": "88e2f75d-12e6-42a3-b7b2-9653341b3f5c",
       "name": "Envia alerta",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
         480,
-        100
+        112
       ],
       "credentials": {
         "telegramApi": {
@@ -77,13 +77,13 @@
           "queryReplacement": "={{ $('Alertas pendentes').item.json.id_proposicao }}"
         }
       },
-      "id": "14420167-4bf6-51ab-88ea-cd5de16fe114",
+      "id": "49fd6297-1e45-4286-b2fd-28a0b7605c7c",
       "name": "Marca enviado",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "position": [
         720,
-        100
+        112
       ],
       "credentials": {
         "postgres": {
@@ -102,14 +102,14 @@
           ]
         }
       },
-      "id": "5d860ea8-512e-56a6-abbf-b8bfef8becdf",
-      "name": "Todo dia 09:00",
       "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
+      "typeVersion": 1.4,
       "position": [
         0,
-        -200
-      ]
+        256
+      ],
+      "id": "79c04249-1cef-4116-9e53-8adedf7e7ef8",
+      "name": "Schedule Trigger"
     }
   ],
   "connections": {
@@ -157,7 +157,7 @@
         ]
       ]
     },
-    "Todo dia 09:00": {
+    "Schedule Trigger": {
       "main": [
         [
           {

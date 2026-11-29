@@ -12,24 +12,24 @@
           ]
         }
       },
-      "id": "98a2c176-57d5-5130-9882-214adb4dbf8e",
+      "id": "9206ef0b-0420-4d98-a878-1f8ae2ce3fa7",
       "name": "Todo dia 06:00",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
         0,
-        0
+        112
       ]
     },
     {
       "parameters": {},
-      "id": "45df37e2-5bd7-5037-a8fa-c4cf90d8e4b9",
+      "id": "0f1b3563-87cd-4ea3-a298-da4f2ed97548",
       "name": "Manual",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
         0,
-        200
+        304
       ]
     },
     {
@@ -38,20 +38,20 @@
         "url": "http://radar_runner:8000/run",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
-        "options": {
-          "timeout": 60000
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\"mode\": \"incremental\", \"orcamento\": 0.15}"
+        "jsonBody": "{\"mode\": \"incremental\", \"orcamento\": 0.15}",
+        "options": {
+          "timeout": 60000
+        }
       },
-      "id": "43e36c4e-a2d4-56c4-b849-db5582c775f8",
+      "id": "4689358c-393a-4d43-aa2e-8d3a7562e644",
       "name": "Inicia carga",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         240,
-        100
+        208
       ],
       "credentials": {
         "httpHeaderAuth": {
@@ -65,18 +65,17 @@
         "amount": 5,
         "unit": "minutes"
       },
-      "id": "3567bf4e-ff13-5b73-9926-1f0d196bf0d3",
+      "id": "667c61f7-517b-466d-bb48-e135a7bd4068",
       "name": "Espera 5 min",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
         480,
-        100
+        208
       ]
     },
     {
       "parameters": {
-        "method": "GET",
         "url": "=http://radar_runner:8000/jobs/{{ $('Inicia carga').item.json.job }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
@@ -84,13 +83,13 @@
           "timeout": 60000
         }
       },
-      "id": "93d84f25-12ec-5601-9267-82c939201b82",
+      "id": "5b8231da-45ae-49b4-8099-552a476e82db",
       "name": "Consulta job",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         720,
-        100
+        208
       ],
       "credentials": {
         "httpHeaderAuth": {
@@ -105,7 +104,8 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose"
+            "typeValidation": "loose",
+            "version": 1
           },
           "conditions": [
             {
@@ -123,13 +123,13 @@
         },
         "options": {}
       },
-      "id": "0d43c5a1-a51c-51ff-8641-2db3100c0992",
+      "id": "8f8dd96d-e813-4a35-aadf-34a169662c0f",
       "name": "Terminou?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
         960,
-        100
+        208
       ]
     },
     {
@@ -138,7 +138,8 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose"
+            "typeValidation": "strict",
+            "version": 1
           },
           "conditions": [
             {
@@ -156,13 +157,13 @@
         },
         "options": {}
       },
-      "id": "18c37ec2-5c79-5cb7-9394-5ff78bed8176",
+      "id": "044345e0-8d75-4687-9118-98dcdb33cb02",
       "name": "Sucesso ou parcial?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
         1200,
-        0
+        112
       ]
     },
     {
@@ -175,13 +176,13 @@
           "timeout": 300000
         }
       },
-      "id": "521ed092-952e-5835-bf8e-8ac3d7c1515a",
+      "id": "3be8b8ad-3101-45ab-b577-14422f365a4d",
       "name": "Gera dashboards",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         1440,
-        -100
+        0
       ],
       "credentials": {
         "httpHeaderAuth": {
@@ -200,13 +201,13 @@
           "timeout": 300000
         }
       },
-      "id": "6d104fb1-dbb9-58d3-bb34-a66b3d400827",
+      "id": "2af87e8e-8496-4b68-8db7-3cc4a5bd7599",
       "name": "Publica no Pages",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         1680,
-        -100
+        0
       ],
       "credentials": {
         "httpHeaderAuth": {
@@ -223,13 +224,13 @@
           "parse_mode": "HTML"
         }
       },
-      "id": "ba03949c-b6e0-59b9-b14c-ef4276671166",
+      "id": "3c11b22d-5b12-4cc8-b289-85342bde4bf0",
       "name": "Aviso: carga parcial",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2160,
-        -100
+        2112,
+        -160
       ],
       "credentials": {
         "telegramApi": {
@@ -242,13 +243,13 @@
       "parameters": {
         "errorMessage": "=Radar: carga falhou — {{ $json.erro }}"
       },
-      "id": "99e7f914-4f1b-5770-b7ed-93cc23a2fbce",
+      "id": "b6b8b629-9438-43bc-bf46-e85bf8db252b",
       "name": "Falhou",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
         1440,
-        250
+        352
       ]
     },
     {
@@ -257,7 +258,8 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose"
+            "typeValidation": "loose",
+            "version": 1
           },
           "conditions": [
             {
@@ -275,29 +277,29 @@
         },
         "options": {}
       },
-      "id": "f2eefaa7-3a3e-48ee-8f10-a680416c8441",
+      "id": "c25cdebe-7b5d-4cf0-a2d6-9892bfd1dc01",
       "name": "Parcial?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
         1920,
-        -100
+        0
       ]
     },
     {
       "parameters": {
         "chatId": "<TELEGRAM_CHAT_ID>",
-        "text": "=✅ Radar: execução {{ $('Consulta job').item.json.resultado.id_execucao }} concluída com sucesso. Dashboards atualizados: https://verlugonservicos.github.io/radar-legislativo/",
+        "text": "=Radar: execução {{ $('Consulta job').item.json.resultado.id_execucao }} concluída com sucesso. \n\nDashboards atualizados: https://verlugonservicos.github.io/radar-legislativo/",
         "additionalFields": {}
       },
-      "id": "9989cedf-acee-5917-a74c-9aebfd71a946",
-      "name": "Aviso: sucesso",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2160,
-        100
+        2128,
+        96
       ],
+      "id": "c7f91f2f-7dbf-4404-b602-f544af05283f",
+      "name": "Aviso de sucesso",
       "credentials": {
         "telegramApi": {
           "id": "",
@@ -431,7 +433,7 @@
         ],
         [
           {
-            "node": "Aviso: sucesso",
+            "node": "Aviso de sucesso",
             "type": "main",
             "index": 0
           }

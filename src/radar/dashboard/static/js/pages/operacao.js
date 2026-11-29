@@ -47,14 +47,19 @@ await seguro(document.getElementById('graf-banco'), async () => {
   montar(limpa('graf-banco'), (t) => {
     const op = rosca({ itens: tam.map((s) => ({ name: s.schema, value: s.tamanho_mb, itemStyle: COR_CAMADA[s.schema] ? { color: COR_CAMADA[s.schema] } : undefined })),
                        formatter: (v) => `${fmt.num1(v)} MB` })(t);
-    op.series[0].label = { show: true, position: 'outside', alignTo: 'edge', edgeDistance: 6, overflow: 'none', color: t.text, fontSize: 12, lineHeight: 16,
-      formatter: (p) => `{n|${p.name}}\n{v|${fmt.num1(p.value)} MB · ${pcts[p.dataIndex]}}`,
-      rich: { n: { fontWeight: 700, color: t.text, fontSize: 12 }, v: { color: t.muted, fontSize: 11 } } };
-    op.series[0].labelLine = { show: true, length: 12, length2: 10, lineStyle: { color: t.muted } };
-    op.series[0].radius = ['40%', '60%'];
-    op.series[0].avoidLabelOverlap = true;
-    op.title = { text: `${fmt.num1(totalMb)} MB`, subtext: 'total', left: 'center', top: '38%',
-      textStyle: { fontSize: 16, fontWeight: 700, color: t.text }, subtextStyle: { color: t.muted, fontSize: 11 } };
+    // card estreito e alto (ao lado do Funil): rosca em cima e, embaixo, a lista camada · tamanho · % —
+    // os rótulos ao redor do anel ficavam por cima dele nessa largura
+    op.series[0].label = { show: false };
+    op.series[0].labelLine = { show: false };
+    op.series[0].center = ['50%', '36%'];
+    op.series[0].radius = ['42%', '64%'];
+    op.title = { text: `${fmt.num1(totalMb)} MB`, subtext: 'total', left: 'center', top: '29%', itemGap: 4,
+      textStyle: { fontSize: 18, fontWeight: 700, color: t.text }, subtextStyle: { color: t.muted, fontSize: 12 } };
+    const porNome = Object.fromEntries(tam.map((s, i) => [s.schema, i]));
+    op.legend = { show: true, orient: 'vertical', left: 'center', bottom: 4, itemGap: 10, itemWidth: 12, itemHeight: 12,
+      icon: 'roundRect', selectedMode: false,
+      formatter: (nome) => { const k = porNome[nome]; return `{n|${nome}}{v|${fmt.num1(tam[k].tamanho_mb)} MB · ${pcts[k]}}`; },
+      textStyle: { rich: { n: { width: 64, fontWeight: 700, color: t.text, fontSize: 13 }, v: { color: t.muted, fontSize: 13 } } } };
     return op;
   },
     { tabela: { colunas: ['Schema', 'Tabelas', 'MB'], linhas: tam.map((s) => [s.schema, s.tabelas, fmt.num1(s.tamanho_mb)]) } });

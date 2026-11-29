@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     bronze_database_url_raw: SecretStr | None = Field(default=None, alias="BRONZE_DATABASE_URL")
     database_url_readonly: SecretStr | None = None
     db_limite_mb: int = Field(default=10240, ge=1)
+    # cópia de leitura da Gold num projeto Supabase separado (M7; `radar copia supabase`)
+    supabase_copia_url: SecretStr | None = None
+    supabase_copia_senha_leitura: SecretStr | None = None
+    supabase_copia_limite_mb: int = Field(default=450, ge=1)  # plano gratuito: 500 MB
 
     # --- VPS / túnel SSH ---
     vps_ssh: str = "vps-portfolio"

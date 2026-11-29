@@ -9,7 +9,7 @@ VPS_DB_DESTINO     ?= 127.0.0.1:5433
 TUNNEL_PORTA_LOCAL ?= 5433
 VPS_DIR            ?= /opt/portfolio/radar-legislativo
 
-.PHONY: ai ai-avaliar dashboard publish catalog catalog-check amostras dicionario setup lock db-init db-check test test-integration lint format precommit tunnel vps-diag vps-sync vps-deploy-sync
+.PHONY: ai ai-avaliar dashboard publish catalog catalog-check amostras dicionario copia-supabase setup lock db-init db-check test test-integration lint format precommit tunnel vps-diag vps-sync vps-deploy-sync
 
 setup:            ## cria o ambiente, instala dependências e os hooks do pre-commit
 	$(PYTHON) -m venv $(VENV)
@@ -56,6 +56,9 @@ amostras:         ## grava uma resposta real de cada endpoint em tests/fixtures/
 
 dicionario:       ## gera docs/dicionario_de_dados.md
 	$(PY) -m radar catalog dicionario
+
+copia-supabase:   ## recria a cópia de leitura da Gold no Supabase (exige túnel e SUPABASE_COPIA_* no .env)
+	$(PY) -m radar copia supabase
 
 ai:               ## IA nas pendentes (LIMIT=10 para testar; teto IA_ORCAMENTO_MAX_USD)
 	$(PY) -m radar ai $(if $(LIMIT),--limit $(LIMIT),)

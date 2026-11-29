@@ -255,6 +255,14 @@ def _cmd_dashboard(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_copia(args: argparse.Namespace) -> int:
+    from radar.copia_supabase import copiar
+
+    r = copiar(dry_run=args.dry_run)
+    log.info("cópia no Supabase: %s", {k: v for k, v in r.items() if k != "por_tabela"})
+    return 0
+
+
 def _cmd_status(_: argparse.Namespace) -> int:
     from sqlalchemy import text
 
@@ -378,6 +386,10 @@ def build_parser() -> argparse.ArgumentParser:
         "--dry-run", action="store_true", help="publish: mostra o que mudaria, sem enviar"
     )
     p_dash.set_defaults(func=_cmd_dashboard)
+    p_copia = sub.add_parser("copia", help="Cópia de leitura da Gold num Supabase separado (M7)")
+    p_copia.add_argument("destino", choices=["supabase"])
+    p_copia.add_argument("--dry-run", action="store_true", help="só mede o tamanho, sem copiar")
+    p_copia.set_defaults(func=_cmd_copia)
     sub.add_parser("status", help="Execuções, cobertura e tamanho do banco").set_defaults(
         func=_cmd_status
     )

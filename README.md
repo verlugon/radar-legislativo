@@ -18,7 +18,7 @@ Detalhes no glossário do próprio site.
 | `sql/` | DDL das camadas (`000_schemas.sql`, `ops/`) | Sim |
 | `tests/` | Testes unitários e de integração | Sim |
 | `infra/vps/` | Scripts e stack do Swarm usados na VPS (banco, gateway, backup, runner) | Sim |
-| `n8n/workflows/` | Workflows WF01–WF04 e WF99 para importar no n8n | Sim |
+| `n8n/workflows/` | Workflows WF01, WF02, WF03 e WF99 para importar no n8n | Sim |
 | `negocio/` | Material do desafio, áudio do DataCast, rascunhos | Não |
 | `data/` | Dados extraídos (landing JSON, dumps) | Não |
 

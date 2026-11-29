@@ -10,7 +10,7 @@ ARQUIVOS = sorted(PASTA.glob("*.json"))
 
 
 def test_os_cinco_workflows_existem():
-    assert [a.stem[:4] for a in ARQUIVOS] == ["WF01", "WF02", "WF03", "WF04", "WF99"]
+    assert [a.stem[:4] for a in ARQUIVOS] == ["WF01", "WF02", "WF03", "WF99"]
 
 
 @pytest.mark.parametrize("arquivo", ARQUIVOS, ids=lambda a: a.stem)

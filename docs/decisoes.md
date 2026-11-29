@@ -55,7 +55,7 @@ que o centavo.
 
 **Avaliação sem vazamento e limiar de 0,30.**
 A acurácia na base (85,9%) é otimista porque o texto inclui os temas oficiais; a avaliação reportada embute
-de novo uma amostra sem eles (81%). O limiar de 0,30 foi escolhido porque, abaixo dele, a IA erra mais do
+de novo uma amostra sem eles (82,7%). O limiar de 0,30 foi escolhido porque, abaixo dele, a IA erra mais do
 que acerta. → Número honesto, defendido com dados.
 
 **Prompt versionado e refeito só quando precisa.**

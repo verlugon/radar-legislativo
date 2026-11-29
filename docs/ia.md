@@ -25,10 +25,12 @@ muda ou quando a versão do prompt muda; o embedding, quando o texto muda.
 
 ## Qualidade medida
 
-- **Acurácia contra os temas oficiais da Câmara:** 85,9% na base inteira (cobertura de 99,7%).
+- **Acurácia contra os temas oficiais da Câmara:** 85,9% na base inteira (9.817 proposições avaliadas,
+  cobertura de 99,6%; avaliação de 27/11/2026).
 - **Sem vazamento:** como o texto embutido inclui os temas oficiais, a avaliação honesta embute de novo uma
-  amostra de 500 proposições **sem** eles: acerto de **81%** no tema principal (notebook
-  `notebooks/02_avaliacao_ia.ipynb`).
+  amostra **sem** eles: acerto de **82,7%** no tema principal (amostra de 300, em 27/11/2026; na avaliação
+  anterior, com 500, foram 81%). É esse o número mostrado nos painéis (notebook
+  `notebooks/02_avaliacao_ia.ipynb` e `python -m radar ai avaliar`).
 - Ajuste que mais ajudou: enriquecer a descrição de "Tecnologia e Inovação" com radiodifusão e outorgas de
   rádio e TV (377 renovações de rádio caíam em "Meio Ambiente e Energia"): de 72% para 81% sem vazamento,
   por menos de US$ 0,0001.

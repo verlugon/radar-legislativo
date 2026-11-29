@@ -1,64 +1,160 @@
 # Radar Legislativo
 
-Pipeline de ETL e análise de dados sobre a API de Dados Abertos da Câmara dos Deputados, com arquitetura medalhão (landing → bronze → silver → gold), classificação e resumos com IA, automação com n8n e dashboards HTML.
+[![CI](https://github.com/verlugonservicos/radar-legislativo/actions/workflows/ci.yml/badge.svg)](https://github.com/verlugonservicos/radar-legislativo/actions/workflows/ci.yml)
 
-**Dashboards:** https://verlugonservicos.github.io/radar-legislativo/ — 8 painéis (visão executiva,
-proposições e temas com IA, votações e partidos, deputados, despesas, agenda, articulação e operação).
-Detalhes no glossário do próprio site.
+**Pipeline de dados com IA que transforma a API de Dados Abertos da Câmara dos Deputados em inteligência
+legislativa pronta para uso:** proposições classificadas por tema e resumidas para executivos, alertas no
+Telegram, e-mail semanal com o Top 5 e painéis públicos atualizados todo dia às 06:00, sem ninguém olhando.
 
-## Organização
+**[Abrir os painéis](https://verlugonservicos.github.io/radar-legislativo/)** ·
+**[Documentação técnica](docs/README.md)** ·
+**[Cópia do banco para consulta](docs/acesso_ao_banco.md)**
 
-| Pasta | Conteúdo | No Git? |
-|---|---|---|
-| `docs/` | Documentação pública: arquitetura, modelo de dados, decisões, prompts, dicionário de dados e imagens | Sim |
-| `docs_internos/` | Especificação (Plano, PRD, SPEC), ADRs completos, operação, histórico e diagnóstico da VPS | Não (só local) |
-| `notebooks/` | Análise exploratória (`01_exploracao_api.ipynb`) | Sim |
-| `config/` | Catálogo dos 78 endpoints, OpenAPI oficial e mapa Bronze → Silver | Sim |
-| `src/radar/` | Código do pipeline (CLI `python -m radar`) | Sim |
-| `sql/` | DDL das camadas (`000_schemas.sql`, `ops/`) | Sim |
-| `tests/` | Testes unitários e de integração | Sim |
-| `infra/vps/` | Scripts e stack do Swarm usados na VPS (banco, gateway, backup, runner) | Sim |
-| `n8n/workflows/` | Workflows WF01, WF02, WF03 e WF99 para importar no n8n | Sim |
-| `negocio/` | Material do desafio, áudio do DataCast, rascunhos | Não |
-| `data/` | Dados extraídos (landing JSON, dumps) | Não |
+![Visão Executiva dos painéis](docs/imagens/painel_visao_executiva.png)
 
-A especificação vigente para implementação é a **V3** (Supabase self-hosted na VPS, um banco por projeto), mantida localmente em `docs_internos/especificacao/`.
+## O problema
+
+A **Bússola Pública** vende inteligência legislativa a escritórios de advocacia e áreas de Relações
+Governamentais (R$ 15 mil por mês por cliente). Hoje, dois analistas leem o site da Câmara o dia inteiro
+para montar um relatório semanal, e isso não escala:
+
+- não existe base de dados, só planilhas pessoais, e o histórico consultado se perde;
+- cada analista classifica os temas do seu jeito;
+- os alertas dependem da memória do analista;
+- nenhum indicador é medido: quantas proposições por tema, qual partido vota mais, qual deputado é mais ativo.
+
+## A solução
+
+| O que antes era manual | O que o Radar entrega |
+|---|---|
+| Ler o site da Câmara todo dia | Carga automática dos **78 endpoints** da API, todo dia às 06:00 |
+| Planilhas pessoais | Banco PostgreSQL em camadas (Bronze → Silver → Gold), com histórico e **20 chaves estrangeiras** |
+| Tema escolhido por cada analista | **Tema por IA** (embeddings + similaridade de cosseno), 85,9% de acerto contra os temas oficiais |
+| Ler a ementa e escrever o resumo | **Resumo executivo por LLM** em até 3 linhas, com impacto e setores afetados |
+| Alerta de memória | **Alerta no Telegram** para proposição de tema crítico com alta relevância |
+| Relatório semanal feito à mão | **E-mail de segunda-feira** com o Top 5 da semana |
+| Nenhum indicador | **9 painéis públicos**: proposições, votações e partidos, deputados, despesas, agenda, articulação e a operação do próprio pipeline |
+
+## Como funciona
+
+```mermaid
+flowchart TB
+    N["n8n · todo dia 06:00"] -. orquestra .-> API["API da Câmara · 78 endpoints"]
+    API --> L[/"Landing · JSON bruto"/] --> B[("Bronze")] --> S[("Silver · validada")] --> G[("Gold · estrela")] --> M[("26 marts")]
+    G <-- "tema, resumo, impacto" --> IA["OpenAI"]
+    M --> P["Painéis no GitHub Pages"]
+    M --> T["Alertas no Telegram"]
+    M --> E["E-mail semanal"]
+```
+
+O n8n chama um runner HTTP na VPS, que extrai com `requests` (paginação, *retry*, tratamento de erro por
+endpoint), guarda o JSON bruto, valida com Pandas, modela em estrela no PostgreSQL, roda a IA com teto de
+custo, recria os marts e publica os painéis. Detalhes em **[arquitetura](docs/arquitetura.md)**,
+**[modelo de dados](docs/modelo_dados.md)**, **[camada de IA](docs/ia.md)** e
+**[automação](docs/automacao.md)**; o porquê de cada escolha em **[decisões](docs/decisoes.md)**.
+
+## Resultados (29/11/2026)
+
+| Indicador | Valor |
+|---|---|
+| Cobertura da API | **78/78** endpoints |
+| Dados carregados | desde **01/07/2026** (cerca de 5 meses), atualizados todo dia |
+| Volume na Gold | 30.474 proposições · 201.975 tramitações · 8.676 votações · 56.298 votos · 111.935 despesas |
+| Acurácia da IA | **85,9%** na base inteira · **82,7%** sem vazamento (amostra que não vê os temas oficiais) |
+| Custo total de IA | **US$ 2,75** (~15,5 mil resumos e 10,2 mil embeddings, incluindo testes) |
+| Execução diária | ~72 min, sem intervenção; histórico no painel Operação e Qualidade |
+| Qualidade de código | mais de 300 testes, CI a cada envio, detecção de segredos no *pre-commit* |
+
+## Prints
+
+**Proposições e Temas** — classificação por IA, acurácia, tramitação e setores afetados:
+
+![Proposições e Temas](docs/imagens/painel_proposicoes_temas.png)
+
+**Deputados** — mapa por UF com filtros e destaques:
+
+![Deputados](docs/imagens/painel_deputados.png)
+
+**Operação e Qualidade** — o próprio pipeline como painel (execuções, banco, cobertura, funil):
+
+![Operação e Qualidade](docs/imagens/painel_operacao.png)
+
+**n8n** — ingestão diária executada com sucesso (os prints dos outros workflows estão em
+[automação](docs/automacao.md)):
+
+![WF01 no n8n](docs/imagens/n8n_WF01_ingestao_diaria.png)
+
+## O desafio, etapa por etapa
+
+| Etapa | Onde está |
+|---|---|
+| 1. Exploração da API | `notebooks/01_exploracao_api.ipynb`; catálogo dos 78 endpoints em `config/endpoints.yaml`; [dicionário de dados](docs/dicionario_de_dados.md) |
+| 2. Extração com Python | `src/radar/extract/` — `requests`, paginação, *retry*/`try-except`, JSON bruto salvo antes de transformar |
+| 3. Pandas + PostgreSQL | `src/radar/silver/` (validações com Pandas, quarentena) e `sql/gold/` (fatos `votacao`, `proposicao`, `despesa`; dimensões `deputado`, `partido`…), carga com SQLAlchemy/psycopg |
+| 4. Camada de IA | `src/radar/ai/` — caminho A (embeddings + cosseno) **e** caminho B (resumo por LLM); avaliação em `notebooks/02_avaliacao_ia.ipynb` |
+| 5. n8n + GitHub | `n8n/workflows/` (WF01, WF02, WF03, WF99), 160+ commits por marco, `.gitignore`, `requirements.txt` |
+
+| Entregável | Onde está |
+|---|---|
+| Repositório com o pipeline e README | este repositório |
+| Banco com ≥ 30 dias de dados | ~5 meses na produção; [cópia de leitura no Supabase](docs/acesso_ao_banco.md) |
+| Workflow n8n exportado + print | `n8n/workflows/` + [automação](docs/automacao.md) |
+| Documentação técnica (diagrama, modelo, decisões, prompts) | [docs/](docs/README.md) |
+| Apresentação executiva | `docs/pitch/` (em preparação) |
 
 ## Como rodar
 
-Requer Python 3.12.
+Requer Python 3.12 e acesso a um PostgreSQL com a extensão `pgvector`.
 
 ```bash
-make setup            # ambiente, dependências e hooks do pre-commit
-cp .env.example .env  # preencha as credenciais (o .env nunca vai para o Git)
-make tunnel           # em outro terminal: túnel SSH até o banco na VPS
+make setup            # ambiente virtual, dependências (requirements.txt) e hooks do pre-commit
+cp .env.example .env  # preencha as credenciais; o .env nunca vai para o Git
+make tunnel           # em outro terminal: túnel SSH até o banco (no caso do autor, na VPS)
 make db-init          # cria os schemas bronze, silver, gold e ops
 make test             # testes unitários
 ```
 
-Catálogo: `python -m radar catalog check` (cobertura 78/78 contra o OpenAPI), `catalog sync`, `catalog amostras` e `catalog dicionario`.
+Uma carga completa, do jeito que o n8n faz todo dia:
 
-O banco fica no Supabase self-hosted da VPS do autor, num banco dedicado ao projeto, sem porta pública.
-Provisionamento, túnel e backup: ver `infra/vps/README.md`.
+```bash
+python -m radar run --mode incremental              # API → Bronze → Silver → Gold → IA → marts
+python -m radar run --mode incremental --skip-ai    # sem a etapa de IA
+python -m radar dashboard build                     # gera os painéis em site/
+```
 
-## Automação
+Outros comandos: `python -m radar catalog check` (cobertura 78/78 contra o OpenAPI), `make ai-avaliar`
+(acurácia da IA), `make copia-supabase` (cópia de leitura da Gold) e `python -m radar --help`.
+Infraestrutura da VPS (provisionamento, túnel, backup, runner): `infra/vps/README.md`.
 
-Todo dia às 06:00 o n8n (WF01) chama o runner HTTP do projeto (`src/radar/runner/`), que roda na VPS
-como serviço do Docker Swarm, sem porta pública. O runner faz a carga incremental (API → Bronze → Silver
-→ Gold → IA → marts) em segundo plano; o n8n acompanha até o fim e então gera e publica os dashboards no
-GitHub Pages. O WF02 manda alertas no Telegram (09:00), o WF03 envia o Top 5 da semana por e-mail
-(segunda, 08:00) e o WF99 avisa no Telegram quando algum workflow falha. Detalhes em `infra/vps/README.md`.
+## Organização
+
+| Pasta | Conteúdo |
+|---|---|
+| `src/radar/` | código do pipeline (CLI `python -m radar`): extração, Bronze, Silver, Gold, IA, painéis, runner |
+| `sql/` | DDL e cargas das camadas (`gold/`, `ops/`) |
+| `config/` | catálogo dos endpoints, OpenAPI oficial, temas da IA, glossário dos painéis |
+| `n8n/workflows/` | workflows para importar no n8n |
+| `infra/vps/` | scripts e *stack* do Docker Swarm usados na VPS |
+| `notebooks/` | exploração da API e avaliação da IA |
+| `tests/` | testes unitários e de integração (com respostas reais da API como fixtures) |
+| `docs/` | documentação pública e imagens |
 
 ## Andamento
 
 | Marco | Status |
 |---|---|
-| M0 Setup | ✅ |
-| M0.A Infra VPS | ✅ |
-| M1 Catálogo dos 78 endpoints | ✅ |
-| M2 Landing + Bronze | ✅ |
-| M3 Silver + Gold | ✅ |
-| M4 IA | ✅ |
+| M0 Setup · M0.A Infra VPS | ✅ `v0.0-setup` |
+| M1 Catálogo dos 78 endpoints | ✅ `v0.1-catalogo` |
+| M2 Landing + Bronze | ✅ `v0.2-bronze` |
+| M3 Silver + Gold | ✅ `v0.3-silver-gold` |
+| M4 IA | ✅ `v0.4-ia` |
 | M5 Dashboards | ✅ `v0.5-dashboards` (27/11/2026) |
-| M6 Automação | ✅ `v0.6-automacao` (28/11/2026): 1ª execução agendada às 06:00 com sucesso e publicação automática |
-| M7 Docs e pitch | ⏳ |
+| M6 Automação | ✅ `v0.6-automacao` (28/11/2026) |
+| M7 Documentação e pitch | 🔄 documentação pública pronta; pitch e verificação final em andamento |
+
+## Próximos passos
+
+- **Produto multi-cliente:** temas críticos e canais de alerta por cliente (hoje são globais).
+- **Busca semântica** nas proposições, aproveitando os embeddings já gerados.
+- **Texto integral** das proposições (PDF) no resumo, além da ementa.
+- **Histórico maior** (legislaturas anteriores) com particionamento da Bronze.

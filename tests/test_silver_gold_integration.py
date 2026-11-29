@@ -173,7 +173,7 @@ def props_ia(engine, monkeypatch):
         # os tipos das proposições de teste precisam existir na dimensão (FK fk_fprop_tipo)
         for tipo in {p[1] for p in PROPS_IA}:
             conn.execute(text("INSERT INTO gold.dim_tipo_proposicao (sigla_tipo, nome, descricao, peso_relevancia) "
-                              "VALUES (:t, :t, 'teste', 0.2) ON CONFLICT (sigla_tipo) DO NOTHING"), {"t": tipo})  # fmt: skip
+                              "VALUES (:t, :n, 'teste', 0.2) ON CONFLICT (sigla_tipo) DO NOTHING"), {"t": tipo, "n": tipo})  # fmt: skip
         for id_, tipo, ementa, temas in PROPS_IA:
             conn.execute(text(
                 "INSERT INTO gold.fato_proposicao (id_proposicao, sigla_tipo, numero, ano, ementa, "

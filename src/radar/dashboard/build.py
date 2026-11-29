@@ -253,6 +253,26 @@ def temas_do_filtro(data_dir: Path) -> list[dict]:
     return json.loads(caminho.read_text(encoding="utf-8"))["dados"].get("temas", [])
 
 
+def grade_cobertura(data_dir: Path) -> dict:
+    """Grade de cobertura dos endpoints (página Operação) montada no build: com o HTML pronto, o card
+    não cresce ~660 px depois do carregamento (Lighthouse/CLS no celular)."""
+    linhas = _ler_dataset(data_dir / "cobertura.json")
+    caminho = data_dir / "meta.json"
+    meta = json.loads(caminho.read_text(encoding="utf-8"))["dados"] if caminho.exists() else {}
+
+    def classe(status: str) -> str:
+        return "" if status == "ok" else "is-err" if status in ("erro", "falha") else "is-warn"
+
+    grupos = []
+    for nome in dict.fromkeys(c["grupo"] for c in linhas):  # ordem de aparição, como no JS antigo
+        cs = [c for c in linhas if c["grupo"] == nome]
+        itens = [{"endpoint": c["endpoint"], "status": c["status"], "classe": classe(c["status"]),
+                  "linhas": _num(int(c["linhas_bronze"] or 0))} for c in cs]  # fmt: skip
+        grupos.append({"nome": nome, "ok": sum(c["status"] == "ok" for c in cs), "total": len(cs),
+                       "largo": len(cs) > 12, "itens": itens})  # fmt: skip
+    return {"total": meta.get("cobertura", ""), "grupos": grupos}
+
+
 def renderizar(out_dir: Path, cfg: dict, assets: dict[str, str]) -> list[str]:
     env = Environment(
         loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html", "j2"]),
@@ -262,6 +282,7 @@ def renderizar(out_dir: Path, cfg: dict, assets: dict[str, str]) -> list[str]:
                        ano=datetime.now().year, notas=notas_estaticas(out_dir / "data"),
                        **carregar_glossario())  # fmt: skip
     env.globals["temas_filtro"] = temas_do_filtro(out_dir / "data")
+    env.globals["cobertura"] = grade_cobertura(out_dir / "data")
     geradas = []
     for pagina in cfg["paginas"]:
         tpl = env.get_template(f"pages/{pagina['slug']}.html.j2")

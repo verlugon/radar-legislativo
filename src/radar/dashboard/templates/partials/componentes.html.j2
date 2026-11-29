@@ -10,8 +10,11 @@
 </section>
 {%- endmacro %}
 
-{% macro grafico(id, rotulo, tamanho="") -%}
+{# tabela=true: o "Ver dados em tabela" já nasce no HTML (reserva a altura; o JS troca pelo
+   <details> com os dados) — sem ele, cada card cresce ~33 px depois do carregamento (CLS). #}
+{% macro grafico(id, rotulo, tamanho="", tabela=false) -%}
 <div class="chart {{ tamanho }} skeleton" id="{{ id }}" aria-label="{{ rotulo }}"></div>
+{%- if tabela %}<details class="chart-alt"><summary>Ver dados em tabela</summary></details>{% endif %}
 {%- endmacro %}
 
 {% macro kpi(id, rotulo, dica) -%}

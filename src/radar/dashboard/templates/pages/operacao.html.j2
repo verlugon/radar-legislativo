@@ -2,12 +2,24 @@
 {% from "partials/componentes.html.j2" import card, grafico %}
 {% block conteudo %}
 <div class="grid">
-  {% call card("execucoes", "Execuções do pipeline", "Duração e status das últimas execuções", "span-12", termo="execucao") %}{{ grafico("graf-execucoes", "Barras de duração das execuções coloridas pelo status") }}{% endcall %}
-  {% call card("cobertura", "Cobertura dos 78 endpoints", "Um quadrado por endpoint: verde = ok", "span-4", termo="cobertura") %}<div id="grade-cobertura"></div>{% endcall %}
-  {% call card("banco", "Uso do banco", "Tamanho por camada no PostgreSQL da VPS", "span-4") %}{{ grafico("graf-banco", "Rosca do tamanho do banco por schema", "chart--preenche") }}{% endcall %}
-  {% call card("funil", "Funil Bronze → Silver → Gold", "Linhas por camada nas entidades principais", "span-4", termo="funil") %}{{ grafico("graf-funil", "Barras agrupadas de linhas por camada", "chart--preenche") }}{% endcall %}
-  {% call card("qualidade", "Rejeições por regra", "Registros em quarentena (ops.qualidade_rejeicoes)", "span-6") %}{{ grafico("graf-qualidade", "Barras de rejeições por regra de qualidade", "chart--preenche") }}{% endcall %}
-  {% call card("custos", "Custo de IA", "Acumulado em US$ por operação", "span-6", termo="custo-ia") %}<dl class="kv kv--linha kv--topo" id="kv-custos"></dl>{{ grafico("graf-custos", "Barras do custo de IA por operação", "chart--preenche") }}{% endcall %}
+  {% call card("execucoes", "Execuções do pipeline", "Duração e status das últimas execuções", "span-12", termo="execucao") %}{{ grafico("graf-execucoes", "Barras de duração das execuções coloridas pelo status", "", tabela=true) }}{% endcall %}
+  {% call card("cobertura", "Cobertura dos 78 endpoints", "Um quadrado por endpoint: verde = ok", "span-4", termo="cobertura") %}<div id="grade-cobertura">
+    {% if cobertura.grupos %}
+    <p class="cobertura__total"><strong>{{ cobertura.total }}</strong> endpoints com status ok</p>
+    <div class="cobertura__grupos">
+      {% for g in cobertura.grupos %}
+      <div class="cobertura__grupo{{ ' cobertura__grupo--largo' if g.largo }}">
+        <div class="cobertura__nome"><span>{{ g.nome }}</span><span class="muted">{{ g.ok }}/{{ g.total }}</span></div>
+        <div class="coverage" role="list">{% for c in g.itens %}<span role="listitem" class="{{ c.classe }}" title="{{ c.endpoint }}: {{ c.status }} · {{ c.linhas }} linhas na Bronze" aria-label="{{ c.endpoint }}: {{ c.status }}"></span>{% endfor %}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>{% endcall %}
+  {% call card("banco", "Uso do banco", "Tamanho por camada no PostgreSQL da VPS", "span-4") %}{{ grafico("graf-banco", "Rosca do tamanho do banco por schema", "chart--preenche", tabela=true) }}{% endcall %}
+  {% call card("funil", "Funil Bronze → Silver → Gold", "Linhas por camada nas entidades principais", "span-4", termo="funil") %}{{ grafico("graf-funil", "Barras agrupadas de linhas por camada", "chart--preenche", tabela=true) }}{% endcall %}
+  {% call card("qualidade", "Rejeições por regra", "Registros em quarentena (ops.qualidade_rejeicoes)", "span-6") %}{{ grafico("graf-qualidade", "Barras de rejeições por regra de qualidade", "chart--preenche", tabela=true) }}{% endcall %}
+  {% call card("custos", "Custo de IA", "Acumulado em US$ por operação", "span-6", termo="custo-ia") %}<dl class="kv kv--linha kv--topo" id="kv-custos"></dl>{{ grafico("graf-custos", "Barras do custo de IA por operação", "chart--preenche", tabela=true) }}{% endcall %}
   {% call card("tabela", "Últimas execuções", "", "span-12") %}<div id="tabela-execucoes"></div>{% endcall %}
 </div>
 {% endblock %}

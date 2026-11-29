@@ -70,7 +70,10 @@ def finish_run(ctx: RunContext, status: str, erro: str | None = None) -> None:
         conn.execute(
             text(
                 "UPDATE ops.pipeline_execucoes SET status = :status, etapas = CAST(:etapas AS jsonb), "
-                "contagens = CAST(:contagens AS jsonb), erro = :erro, finalizado_em = now() "
+                "contagens = CAST(:contagens AS jsonb), erro = :erro, finalizado_em = now(), "
+                # custo da IA desta execução (antes a coluna ficava sempre no padrão 0)
+                "custo_ia_usd = (SELECT coalesce(sum(custo_usd), 0) FROM ops.custos_ia c "
+                "                WHERE c.id_execucao = :id) "
                 "WHERE id_execucao = :id"
             ),
             {
@@ -82,6 +85,23 @@ def finish_run(ctx: RunContext, status: str, erro: str | None = None) -> None:
             },
         )
     log.info("execução %s finalizada: %s", ctx.id_execucao, status)
+    atualizar_mart_operacao(ctx.engine)
+
+
+def atualizar_mart_operacao(engine: Engine) -> None:
+    """Recalcula o mart das execuções depois de finalizar a execução.
+
+    Os marts são recriados no meio da execução, quando ela ainda está "running" (fora do mart):
+    sem este passo, a execução do dia só aparecia no painel de Operação no dia seguinte.
+    Falha aqui não muda o status da execução (o mart volta a ficar certo na próxima carga).
+    """
+    try:
+        with engine.begin() as conn:
+            if conn.execute(text("SELECT to_regclass('gold.mart_operacao')")).scalar() is None:
+                return  # banco sem marts ainda (primeira carga, testes)
+            conn.execute(text("REFRESH MATERIALIZED VIEW CONCURRENTLY gold.mart_operacao"))
+    except Exception:  # noqa: BLE001
+        log.warning("não foi possível atualizar gold.mart_operacao", exc_info=True)
 
 
 def registrar_cobertura(ctx: RunContext, endpoint: str, **valores: object) -> None:

@@ -1,7 +1,7 @@
 // Operação e Qualidade: execuções, banco, cobertura, funil, rejeições e custos de IA.
 import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados } from '../data.4fb3031e8e.js';
-import { barras, montar, rosca, linhaMedia, mediaDe } from '../charts.7af8099ed3.js';
+import { barras, montar, rosca, linhaMedia, mediaDe } from '../charts.d508b7f5b8.js';
 import { badgeStatus, Tabela } from '../ui.6a7de658b0.js';
 import * as fmt from '../format.20a0ca273f.js';
 
@@ -95,11 +95,14 @@ function comPercentual(id, ls, formatter, nome, sufixo) {
       rich: { v: { color: t.text, fontWeight: 700, fontSize: 12 }, p: { color: t.muted, fontSize: 11 } } };
     op.series[0].barMinHeight = 3;
     op.series[0].zlevel = 1;  // barras e rótulos numa camada acima: a linha da média passa por trás do texto
-    op.grid = { ...op.grid, right: 120 };
+    op.grid = { ...op.grid, right: 120 };  // reserva para o rótulo de fora; ajustada depois do desenho (rotulosDentro)
     linhaMedia(op, mediaDe(ls.map((d) => d[1])), t, { formatter, legenda: true });
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (ps) => `<b>${fmt.escapar(ps[0].name)}</b><br>${nome}: <b>${formatter(ps[0].value)}</b> (${pcts[ps[0].dataIndex]} ${sufixo})` };
     return op;
-  }, { tabela: { colunas: ['Item', nome, '% do total'], linhas: ls.map(([n, v], i) => [n, formatter(v), pcts[i]]) } });
+  }, {
+    tabela: { colunas: ['Item', nome, '% do total'], linhas: ls.map(([n, v], i) => [n, formatter(v), pcts[i]]) },
+    rotulosDentro: true,
+  });
 }
 
 await seguro(document.getElementById('graf-qualidade'), async () => {

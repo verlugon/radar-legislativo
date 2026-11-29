@@ -43,7 +43,10 @@ function registrar() {
 /** Monta um gráfico: `fazerOpcao(t)` recebe as cores do tema e devolve a opção ECharts. */
 /** `depois(inst, t)`: chamado após cada desenho (inicial, troca de tema) e redimensionamento — para
  *  sobreposições que dependem da posição calculada pelo ECharts (ex.: totais no sankey). */
-export function montar(el, fazerOpcao, { tabela, depois } = {}) {
+/** `rotulosDentro`: barras horizontais com rótulo — o rótulo que cabe na própria barra vai para dentro e a
+ *  margem direita reservada para ele encolhe (ver `ajustarRotulos`). */
+export function montar(el, fazerOpcao, { tabela, depois: depoisOriginal, rotulosDentro = false } = {}) {
+  const depois = rotulosDentro ? (i, t) => { depoisOriginal?.(i, t); ajustarRotulos(i); } : depoisOriginal;
   if (!el) return null;
   for (const m of montados) {  // o mesmo elemento redesenhado: descarta a instância antiga
     if (m.el === el) { m.instancia.dispose(); m.ro?.disconnect(); montados.delete(m); }
@@ -65,6 +68,99 @@ export function montar(el, fazerOpcao, { tabela, depois } = {}) {
   if (tabela) tabelaAlternativa(el, tabela);
   return registro;
 }
+// ------------------------------------------------------------------ rótulos dentro das barras
+const MARGEM_MIN = 16;
+const medidor = document.createElement('canvas').getContext('2d');
+const larguraTexto = (txt, fonte) => { medidor.font = `${fonte} ${getComputedStyle(document.body).fontFamily}`; return medidor.measureText(txt).width; };
+// "{v|5.638} {p|(90,01%)}" → partes com o estilo de cada uma (rich) ou o texto inteiro (sem rich)
+const partesRotulo = (txt) => [...String(txt).matchAll(/\{(\w+)\|([^}]*)\}|([^{]+)/g)].map((m) => ({ estilo: m[1], texto: m[2] ?? m[3] }));
+
+/** Depois do desenho (e a cada redimensionamento): o rótulo que cabe dentro da própria barra vai para
+ *  dentro, em branco, e a margem direita encolhe ao que os rótulos de fora ainda pedem — as barras usam a
+ *  largura do card em vez de deixar uma faixa vazia reservada para o rótulo da maior. Barra fina demais
+ *  (menos de 14 px de altura) ou curta demais: o rótulo fica fora. O eixo ganha ~1 marca a cada 70 px. */
+function ajustarRotulos(inst) {
+  const op = inst.getOption();
+  const s = op.series?.[0]; const fmtRot = s?.label?.formatter;
+  if (!s || typeof fmtRot !== 'function') return;
+  const dados = inst.getModel().getSeriesByIndex(0)?.getData();
+  if (!dados) return;
+  const atual = op.grid[0].right;
+  const eixo = inst.getModel().getComponent('xAxis', 0).axis;
+  const zero = inst.convertToPixel({ xAxisIndex: 0 }, 0);
+  const fim = inst.convertToPixel({ xAxisIndex: 0 }, eixo.scale.getExtent()[1]);
+  const novaLargura = fim - zero + (atual - MARGEM_MIN);  // área das barras com a margem mínima
+  // fim do eixo: se o arredondamento deixou mais de 15% vazio além da maior barra (304 → 400), termina no
+  // meio-passo seguinte (350). Máximo já definido (score 0–100, %, ou ajustado aqui num desenho anterior —
+  // o redesenho por filtro recomeça sem ele) fica como está
+  const [, maxEixo] = eixo.scale.getExtent();
+  const marcas = eixo.scale.getTicks().map((x) => x.value);
+  const passo = marcas.length > 1 ? marcas[1] - marcas[0] : maxEixo;
+  const maiorValor = Math.max(...s.data.map(valorDe).filter((v) => typeof v === 'number'));
+  const fixo = op.xAxis[0].max !== undefined && op.xAxis[0].max !== null;
+  let novoMax = maxEixo;
+  if (!fixo && maiorValor > 0 && maxEixo - maiorValor > 0.15 * maxEixo) novoMax = Math.ceil(maiorValor / (passo / 2)) * (passo / 2);
+  const escala = (novaLargura / (fim - zero)) * (maxEixo / novoMax);
+  const rich = s.label.rich || {};
+  const itens = s.data.map((d, i) => {
+    const layout = dados.getItemLayout(i) || { width: 0, height: 0 };
+    const texto = fmtRot({ value: valorDe(d), dataIndex: i, name: dados.getName(i), data: d });
+    const larg = partesRotulo(texto).reduce((a, p) => {
+      const r = rich[p.estilo] || {};
+      return a + larguraTexto(p.texto, `${r.fontWeight || s.label.fontWeight || 'normal'} ${r.fontSize || s.label.fontSize || 12}px`);
+    }, 0) + 10;  // + padding
+    const barra = Math.abs(layout.width) * escala;
+    // só entra o rótulo que, do lado de fora, passaria da área do gráfico (em geral a maior barra ou as duas
+    // maiores): as demais seguem com o rótulo fora, como antes
+    const passaria = barra + 6 + larg > novaLargura;
+    const cabe = Math.abs(layout.height) >= 14 && barra >= larg + 8;
+    return { d, i, larg, barra, cabe, dentro: passaria && cabe };
+  });
+  // barras parecidas (score 0–100, top 20 de gastos): se mais da metade entra, entram todos os que cabem,
+  // para o gráfico não ficar com metade dos números dentro e metade fora
+  const nDentro = itens.filter((x) => x.dentro).length;
+  if (nDentro > itens.length / 2) for (const x of itens) x.dentro = x.cabe;
+  const sobra = Math.max(0, ...itens.map((x) => (x.dentro ? 0 : x.barra + 6 + x.larg - novaLargura)));
+  // o último número do eixo ("R$ 40 mi") fica centrado no fim: a margem cobre ao menos metade dele
+  const fmtEixo = op.xAxis[0].axisLabel?.formatter;
+  const ultimo = novoMax !== maxEixo ? '' : typeof fmtEixo === 'function' ? fmtEixo(novoMax) : String(novoMax);
+  const meiaEixo = Math.ceil(larguraTexto(ultimo, '12px') / 2) + 4;
+  const largFinal = novaLargura - Math.ceil(sobra);
+  // texto escuro só em barra clara de fato (âmbar, amarelo, verde-oliva: luminância > 0,3); vermelho,
+  // laranja, verde e azul levam branco — perto do equilíbrio (~0,18) os dois contrastes ficam parecidos e o
+  // branco mantém o padrão entre as barras do topo
+  const estiloDentro = (i) => {
+    const claro = luminancia(dados.getItemVisual(i, 'style')?.fill) > 0.3;
+    const [forte, fraco] = claro ? ['#111827', 'rgba(17,24,39,0.8)'] : ['#fff', 'rgba(255,255,255,0.9)'];
+    return Object.keys(rich).length
+      ? { rich: Object.fromEntries(Object.entries(rich).map(([k, r]) => [k, { ...r, color: r.fontWeight === 700 ? forte : fraco }])) }
+      : { color: forte, fontWeight: 600 };
+  };
+  inst.setOption({
+    grid: { right: Math.max(meiaEixo, MARGEM_MIN + Math.ceil(sobra)) },
+    xAxis: { splitNumber: Math.max(2, Math.min(5, Math.floor(largFinal / 70))),
+             // eixo encurtado: a última marca (350, 4.500) sai do ritmo das demais — fica a linha, sem número
+             ...(novoMax !== maxEixo ? { max: novoMax, axisLabel: { showMaxLabel: false } } : {}) },
+    // com número dentro das barras, a linha da média passa por trás delas (não risca o texto): barras e
+    // rótulos na camada 1, a linha na 0
+    series: [{ ...(itens.some((x) => x.dentro) && s.markLine ? { zlevel: 1, markLine: { zlevel: 0 } } : {}), data: itens.map(({ d, i, dentro }) => {
+      const base = d !== null && typeof d === 'object' ? { ...d } : { value: d };
+      delete base.label;  // redimensionamento: refaz a decisão do zero
+      return dentro ? { ...base, label: { position: 'insideRight', backgroundColor: 'transparent', ...estiloDentro(i) } } : base;
+    }) }],
+  });
+}
+
+/** Luminância relativa (0 = preto, 1 = branco) de uma cor '#rrggbb' ou 'rgb(a)(…)'; sem cor: escura. */
+function luminancia(cor) {
+  if (typeof cor !== 'string') return 0;
+  const hex = cor.match(/^#([0-9a-f]{6})$/i);
+  const rgb = hex ? [0, 2, 4].map((k) => parseInt(hex[1].slice(k, k + 2), 16)) : (cor.match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number);
+  if (rgb.length < 3) return 0;
+  const [r, g, b] = rgb.map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
 export function redesenharTodos() { for (const m of montados) m.redesenhar(); }
 
 /** <details> com a tabela dos dados do gráfico (acessibilidade, SPEC 12.2). */

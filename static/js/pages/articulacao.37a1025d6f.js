@@ -1,7 +1,7 @@
 // Articulação Política: frentes, partidos nos blocos (sankey), Mesa Diretora e lideranças.
 import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados } from '../data.4fb3031e8e.js';
-import { barras, montar, PALETA, linhaMedia, mediaDe } from '../charts.7af8099ed3.js';
+import { barras, montar, PALETA, linhaMedia, mediaDe } from '../charts.d508b7f5b8.js';
 import { Tabela, vazio } from '../ui.6a7de658b0.js';
 import * as fmt from '../format.20a0ca273f.js';
 
@@ -25,7 +25,7 @@ await seguro(document.getElementById('graf-frentes'), async () => {
         + `<br>${fmt.num(f.partidos_distintos)} partidos · mais membros: ${fmt.escapar(f.top_partido || '—')}`;
     } };
     return op;
-  }, { tabela: { colunas: ['Frente', 'Deputados', 'Partidos', 'Partido com mais membros'], linhas: top.map((f) => [f.titulo, f.membros, f.partidos_distintos, f.top_partido]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Frente', 'Deputados', 'Partidos', 'Partido com mais membros'], linhas: top.map((f) => [f.titulo, f.membros, f.partidos_distintos, f.top_partido]) } });
 });
 
 await seguro(document.getElementById('graf-sankey'), async () => {

@@ -1,7 +1,7 @@
 // Proposições e Temas: área por tema/semana, acurácia da IA, treemap, tramitação, setores e tabela.
 import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados } from '../data.4fb3031e8e.js';
-import { barras, corGradiente, corTema, gauge, linhaMedia, mediaDe, montar } from '../charts.7af8099ed3.js';
+import { barras, corGradiente, corTema, gauge, linhaMedia, mediaDe, montar } from '../charts.d508b7f5b8.js';
 import { abrirDrawer, badgeImpacto, chipTema, notaDivergencia, Tabela, textoLotes, vazio } from '../ui.6a7de658b0.js';
 import * as estado from '../state.a9d7c61d1d.js';
 import * as fmt from '../format.20a0ca273f.js';
@@ -214,7 +214,7 @@ function desenharProjetos() {
         + `<br>Maior autor: ${fmt.escapar(a.maior)} (${fmt.num(a.maiorQtd)}, ${fmt.pct2((100 * a.maiorQtd) / a.projetos)} do partido)`;
     } };
     return op;
-  }, { tabela: { colunas: ['Partido', 'Deputados', 'Projetos', '% do total', 'Por deputado', 'Maior autor'],
+  }, { rotulosDentro: true, tabela: { colunas: ['Partido', 'Deputados', 'Projetos', '% do total', 'Por deputado', 'Maior autor'],
                  linhas: ps.map((a, i) => [a.sigla, a.deputados, a.projetos, pcts[i], fmt.num1(a.projetos / a.deputados), `${a.maior} (${a.maiorQtd})`]) } });
 }
 document.querySelectorAll('#projetos-modo button').forEach((b) => b.addEventListener('click', () => {
@@ -239,7 +239,7 @@ function desenharSetores() {
     linhaMedia(op, mediaDe(ordem.map((d) => d[1])), t);  // média de menções por setor
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (xs) => `<b>${fmt.escapar(xs[0].name)}</b><br>Menções: <b>${fmt.num(xs[0].value)}</b> (${pctsSet[xs[0].dataIndex]} do total)` };
     return op;
-  }, { tabela: { colunas: ['Setor', 'Menções', '% do total'], linhas: ordem.map(([s, v], i) => [s, v, pctsSet[i]]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Setor', 'Menções', '% do total'], linhas: ordem.map(([s, v], i) => [s, v, pctsSet[i]]) } });
 }
 
 // notas de divergência: lotes atípicos de autoria explicam o pico de julho e o topo dos partidos

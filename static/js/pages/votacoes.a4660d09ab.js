@@ -2,7 +2,7 @@
 /* global echarts */
 import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados, meta } from '../data.4fb3031e8e.js';
-import { barras, GRADIENTE, linhaMedia, mediaDe, montar } from '../charts.7af8099ed3.js';
+import { barras, GRADIENTE, linhaMedia, mediaDe, montar } from '../charts.d508b7f5b8.js';
 import { Tabela } from '../ui.6a7de658b0.js';
 import * as fmt from '../format.20a0ca273f.js';
 
@@ -77,7 +77,7 @@ await seguro(document.getElementById('graf-participacao'), async () => {
     const nDep = ps.reduce((a, p) => a + p.deputados, 0);
     linhaMedia(op, nDep ? ps.reduce((a, p) => a + p.participacao_pct * p.deputados, 0) / nDep : null, t, { formatter: fmt.pct });
     return op;
-  }, { tabela: { colunas: ['Partido', 'Deputados', 'Participação'], linhas: ps.map((p) => [p.sigla_partido, p.deputados, fmt.pct(p.participacao_pct)]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Partido', 'Deputados', 'Participação'], linhas: ps.map((p) => [p.sigla_partido, p.deputados, fmt.pct(p.participacao_pct)]) } });
 });
 
 const translucido = (hex, a) => (/^#[0-9a-f]{6}$/i.test(hex)

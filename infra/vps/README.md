@@ -1,6 +1,6 @@
 # infra/vps — scripts executados na VPS
 
-Infraestrutura do portfólio na VPS (SPEC V3, seção 23; decisões D1–D5 em `docs/infra/diagnostico_vps.md`).
+Infraestrutura do portfólio na VPS (SPEC V3, seção 23; decisões D1–D5 nas anotações internas do autor, fora do repositório).
 Destino na VPS: `/opt/portfolio/radar-legislativo/infra/vps/`.
 
 | Arquivo | O que faz | Altera a VPS? |

@@ -10,7 +10,8 @@ Detalhes no glossário do próprio site.
 
 | Pasta | Conteúdo | No Git? |
 |---|---|---|
-| `docs/` | Especificação (Plano, PRD, SPEC), ADRs, operação, dicionário de dados, histórico e diagnóstico da VPS | Não (só local) |
+| `docs/` | Documentação pública: arquitetura, modelo de dados, decisões, prompts, dicionário de dados e imagens | Sim |
+| `docs_internos/` | Especificação (Plano, PRD, SPEC), ADRs completos, operação, histórico e diagnóstico da VPS | Não (só local) |
 | `notebooks/` | Análise exploratória (`01_exploracao_api.ipynb`) | Sim |
 | `config/` | Catálogo dos 78 endpoints, OpenAPI oficial e mapa Bronze → Silver | Sim |
 | `src/radar/` | Código do pipeline (CLI `python -m radar`) | Sim |
@@ -21,7 +22,7 @@ Detalhes no glossário do próprio site.
 | `negocio/` | Material do desafio, áudio do DataCast, rascunhos | Não |
 | `data/` | Dados extraídos (landing JSON, dumps) | Não |
 
-A especificação vigente para implementação é a **V3** (Supabase self-hosted na VPS, um banco por projeto), mantida localmente em `docs/especificacao/`.
+A especificação vigente para implementação é a **V3** (Supabase self-hosted na VPS, um banco por projeto), mantida localmente em `docs_internos/especificacao/`.
 
 ## Como rodar
 

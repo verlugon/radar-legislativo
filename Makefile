@@ -32,8 +32,8 @@ tunnel:           ## túnel SSH até o pg-gateway da VPS (deixe aberto em outro 
 	ssh -N -o ExitOnForwardFailure=yes -L $(TUNNEL_PORTA_LOCAL):$(VPS_DB_DESTINO) $(VPS_SSH)
 
 vps-diag:         ## diagnóstico somente leitura da VPS (saída bruta fica local)
-	ssh $(VPS_SSH) 'bash -s' < infra/vps/diagnostico.sh > docs/infra/diagnostico_vps.raw.txt
-	@echo "Saída em docs/infra/diagnostico_vps.raw.txt (não versionada)"
+	ssh $(VPS_SSH) 'bash -s' < infra/vps/diagnostico.sh > docs_internos/infra/diagnostico_vps.raw.txt
+	@echo "Saída em docs_internos/infra/diagnostico_vps.raw.txt (não versionada)"
 
 vps-sync:         ## copia infra/vps para a VPS (não executa nada lá)
 	ssh $(VPS_SSH) 'mkdir -p $(VPS_DIR)/infra/vps'

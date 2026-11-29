@@ -47,5 +47,6 @@ Thumbs.db
 # configurações locais do Claude Code
 .claude/
 
-# documentação do projeto: fica só na máquina do autor, não vai para o GitHub
-docs/
+# documentação interna (especificação, ADRs completos, histórico, diagnóstico da VPS): fica só na
+# máquina do autor, não vai para o GitHub. A documentação pública fica em docs/.
+docs_internos/

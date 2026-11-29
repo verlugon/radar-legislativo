@@ -3,7 +3,7 @@
 # diagnostico.sh — levantamento SOMENTE LEITURA da VPS (SPEC V3, seção 23.1)
 #
 # Uso (da máquina de desenvolvimento):
-#   ssh vps-portfolio 'bash -s' < infra/vps/diagnostico.sh > docs/infra/diagnostico_vps.raw.txt
+#   ssh vps-portfolio 'bash -s' < infra/vps/diagnostico.sh > docs_internos/infra/diagnostico_vps.raw.txt
 #
 # Regras:
 #   - Não altera nada: nenhum CREATE/ALTER/DROP, nenhum rm, docker stop/rm, ufw allow…

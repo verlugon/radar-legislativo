@@ -24,8 +24,10 @@ DROP MATERIALIZED VIEW IF EXISTS
 -- ------------------------------------------------------------------ data de referência
 -- data_inicio = janela dos painéis (pedido do autor, 28/11/2026): 6 meses cheios antes do mês da
 -- data de referência + o mês corrente, começando sempre no dia 1º; se os dados começam depois, no dia 1º
--- do primeiro mês com eventos carregados (proposições e votações trazem datas antigas; a agenda só
--- existe a partir da primeira janela carregada).
+-- do primeiro mês da agenda carregada (proposições e votações trazem datas antigas; a agenda só
+-- existe a partir da primeira janela carregada). "Agenda carregada" = eventos com presença registrada:
+-- os eventos antigos buscados só porque uma votação os cita (órfãos, desde 2003) não têm presença e
+-- não podem puxar a janela para trás.
 CREATE OR REPLACE VIEW gold.vw_data_referencia AS
 WITH ref AS (
     SELECT least(current_date, greatest(
@@ -36,7 +38,9 @@ WITH ref AS (
 )
 SELECT ref.data_ref,
        greatest((date_trunc('month', ref.data_ref) - interval '6 months')::date,
-                date_trunc('month', (SELECT min(data) FROM gold.fato_evento))::date) AS data_inicio
+                date_trunc('month', (SELECT min(e.data) FROM gold.fato_evento e
+                                     WHERE EXISTS (SELECT 1 FROM gold.fato_presenca_evento p
+                                                   WHERE p.id_evento = e.id_evento)))::date) AS data_inicio
 FROM ref;
 
 -- ------------------------------------------------------------------ Visão Executiva

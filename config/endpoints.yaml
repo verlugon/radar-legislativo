@@ -614,6 +614,7 @@ endpoints:
     de: eventos
     campo: id
     filtro: janela
+    incluir_orfaos: true  # M7: citados fora da janela de carga
 - nome: eventos_deputados
   path: /eventos/{id}/deputados
   grupo: eventos
@@ -784,6 +785,7 @@ endpoints:
     de: proposicoes
     campo: id
     filtro: janela
+    incluir_orfaos: true  # M7: citados fora da janela de carga
 - nome: proposicoes_autores
   path: /proposicoes/{id}/autores
   grupo: proposicoes

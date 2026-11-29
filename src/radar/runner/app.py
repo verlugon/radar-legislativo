@@ -54,6 +54,9 @@ class PedidoRun(BaseModel):
     endpoints: list[str] | None = None
     skip_ai: bool = False
     orcamento: float | None = Field(default=None, ge=0, le=5)  # teto de IA em US$ desta execução
+    somente_orfaos: bool = (
+        False  # só busca IDs citados sem cadastro (proposições, eventos, deputados)
+    )
 
 
 def exigir_token(x_runner_token: str | None = Header(default=None)) -> None:
@@ -90,7 +93,8 @@ def _executar_carga(job: dict, pedido: PedidoRun) -> None:
         steps = ETAPAS_M5 - {"ai"} if pedido.skip_ai else ETAPAS_M5
         r = run_pipeline(pedido.mode, pedido.start, pedido.end, steps=steps,
                          endpoints=set(pedido.endpoints) if pedido.endpoints else None,
-                         origem="runner", ai_orcamento_usd=pedido.orcamento)  # fmt: skip
+                         origem="runner", ai_orcamento_usd=pedido.orcamento,
+                         somente_orfaos=pedido.somente_orfaos)  # fmt: skip
         r = {k: (v.isoformat() if isinstance(v, date) else v) for k, v in r.items()}
         _concluir(job, r["status"], resultado=r, erro=", ".join(r.get("falhas") or []) or None)
     except Exception as erro:  # o job sempre termina com um status, nunca fica "running"

@@ -19,7 +19,7 @@ from radar.db import get_engine
 from radar.extract import landing
 from radar.extract.client import CamaraAPIError, CamaraClient
 from radar.extract.generic import GenericExtractor
-from radar.extract.orfaos import deputados_orfaos
+from radar.extract.orfaos import orfaos_por_origem
 from radar.run_context import (
     RunContext,
     atualizar_watermark,
@@ -95,13 +95,13 @@ def _incluir_orfaos(
     specs: list[EndpointSpec],
     endpoints: set[str] | None,
 ) -> list[EndpointSpec]:
-    """SPEC 9.5: deputados órfãos forçam detalhe/histórico do deputado nesta execução."""
+    """SPEC 9.5: IDs órfãos (deputados, proposições, eventos) forçam o detalhe nesta execução."""
     try:
-        ctx.orfaos = deputados_orfaos(ctx.engine)
+        ctx.orfaos = orfaos_por_origem(ctx.engine)
     except Exception:  # sem Silver ainda (primeira carga) ou banco antigo: segue sem órfãos
         log.debug("órfãos não calculados", exc_info=True)
-        ctx.orfaos = []
-    ctx.etapas["orfaos"] = {"deputados": len(ctx.orfaos)}
+        ctx.orfaos = {}
+    ctx.etapas["orfaos"] = {origem: len(ids) for origem, ids in ctx.orfaos.items()}
     if not ctx.orfaos:
         return specs
     escolhidos = {s.nome for s in specs}
@@ -109,6 +109,7 @@ def _incluir_orfaos(
         s
         for s in catalogo
         if s.ids is not None and s.ids.incluir_orfaos and s.nome not in escolhidos
+        and any(origem in ctx.orfaos for origem in s.ids.de)
         and (not endpoints or s.nome in endpoints)
     ]  # fmt: skip
     ctx.apenas_orfaos = {s.nome for s in extras}
@@ -166,8 +167,13 @@ def run_pipeline(
     origem: str = "cli",
     ai_limit: int | None = None,
     ai_orcamento_usd: float | None = None,
+    somente_orfaos: bool = False,
 ) -> dict:
-    """Executa as etapas pedidas e devolve o resumo da execução."""
+    """Executa as etapas pedidas e devolve o resumo da execução.
+
+    `somente_orfaos`: a extração busca só os IDs órfãos (detalhes com `incluir_orfaos`), sem os
+    endpoints do dia; útil para completar referências fora da janela sem uma carga inteira.
+    """
     engine = get_engine()
     hoje = date.today()
     watermarks = ler_watermarks(engine, "bronze")
@@ -179,9 +185,10 @@ def run_pipeline(
         raise ValueError(f"início ({start}) depois do fim ({end})")
 
     ctx = start_run(engine, modo, start, end, origem,
-                    {"steps": sorted(steps), "endpoints": sorted(endpoints or []), "force": force})  # fmt: skip
+                    {"steps": sorted(steps), "endpoints": sorted(endpoints or []), "force": force,
+                     "somente_orfaos": somente_orfaos})  # fmt: skip
     catalogo = load_catalog()
-    specs = _selecionar(catalogo, endpoints, hoje, set(watermarks), force)
+    specs = [] if somente_orfaos else _selecionar(catalogo, endpoints, hoje, set(watermarks), force)
     if "extract" in steps:
         specs = _incluir_orfaos(ctx, catalogo, specs, endpoints)
     extrator = GenericExtractor(CamaraClient()) if "extract" in steps else None

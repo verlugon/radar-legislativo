@@ -71,6 +71,10 @@ def test_run_assincrono_e_consulta(cliente, monkeypatch):
     assert fim["status"] == "success" and fim["resultado"]["id_execucao"] == 99
     assert chamadas["modo"] == "incremental" and chamadas["ai_orcamento_usd"] == 0.15
     assert "ai" in chamadas["steps"] and chamadas["origem"] == "runner"
+    assert chamadas["somente_orfaos"] is False
+    r = cliente.post("/run", headers=CAB, json={"somente_orfaos": True, "skip_ai": True})
+    _esperar(cliente, r.json()["job"])
+    assert chamadas["somente_orfaos"] is True and "ai" not in chamadas["steps"]
 
 
 def test_falha_da_carga_vira_status_failed(cliente, monkeypatch):

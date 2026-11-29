@@ -225,13 +225,13 @@ def test_orfaos_somados_aos_ids_da_origem(ambiente):
     ctx = _ctx()
     landing.write_page("deputados", ctx.hoje, {"dados": [{"id": 1}, {"id": 2}]}, 1, url="u",
                        params=None, id_execucao=1)  # fmt: skip
-    ctx.orfaos = ["2", "99"]
+    ctx.orfaos = {"deputados": ["2", "99"]}
     assert resolve_ids(_detalhe_deputado(), ctx) == ["1", "2", "99"]
 
 
 def test_endpoint_forcado_pelos_orfaos_busca_so_os_orfaos(ambiente):
     ctx = _ctx()
-    ctx.orfaos, ctx.apenas_orfaos = ["99", "98"], {"deputados_detalhe"}
+    ctx.orfaos, ctx.apenas_orfaos = {"deputados": ["99", "98"]}, {"deputados_detalhe"}
     assert resolve_ids(_detalhe_deputado(), ctx) == ["99", "98"]
 
 
@@ -239,7 +239,7 @@ def test_pipeline_forca_detalhe_do_deputado_quando_ha_orfaos(ambiente, monkeypat
     from radar import pipeline
 
     detalhe, lista = _detalhe_deputado(), _sub()
-    monkeypatch.setattr(pipeline, "deputados_orfaos", lambda engine: ["99"])
+    monkeypatch.setattr(pipeline, "orfaos_por_origem", lambda engine: {"deputados": ["99"]})
     ctx = _ctx()
     specs = pipeline._incluir_orfaos(ctx, [lista, detalhe], [lista], None)
     assert [s.nome for s in specs] == ["eventos_pauta", "deputados_detalhe"]
@@ -251,3 +251,29 @@ def test_pipeline_forca_detalhe_do_deputado_quando_ha_orfaos(ambiente, monkeypat
     # filtro --endpoints respeitado
     ctx3 = _ctx()
     assert pipeline._incluir_orfaos(ctx3, [lista, detalhe], [lista], {"eventos_pauta"}) == [lista]
+
+
+def _detalhe_evento():
+    return EndpointSpec(nome="eventos_detalhe", path="/eventos/{id}", grupo="eventos",
+                        tipo="detalhe", ids={"de": "eventos", "incluir_orfaos": True})  # fmt: skip
+
+
+def test_orfaos_de_cada_origem_vao_so_para_o_seu_detalhe(ambiente):
+    ctx = _ctx()
+    ctx.orfaos = {"deputados": ["99"], "eventos": ["70001", "70002"]}
+    ctx.apenas_orfaos = {"deputados_detalhe", "eventos_detalhe"}
+    assert resolve_ids(_detalhe_deputado(), ctx) == ["99"]
+    assert resolve_ids(_detalhe_evento(), ctx) == ["70001", "70002"]
+
+
+def test_pipeline_so_forca_o_detalhe_da_origem_com_orfaos(ambiente, monkeypatch):
+    from radar import pipeline
+
+    lista = _sub()
+    monkeypatch.setattr(pipeline, "orfaos_por_origem", lambda engine: {"eventos": ["70001"]})
+    ctx = _ctx()
+    specs = pipeline._incluir_orfaos(
+        ctx, [lista, _detalhe_deputado(), _detalhe_evento()], [lista], None
+    )
+    assert [s.nome for s in specs] == ["eventos_pauta", "eventos_detalhe"]
+    assert ctx.etapas["orfaos"] == {"eventos": 1}

@@ -72,7 +72,7 @@ await seguro(document.getElementById('graf-tipos'), async () => {
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' },
       formatter: (ps) => `<b>${fmt.escapar(tipos[ps[0].dataIndex][0])}</b><br>${fmt.brlCheio(ps[0].value)} (${pctCota(ps[0].value)} do total da cota)` };
     return op;
-  }, { tabela: { colunas: ['Tipo', 'Valor líquido', '% do total'], linhas: tipos.map(([tp, v]) => [tp, fmt.brlCheio(v), pctCota(v)]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Tipo', 'Valor líquido', '% do total'], linhas: tipos.map(([tp, v]) => [tp, fmt.brlCheio(v), pctCota(v)]) } });
 });
 
 await seguro(document.getElementById('graf-fornecedores'), async () => {
@@ -87,7 +87,7 @@ await seguro(document.getElementById('graf-fornecedores'), async () => {
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' },
       formatter: (ps) => `<b>${fmt.escapar(f[ps[0].dataIndex].nome)}</b><br>${fmt.brlCheio(ps[0].value)} (${pctCota(ps[0].value)} do total da cota)` };
     return op;
-  }, { tabela: { colunas: ['Fornecedor', 'Valor', '% do total', 'Notas', 'Deputados'], linhas: f.map((d) => [d.nome, fmt.brlCheio(d.valor), pctCota(d.valor), d.qtd, d.deputados]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Fornecedor', 'Valor', '% do total', 'Notas', 'Deputados'], linhas: f.map((d) => [d.nome, fmt.brlCheio(d.valor), pctCota(d.valor), d.qtd, d.deputados]) } });
 });
 
 // diferença para a média nacional de gasto por deputado (gasto total ÷ deputados), com sinal e 2 casas:
@@ -126,7 +126,7 @@ await seguro(document.getElementById('graf-partido'), async () => {
         + ` (${desvio(p.gasto_por_deputado, media)} vs. média ${fmt.brl(media)})<br>Gasto total: ${fmt.brlCheio(p.gasto_total)} (${pct(p)} do total da cota)`;
     } };
     return op;
-  }, { tabela: { colunas: ['Partido', 'Deputados', 'Gasto por deputado', 'vs. média nacional', 'Gasto total', '% do total'],
+  }, { rotulosDentro: true, tabela: { colunas: ['Partido', 'Deputados', 'Gasto por deputado', 'vs. média nacional', 'Gasto total', '% do total'],
                  linhas: ps.map((p) => [p.sigla_partido, p.deputados, fmt.brl(p.gasto_por_deputado), desvio(p.gasto_por_deputado, media), fmt.brlCheio(p.gasto_total), pct(p)]) } });
 });
 
@@ -152,7 +152,7 @@ await seguro(document.getElementById('graf-uf'), async () => {
         + ` (${desvio(u.gasto_por_deputado, media)} vs. média ${fmt.brl(media)})<br>Gasto total: ${fmt.brlCheio(u.gasto_total)} (${pct(u)} do total da cota)`;
     } };
     return op;
-  }, { tabela: { colunas: ['UF', 'Deputados', 'Gasto por deputado', 'vs. média nacional', 'Gasto total', '% do total'],
+  }, { rotulosDentro: true, tabela: { colunas: ['UF', 'Deputados', 'Gasto por deputado', 'vs. média nacional', 'Gasto total', '% do total'],
                  linhas: us.map((u) => [u.sigla_uf, u.deputados, fmt.brl(u.gasto_por_deputado), desvio(u.gasto_por_deputado, media), fmt.brlCheio(u.gasto_total), pct(u)]) } });
 });
 

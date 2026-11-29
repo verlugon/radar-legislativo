@@ -214,7 +214,7 @@ function desenharProjetos() {
         + `<br>Maior autor: ${fmt.escapar(a.maior)} (${fmt.num(a.maiorQtd)}, ${fmt.pct2((100 * a.maiorQtd) / a.projetos)} do partido)`;
     } };
     return op;
-  }, { tabela: { colunas: ['Partido', 'Deputados', 'Projetos', '% do total', 'Por deputado', 'Maior autor'],
+  }, { rotulosDentro: true, tabela: { colunas: ['Partido', 'Deputados', 'Projetos', '% do total', 'Por deputado', 'Maior autor'],
                  linhas: ps.map((a, i) => [a.sigla, a.deputados, a.projetos, pcts[i], fmt.num1(a.projetos / a.deputados), `${a.maior} (${a.maiorQtd})`]) } });
 }
 document.querySelectorAll('#projetos-modo button').forEach((b) => b.addEventListener('click', () => {
@@ -239,7 +239,7 @@ function desenharSetores() {
     linhaMedia(op, mediaDe(ordem.map((d) => d[1])), t);  // média de menções por setor
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (xs) => `<b>${fmt.escapar(xs[0].name)}</b><br>Menções: <b>${fmt.num(xs[0].value)}</b> (${pctsSet[xs[0].dataIndex]} do total)` };
     return op;
-  }, { tabela: { colunas: ['Setor', 'Menções', '% do total'], linhas: ordem.map(([s, v], i) => [s, v, pctsSet[i]]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Setor', 'Menções', '% do total'], linhas: ordem.map(([s, v], i) => [s, v, pctsSet[i]]) } });
 }
 
 // notas de divergência: lotes atípicos de autoria explicam o pico de julho e o topo dos partidos

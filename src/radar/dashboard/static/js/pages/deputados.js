@@ -285,7 +285,7 @@ function desenharRanking() {
     // média de todos os deputados do filtro (não só dos 20 do topo)
     linhaMedia(op, mediaDe(deps.filter(passa).map((d) => d.score_atividade)), t, { formatter: fmt.num1 });
     return op;
-  }, { tabela: { colunas: ['Deputado', 'Partido', 'UF', 'Score de atividade'], linhas: top.map((d) => [d.nome, d.sigla_partido, d.sigla_uf, fmt.num1(d.score_atividade)]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Deputado', 'Partido', 'UF', 'Score de atividade'], linhas: top.map((d) => [d.nome, d.sigla_partido, d.sigla_uf, fmt.num1(d.score_atividade)]) } });
 }
 
 // Gastos da cota (mesmo critério do mapa para gasto: maior = vermelho), respeitando partido e UF
@@ -326,7 +326,7 @@ function desenharGastos() {
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' },
       formatter: (ps) => `<b>${fmt.escapar(ps[0].name)}</b><br>Gasto: ${fmt.brlCheio(ps[0].value)} (${pct(ps[0].value)} do total)<br>${fmt.num(qtd(ps[0].name))} deputados · ${fmt.brl(ps[0].value / qtd(ps[0].name))} por deputado` };
     return op;
-  }, { tabela: { colunas: ['Partido', 'Deputados', 'Gasto da cota', '% do total'], linhas: partidos.map(([p, v]) => [p, qtd(p), fmt.brlCheio(v), pct(v)]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Partido', 'Deputados', 'Gasto da cota', '% do total'], linhas: partidos.map(([p, v]) => [p, qtd(p), fmt.brlCheio(v), pct(v)]) } });
   const top = [...ls].sort((a, b) => (b.gasto_total || 0) - (a.gasto_total || 0)).slice(0, 20);
   gastoDeputado = montar(limpa('graf-gasto-deputado'), (t) => {
     const op = comPct(barras({
@@ -337,7 +337,7 @@ function desenharGastos() {
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' },
       formatter: (ps) => `<b>${fmt.escapar(ps[0].name)}</b><br>Gasto: ${fmt.brlCheio(ps[0].value)} (${pct(ps[0].value)} do total dos ${fmt.num(ls.length)} deputados)` };
     return op;
-  }, { tabela: { colunas: ['Deputado', 'Partido', 'UF', 'Gasto da cota', '% do total'], linhas: top.map((d) => [d.nome, d.sigla_partido, d.sigla_uf, fmt.brlCheio(d.gasto_total), pct(d.gasto_total || 0)]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Deputado', 'Partido', 'UF', 'Gasto da cota', '% do total'], linhas: top.map((d) => [d.nome, d.sigla_partido, d.sigla_uf, fmt.brlCheio(d.gasto_total), pct(d.gasto_total || 0)]) } });
 }
 
 // Top 20 deputados por projetos apresentados (autor principal; mesmo critério do gráfico por partido na
@@ -376,7 +376,7 @@ function desenharProjetosDeputado() {
       return `<b>${fmt.escapar(d.nome)}</b> (${fmt.escapar(d.sigla_partido)}-${fmt.escapar(d.sigla_uf)})<br>Projetos: <b>${fmt.num(a.total)}</b> (${pctProj(a.total)} do total)<br><i>Principais temas</i><br>${temas}`;
     } };
     return op;
-  }, { tabela: { colunas: ['Deputado', 'Partido', 'UF', 'Projetos', '% do total'], linhas: top.map((d) => [d.nome, d.sigla_partido, d.sigla_uf, porDep[d.id_deputado].total, pctProj(porDep[d.id_deputado].total)]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Deputado', 'Partido', 'UF', 'Projetos', '% do total'], linhas: top.map((d) => [d.nome, d.sigla_partido, d.sigla_uf, porDep[d.id_deputado].total, pctProj(porDep[d.id_deputado].total)]) } });
 }
 
 function perfil(d) {

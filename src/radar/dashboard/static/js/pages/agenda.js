@@ -50,7 +50,7 @@ await seguro(document.getElementById('graf-orgaos'), async () => {
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' },
       formatter: (ps) => `<b>${fmt.escapar(ps[0].name)}</b><br>Eventos: <b>${fmt.num(ps[0].value)}</b> (${pct(ps[0].value)} do total de ${fmt.num(comOrgao.length)})` };
     return op;
-  }, { tabela: { colunas: ['Órgão', 'Eventos', '% do total'], linhas: o.map(([n, v]) => [n, v, pct(v)]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Órgão', 'Eventos', '% do total'], linhas: o.map(([n, v]) => [n, v, pct(v)]) } });
 });
 
 await seguro(document.getElementById('graf-tipos'), async () => {

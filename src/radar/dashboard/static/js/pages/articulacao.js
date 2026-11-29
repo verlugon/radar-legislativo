@@ -25,7 +25,7 @@ await seguro(document.getElementById('graf-frentes'), async () => {
         + `<br>${fmt.num(f.partidos_distintos)} partidos · mais membros: ${fmt.escapar(f.top_partido || '—')}`;
     } };
     return op;
-  }, { tabela: { colunas: ['Frente', 'Deputados', 'Partidos', 'Partido com mais membros'], linhas: top.map((f) => [f.titulo, f.membros, f.partidos_distintos, f.top_partido]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Frente', 'Deputados', 'Partidos', 'Partido com mais membros'], linhas: top.map((f) => [f.titulo, f.membros, f.partidos_distintos, f.top_partido]) } });
 });
 
 await seguro(document.getElementById('graf-sankey'), async () => {

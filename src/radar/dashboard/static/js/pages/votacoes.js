@@ -77,7 +77,7 @@ await seguro(document.getElementById('graf-participacao'), async () => {
     const nDep = ps.reduce((a, p) => a + p.deputados, 0);
     linhaMedia(op, nDep ? ps.reduce((a, p) => a + p.participacao_pct * p.deputados, 0) / nDep : null, t, { formatter: fmt.pct });
     return op;
-  }, { tabela: { colunas: ['Partido', 'Deputados', 'Participação'], linhas: ps.map((p) => [p.sigla_partido, p.deputados, fmt.pct(p.participacao_pct)]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Partido', 'Deputados', 'Participação'], linhas: ps.map((p) => [p.sigla_partido, p.deputados, fmt.pct(p.participacao_pct)]) } });
 });
 
 const translucido = (hex, a) => (/^#[0-9a-f]{6}$/i.test(hex)

@@ -104,7 +104,7 @@ await seguro(document.getElementById('graf-temas'), async () => {
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' },
       formatter: (ps) => `<b>${fmt.escapar(ps[0].name)}</b><br>Proposições: <b>${fmt.num(ps[0].value)}</b> (${pcts[ps[0].dataIndex]} do total)` };
     return op;
-  }, { tabela: { colunas: ['Tema', 'Proposições', '% do total'], linhas: ordem.map(([tm, v], i) => [tm, v, pcts[i]]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Tema', 'Proposições', '% do total'], linhas: ordem.map(([tm, v], i) => [tm, v, pcts[i]]) } });
 });
 
 await seguro(document.getElementById('lista-top'), async () => {

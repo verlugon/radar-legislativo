@@ -30,3 +30,6 @@ repos:
     rev: 0.9.2
     hooks:
       - id: nbstripout
+        # Os notebooks de entrega (exploração da API e avaliação da IA) vão ao GitHub COM as saídas,
+        # para quem avalia ver os resultados sem executar; revisados contra segredos antes do commit.
+        exclude: ^notebooks/0[12]_

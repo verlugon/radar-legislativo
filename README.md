@@ -122,6 +122,21 @@ python -m radar run --mode incremental --skip-ai    # sem a etapa de IA
 python -m radar dashboard build                     # gera os painéis em site/
 ```
 
+### Rodar sem a VPS do autor
+
+O túnel (`make tunnel`) só serve para o banco do autor. Para rodar em outro ambiente, use qualquer
+PostgreSQL 16+ com a extensão `pgvector`: um projeto gratuito do Supabase ou o mesmo contêiner usado no CI.
+
+```bash
+docker run -d --name radar-pg -e POSTGRES_PASSWORD=postgres -p 5432:5432 pgvector/pgvector:pg16
+```
+
+No `.env`, aponte `DATABASE_URL` para esse banco (por exemplo,
+`postgresql+psycopg://postgres:postgres@localhost:5432/postgres`) e pule o `make tunnel`. Depois, `make db-init`
+cria os schemas e a extensão, e a primeira `python -m radar run --mode incremental` carrega os últimos 7 dias.
+Sem `OPENAI_API_KEY`, a etapa de IA é pulada com um aviso e o resto do pipeline roda normalmente. Os testes
+unitários (`make test`) não precisam de banco.
+
 Outros comandos: `python -m radar catalog check` (cobertura 78/78 contra o OpenAPI), `make ai-avaliar`
 (acurácia da IA), `make copia-supabase` (cópia de leitura da Gold) e `python -m radar --help`.
 Infraestrutura da VPS (provisionamento, túnel, backup, runner): `infra/vps/README.md`.

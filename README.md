@@ -64,6 +64,26 @@ custo, recria os marts e publica os painéis. Detalhes em **[arquitetura](docs/a
 | Custo total de IA | **US$ 2,75** (~15,5 mil resumos e 10,2 mil embeddings, incluindo testes) |
 | Execução diária | ~72 min, sem intervenção; histórico no painel Operação e Qualidade |
 | Qualidade de código | mais de 300 testes, CI a cada envio, detecção de segredos no *pre-commit* |
+| Lighthouse (site inteiro) | **≥ 92** em desempenho e **100** em acessibilidade, boas práticas e SEO nas 9 páginas, celular e computador |
+
+**Lighthouse** — [PageSpeed Insights](https://pagespeed.web.dev) (Lighthouse 13) no site publicado, em
+29/11/2026. Acessibilidade, boas práticas e SEO deram **100** em todas as páginas; o desempenho:
+
+| Página | Celular | Computador |
+|---|---|---|
+| Visão Executiva | 100 | 100 |
+| Proposições e Temas | 93 | 95 ¹ |
+| Votações e Partidos | 92 | 99 |
+| Deputados | 94 | 95 |
+| Despesas da Cota | 100 | 100 |
+| Agenda e Órgãos | 99 | 99 |
+| Articulação Política | 100 | 100 |
+| Operação e Qualidade | 100 | 97 |
+| Glossário | 100 | 100 |
+
+Deslocamento de layout (CLS) ≤ 0,03 e maior elemento visível (LCP) em até 0,9 s no celular, em todas as
+páginas. ¹ Mediana de três medições seguidas (86, 100 e 95): o desempenho varia de uma rodada para outra
+no PageSpeed, sobretudo no tempo de bloqueio do JavaScript.
 
 ## Prints
 

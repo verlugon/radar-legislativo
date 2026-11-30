@@ -15,6 +15,28 @@ O valor para a Bússola Pública está no cruzamento (proposição × tramitaç�
 orientação do partido). Um catálogo declarativo (`config/endpoints.yaml`) descreve cada endpoint, e um
 teste confere a cobertura contra o OpenAPI oficial (78/78). → Um extrator genérico em vez de 78 scripts.
 
+**Carga gradual: 7 dias, depois 30, depois o histórico.**
+Em vez de baixar tudo de uma vez, cada etapa mediu volume, tempo e tamanho antes da seguinte:
+
+| Data | Janela | Resultado |
+|---|---|---|
+| 22/11/2026 | 7 dias (15 a 21/11) | 78/78 endpoints, 37.968 chamadas em 2 h 9 min; banco com 375 MB |
+| 23/11/2026 | 30 dias (23/10 a 14/11) | 76.877 chamadas, 0 erros, 4 h 33 min; banco com 880 MB |
+| 24/11/2026 | 01/07 a 22/10 | um mês por vez, do mais recente para o mais antigo, sem IA; a IA veio depois, com teto de custo |
+| desde então | incremental | todo dia às 06:00, pelo n8n |
+
+→ A medição de 7 dias decidiu manter a Bronze no mesmo banco, e a de 30 dias confirmou a decisão. Problemas
+apareceram cedo e baratos (sinal do valor líquido, IDs órfãos) e a data de corte (01/07/2026) foi escolhida
+com o custo conhecido.
+
+**Campos: a Bronze guarda tudo, a Silver só o que tem uso.**
+Cada resposta vai inteira para a Bronze; a Silver fica com os campos que respondem a uma pergunta de negócio
+ou ligam uma tabela a outra. Ficam de fora, por exemplo, o `cpf` dos deputados (dado pessoal sem uso no
+produto), os `uri*` que só apontam para outro recurso (o dado vem do endpoint próprio, com chave estrangeira)
+e o `statusProposicao` além da situação atual (o histórico vem de `proposicoes_tramitacoes`). A tabela
+completa, campo a campo e com o motivo, está na seção 0 de `notebooks/01_exploracao_api.ipynb`. → Dá para
+passar a usar um campo depois sem chamar a API de novo: basta reprocessar a Bronze.
+
 **Gold em estrela, com 20 chaves estrangeiras.**
 Fatos (proposição, votação, voto, despesa, evento…), dimensões (deputado, partido, órgão, tema, tempo…) e
 pontes para as relações muitos-para-muitos. A integridade é garantida pelo banco; as poucas ligações sem

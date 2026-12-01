@@ -197,10 +197,10 @@ await seguro(document.getElementById('graf-custos'), async () => {
   for (const d of c) porOp.set(d.operacao, (porOp.get(d.operacao) || 0) + d.custo_usd);
   const ls = [...porOp.entries()].sort((a, b) => b[1] - a[1]);
   const usd = (v) => `US$ ${v.toFixed(v < 0.01 ? 4 : 2).replace('.', ',')}`;
-  // no gráfico sem "US$" (o subtítulo já diz a moeda). Abaixo de 1 centavo, 4 casas; o que arredonda para zero
-  // (embedding dos temas: ~US$ 0,000013, gravado como 0) vira "< 0,0001": mesma grandeza dos vizinhos, sem
-  // parecer gratuito. O eixo mantém o formato curto ("0", "0,50").
-  const valor = (v) => (v < 0.0001 ? '< 0,0001' : v.toFixed(v < 0.01 ? 4 : 2).replace('.', ','));
+  // no gráfico sem "US$" (o subtítulo já diz a moeda). Todos os rótulos com 4 casas, para comparar na mesma
+  // grandeza; o que arredonda para zero (embedding dos temas: ~US$ 0,000013, gravado como 0) vira "< 0,0001",
+  // sem parecer gratuito. O eixo mantém o formato curto ("0", "0,50").
+  const valor = (v) => (v < 0.0001 ? '< 0,0001' : v.toFixed(4).replace('.', ','));
   const eixo = (v) => (v ? v.toFixed(2).replace('.', ',') : '0');
   comPercentual('graf-custos', ls, valor, 'Custo (US$)', 'do custo total', eixo);
   const itens = c.filter((d) => d.operacao === 'resumo').reduce((a, d) => a + d.itens, 0);

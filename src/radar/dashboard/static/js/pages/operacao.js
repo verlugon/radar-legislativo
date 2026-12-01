@@ -161,7 +161,7 @@ await seguro(document.getElementById('graf-funil'), async () => {
 });
 
 // barras horizontais com o % do total entre parênteses (2 casas), no padrão dos demais painéis
-function comPercentual(id, ls, formatter, nome, sufixo) {
+function comPercentual(id, ls, formatter, nome, sufixo, eixo = formatter) {
   const pcts = fmt.pctsExatos(ls.map((d) => d[1]));  // conjunto completo: fecha 100,00%
   montar(limpa(id), (t) => {
     const op = barras({ gradiente: true, categorias: ls.map((d) => d[0]), horizontal: true, rotulo: true, formatter, series: [{ name: nome, data: ls.map((d) => d[1]) }] })(t);
@@ -171,6 +171,7 @@ function comPercentual(id, ls, formatter, nome, sufixo) {
       backgroundColor: t.surface, padding: [2, 4], borderRadius: 3,
       rich: { v: { color: t.text, fontWeight: 700, fontSize: 12 }, p: { color: t.muted, fontSize: 11 } } };
     op.series[0].barMinHeight = 3;
+    op.xAxis = { ...op.xAxis, axisLabel: { ...op.xAxis.axisLabel, formatter: eixo } };  // eixo pode ser mais curto que o rótulo
     op.series[0].zlevel = 1;  // barras e rótulos numa camada acima: a linha da média passa por trás do texto
     op.grid = { ...op.grid, right: 120 };  // reserva para o rótulo de fora; ajustada depois do desenho (rotulosDentro)
     linhaMedia(op, mediaDe(ls.map((d) => d[1])), t, { formatter, legenda: true });
@@ -196,9 +197,12 @@ await seguro(document.getElementById('graf-custos'), async () => {
   for (const d of c) porOp.set(d.operacao, (porOp.get(d.operacao) || 0) + d.custo_usd);
   const ls = [...porOp.entries()].sort((a, b) => b[1] - a[1]);
   const usd = (v) => `US$ ${v.toFixed(v < 0.01 ? 4 : 2).replace('.', ',')}`;
-  // no gráfico sem "US$" (o subtítulo já diz a moeda): valores e eixo ficam mais curtos; zero vira "0"
-  const valor = (v) => (v ? v.toFixed(v < 0.01 ? 4 : 2).replace('.', ',') : '0');
-  comPercentual('graf-custos', ls, valor, 'Custo (US$)', 'do custo total');
+  // no gráfico sem "US$" (o subtítulo já diz a moeda). Abaixo de 1 centavo, 4 casas; o que arredonda para zero
+  // (embedding dos temas: ~US$ 0,000013, gravado como 0) vira "< 0,0001": mesma grandeza dos vizinhos, sem
+  // parecer gratuito. O eixo mantém o formato curto ("0", "0,50").
+  const valor = (v) => (v < 0.0001 ? '< 0,0001' : v.toFixed(v < 0.01 ? 4 : 2).replace('.', ','));
+  const eixo = (v) => (v ? v.toFixed(2).replace('.', ',') : '0');
+  comPercentual('graf-custos', ls, valor, 'Custo (US$)', 'do custo total', eixo);
   const itens = c.filter((d) => d.operacao === 'resumo').reduce((a, d) => a + d.itens, 0);
   document.getElementById('kv-custos').innerHTML = `<div><dt>Total</dt><dd><strong>${usd(m.ia?.custo_total_usd || 0)}</strong></dd></div>
     <div><dt>Resumos</dt><dd>${fmt.num(itens)}</dd></div><div><dt>Modelos</dt><dd>${fmt.escapar([...new Set(c.map((d) => d.modelo))].join(', '))}</dd></div>`;

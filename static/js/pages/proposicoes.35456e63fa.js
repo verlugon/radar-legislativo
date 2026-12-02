@@ -3,7 +3,7 @@ import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados } from '../data.4fb3031e8e.js';
 import { barras, corGradiente, corTema, gauge, linhaMedia, mediaDe, montar } from '../charts.d508b7f5b8.js';
 import { abrirDrawer, badgeImpacto, chipTema, notaDivergencia, Tabela, textoLotes, vazio } from '../ui.6a7de658b0.js';
-import * as estado from '../state.a9d7c61d1d.js';
+import * as estado from '../state.5a8b15fdf7.js';
 import * as fmt from '../format.20a0ca273f.js';
 
 const m = await iniciar();

@@ -3,7 +3,7 @@ import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados } from '../data.4fb3031e8e.js';
 import { GRADIENTE, barras, linhaMedia, mediaDe, montar } from '../charts.d508b7f5b8.js';
 import { abrirDrawer, notaDivergencia, Tabela, textoLotes, vazio } from '../ui.6a7de658b0.js';
-import * as estado from '../state.a9d7c61d1d.js';
+import * as estado from '../state.5a8b15fdf7.js';
 import * as fmt from '../format.20a0ca273f.js';
 
 /* global echarts */
@@ -13,12 +13,15 @@ const projetosPartido = await dados('projetos_partido');
 const lotes = await dados('lotes_autoria');
 let filtro = estado.ler();
 const selPartido = document.getElementById('f-partido');
+const selRegiao = document.getElementById('f-regiao');
 const selUf = document.getElementById('f-uf');
 const selMetrica = document.getElementById('f-metrica');
 for (const p of [...new Set(deps.map((d) => d.sigla_partido))].sort()) selPartido.add(new Option(p, p));
 for (const u of [...new Set(deps.map((d) => d.sigla_uf))].sort()) selUf.add(new Option(u, u));
 selPartido.value = filtro.partidos[0] || ''; selUf.value = filtro.ufs[0] || '';
-const passa = (d) => (!selPartido.value || d.sigla_partido === selPartido.value) && (!selUf.value || d.sigla_uf === selUf.value);
+// partido, região e UF: a região filtra todos os gráficos abaixo do mapa, como a UF
+const passa = (d) => (!selPartido.value || d.sigla_partido === selPartido.value)
+  && (!selRegiao.value || regiaoDe[d.sigla_uf] === selRegiao.value) && (!selUf.value || d.sigla_uf === selUf.value);
 const limpa = (id) => { const el = document.getElementById(id); el.classList.remove('skeleton'); return el; };
 
 const METRICAS = {
@@ -50,6 +53,22 @@ const REGIOES = {
 // centro aproximado de cada região (longitude, latitude) para a etiqueta
 const CENTRO_REGIAO = { Norte: [-60.5, -4.5], Nordeste: [-40.8, -8.0], 'Centro-Oeste': [-53.5, -15.0], Sudeste: [-45.5, -20.3], Sul: [-51.8, -27.3] };
 const regiaoDe = Object.fromEntries(Object.entries(REGIOES).flatMap(([r, ufs]) => ufs.map((u) => [u, r])));
+for (const r of Object.keys(REGIOES)) selRegiao.add(new Option(r, r));
+selRegiao.value = REGIOES[filtro.regioes[0]] ? filtro.regioes[0] : '';
+if (selUf.value && selRegiao.value && regiaoDe[selUf.value] !== selRegiao.value) selUf.value = '';
+
+// Região e UF não podem se contradizer: escolher uma região fora da UF atual limpa a UF, e escolher uma
+// UF de outra região limpa a região. Clicar de novo no que já está escolhido desmarca.
+function escolherRegiao(r) {
+  selRegiao.value = selRegiao.value === r ? '' : r;
+  if (selRegiao.value && selUf.value && regiaoDe[selUf.value] !== selRegiao.value) selUf.value = '';
+  aplicar();
+}
+function escolherUf(uf) {
+  selUf.value = selUf.value === uf ? '' : uf;
+  if (selUf.value && selRegiao.value && regiaoDe[selUf.value] !== selRegiao.value) selRegiao.value = '';
+  aplicar();
+}
 
 const nomeUf = Object.fromEntries(geo.features.map((f) => [f.properties.sigla, f.properties.nome]));
 
@@ -136,22 +155,28 @@ function desenharDestaques(itens, formatter, rotulo, metrica, n = null) {
   ultimosDestaques = [itens, formatter, rotulo, metrica];
   const el = document.getElementById('destaques-mapa');
   const vs = itens.filter((i) => i.valor !== null && i.valor !== undefined).sort((a, b) => b.valor - a.valor);
-  if (!vs.length) { el.innerHTML = ''; return; }
-  const [min, max] = [vs[vs.length - 1].valor, vs[0].valor];
+  // no modo região as cinco aparecem sempre: sem valor (nenhum deputado do partido) vai para o fim de Menores
+  const semValor = modoMapa === 'uf' ? [] : itens.filter((i) => !vs.includes(i));
+  if (!vs.length && !semValor.length) { el.innerHTML = ''; return; }
+  const [min, max] = vs.length ? [vs[vs.length - 1].valor, vs[0].valor] : [0, 0];
   const cor = (v) => cor3(coresDe(metrica), max > min ? (v - min) / (max - min) : 1);
-  const item = (i) => `<li>${modoMapa === 'uf' ? `<button type="button" data-uf="${fmt.escapar(i.chave)}">` : '<span>'}`
-    + `<span class="barra" style="background:${cor(i.valor)}"></span>${fmt.escapar(i.nome)}${modoMapa === 'uf' ? '</button>' : '</span>'}`
-    + `<span class="valor">${formatter(i.valor)}</span></li>`;
+  // cada item é um botão que filtra a página pela UF (modo UF) ou pela região (modo região)
+  const attr = modoMapa === 'uf' ? 'data-uf' : 'data-regiao';
+  const escolhido = modoMapa === 'uf' ? selUf.value : selRegiao.value;
+  const item = (i) => `<li${i.chave === escolhido ? ' class="ativo"' : ''}><button type="button" ${attr}="${fmt.escapar(i.chave)}" aria-pressed="${i.chave === escolhido}">`
+    + `<span class="barra" style="background:${i.valor === null || i.valor === undefined ? 'var(--border)' : cor(i.valor)}"></span>${fmt.escapar(i.nome)}</button>`
+    + `<span class="valor">${i.valor === null || i.valor === undefined ? '—' : formatter(i.valor)}</span></li>`;
   // com poucas UFs (filtro de partido) as listas dividem o que há, sem repetir itens
   const metade = Math.ceil(vs.length / 2);
-  const qtd = Math.min(modoMapa === 'uf' ? (n ?? 7) : 2, metade);
-  const totalDeps = itens.reduce((t, i) => t + (i.deputados || 0), 0);
-  el.innerHTML = `<p class="painel-mapa__nota">${fmt.escapar(rotulo)} · ${fmt.num(totalDeps)} deputados${selPartido.value ? ` do ${fmt.escapar(selPartido.value)}` : ''}</p>`
+  const qtd = modoMapa === 'uf' ? Math.min(n ?? 7, metade) : metade;  // regiões: 3 maiores + 2 menores
+  // quantos deputados os filtros (partido, região, UF) selecionam, de todos os em exercício
+  const selecionados = deps.filter(passa).length;
+  el.innerHTML = `<p class="painel-mapa__nota">${fmt.escapar(rotulo)}</p>`
+    + `<p class="painel-mapa__total"><b>${fmt.num(selecionados)}</b> deputados selecionados de <span class="painel-mapa__n">${fmt.num(deps.length)}</span> no total</p>`
     + `<div><h3>Maiores</h3><ol>${vs.slice(0, qtd).map(item).join('')}</ol></div>`
-    + `<div><h3>Menores</h3><ol>${vs.slice(Math.max(qtd, vs.length - qtd)).reverse().map(item).join('')}</ol></div>`;
-  el.querySelectorAll('button[data-uf]').forEach((b) => b.addEventListener('click', () => {
-    selUf.value = selUf.value === b.dataset.uf ? '' : b.dataset.uf; aplicar();
-  }));
+    + `<div><h3>Menores</h3><ol>${[...vs.slice(Math.max(qtd, vs.length - qtd)).reverse(), ...semValor].map(item).join('')}</ol></div>`;
+  el.querySelectorAll('button[data-uf]').forEach((b) => b.addEventListener('click', () => escolherUf(b.dataset.uf)));
+  el.querySelectorAll('button[data-regiao]').forEach((b) => b.addEventListener('click', () => escolherRegiao(b.dataset.regiao)));
   if (n === null && modoMapa === 'uf' && qtd < Math.min(13, metade)) {
     const extra = Math.min(Math.min(13, metade) - qtd, sobraEmPares(el));
     if (extra > 0) desenharDestaques(itens, formatter, rotulo, metrica, qtd + extra);
@@ -200,6 +225,8 @@ function desenharMapa() {
         data: Object.keys(ufs).map((uf) => ({
           name: uf, value: ufs[uf][metrica] ?? '-',
           ...(uf === selUf.value ? { itemStyle: { borderColor: t.text, borderWidth: 2.5 }, label: { color: '#0F172A', fontWeight: 800 } } : {}),
+          // com região filtrada, as UFs de fora ficam esmaecidas
+          ...(selRegiao.value && regiaoDe[uf] !== selRegiao.value ? { itemStyle: { opacity: 0.3 }, label: { opacity: 0.5 } } : {}),
         })),
         itemStyle: { borderColor: t.surface, borderWidth: 1, areaColor: t.grid },
         emphasis: { label: { show: true, color: '#0F172A' }, itemStyle: { areaColor: t.warning } },
@@ -215,9 +242,9 @@ function desenharMapa() {
       const agora = Date.now();
       if (agora - ultimoCliqueMapa < 700) return;
       ultimoCliqueMapa = agora;
-      selUf.value = selUf.value === p.name ? '' : p.name; aplicar();
+      escolherUf(p.name);
     });
-    desenharDestaques(Object.entries(ufs).map(([uf, a]) => ({ chave: uf, nome: `${nomeUf[uf]} (${uf})`, valor: a[metrica], deputados: a.deputados })),
+    desenharDestaques(Object.entries(ufs).map(([uf, a]) => ({ chave: uf, nome: `${nomeUf[uf]} (${uf}-${a.deputados})`, valor: a[metrica], deputados: a.deputados })),
                       formatter, rotulo, metrica);
     return;
   }
@@ -246,13 +273,18 @@ function desenharMapa() {
         tooltip: { show: true, formatter: (p) => { const r = regiaoDe[p.name]; return etiqueta(r, ` (${REGIOES[r].join(', ')})`, resumoDe[r]); } },
         regions: Object.keys(regiaoDe).map((uf) => {
           const v = valorDe[regiaoDe[uf]]; const c = v === null ? fundo : cor(v);
-          return { name: uf, itemStyle: { areaColor: c, borderColor: borda(c), borderWidth: 0.5 } };
+          // região filtrada: as demais ficam esmaecidas
+          const apagada = selRegiao.value && regiaoDe[uf] !== selRegiao.value;
+          return { name: uf, itemStyle: { areaColor: c, borderColor: borda(c), borderWidth: 0.5, opacity: apagada ? 0.3 : 1 } };
         }),
       },
       series: [{
         type: 'scatter', coordinateSystem: 'geo', symbolSize: 1, itemStyle: { color: 'transparent' }, z: 5,
         tooltip: { formatter: (p) => etiqueta(p.name, ` (${REGIOES[p.name].join(', ')})`, resumoDe[p.name]) },
-        data: Object.entries(CENTRO_REGIAO).map(([r, coord]) => ({ name: r, value: [...coord, valorDe[r]] })),
+        data: Object.entries(CENTRO_REGIAO).map(([r, coord]) => ({
+          name: r, value: [...coord, valorDe[r]],
+          ...(r === selRegiao.value ? { label: { borderColor: t.text, borderWidth: 2 } } : {}),
+        })),
         label: {
           show: true, position: 'inside', formatter: (p) => `{r|${p.name}}\n{v|${formatter(p.value[2])}}\n{d|${fmt.num(resumoDe[p.name].deputados)} dep.}`,
           backgroundColor: t.surface, borderColor: t.border, borderWidth: 1, borderRadius: 8, padding: [6, 10],
@@ -265,7 +297,16 @@ function desenharMapa() {
     };
   }, { tabela: { colunas: ['Região', 'UFs', 'Deputados', rotulo],
                  linhas: regs.map((r) => [r.regiao, REGIOES[r.regiao].join(', '), r.deputados, formatter(r[metrica])]) } });
-  desenharDestaques(regs.map((r) => ({ chave: r.regiao, nome: r.regiao, valor: r[metrica], deputados: r.deputados })), formatter, rotulo, metrica);
+  // clique num estado (geo) ou na etiqueta (scatter) filtra a página pela região; mesmo anti-duplo-toque do modo UF
+  mapa.instancia.on('click', (p) => {
+    const r = p.componentType === 'geo' ? regiaoDe[p.name] : p.name;
+    if (!REGIOES[r]) return;
+    const agora = Date.now();
+    if (agora - ultimoCliqueMapa < 700) return;
+    ultimoCliqueMapa = agora;
+    escolherRegiao(r);
+  });
+  desenharDestaques(regs.map((r) => ({ chave: r.regiao, nome: `${r.regiao} (${r.deputados})`, valor: r[metrica], deputados: r.deputados })), formatter, rotulo, metrica);
 }
 
 // Top 20: o gráfico ocupa a altura do card (acompanha o mapa ao lado), com o eixo preso embaixo
@@ -417,11 +458,19 @@ function desenharTabela() {
 }
 
 function aplicar() {
-  estado.gravar({ partidos: selPartido.value ? [selPartido.value] : [], ufs: selUf.value ? [selUf.value] : [] });
+  estado.gravar({ partidos: selPartido.value ? [selPartido.value] : [], regioes: selRegiao.value ? [selRegiao.value] : [],
+                  ufs: selUf.value ? [selUf.value] : [] });
   desenharMapa(); desenharRanking(); desenharProjetosDeputado(); desenharGastos(); desenharTabela();
 }
 selPartido.addEventListener('change', aplicar);
-selUf.addEventListener('change', aplicar);
+selUf.addEventListener('change', () => {
+  if (selUf.value && selRegiao.value && regiaoDe[selUf.value] !== selRegiao.value) selRegiao.value = '';
+  aplicar();
+});
+selRegiao.addEventListener('change', () => {
+  if (selRegiao.value && selUf.value && regiaoDe[selUf.value] !== selRegiao.value) selUf.value = '';
+  aplicar();
+});
 selMetrica.addEventListener('change', desenharMapa);
 
 await seguro(document.getElementById('graf-mapa'), desenharMapa);

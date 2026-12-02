@@ -1,7 +1,7 @@
 // Deputados: mapa por UF, ranking de atividade, tabela e perfil em drawer.
 import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados } from '../data.4fb3031e8e.js';
-import { GRADIENTE, barras, linhaMedia, mediaDe, montar } from '../charts.d508b7f5b8.js';
+import { GRADIENTE, barras, limitesCor, linhaMedia, mediaDe, montar } from '../charts.48d38452d1.js';
 import { abrirDrawer, notaDivergencia, Tabela, textoLotes, vazio } from '../ui.6a7de658b0.js';
 import * as estado from '../state.5a8b15fdf7.js';
 import * as fmt from '../format.20a0ca273f.js';
@@ -86,6 +86,8 @@ function resumir(ls) {
 }
 const doPartido = () => deps.filter((d) => !selPartido.value || d.sigla_partido === selPartido.value);
 const porUfFiltrado = () => Object.fromEntries(Object.keys(regiaoDe).map((uf) => [uf, resumir(doPartido().filter((d) => d.sigla_uf === uf))]));
+// há o que colorir? Sem deputados (na seleção) ou sem o indicador, a área fica neutra e fora da escala
+const temValor = (a, metrica) => a.deputados > 0 && a[metrica] !== null && a[metrica] !== undefined;
 const porRegiao = () => Object.keys(REGIOES).map((regiao) => ({
   regiao, ...resumir(doPartido().filter((d) => regiaoDe[d.sigla_uf] === regiao)),
 }));
@@ -157,7 +159,6 @@ function desenharDestaques(itens, formatter, rotulo, metrica, n = null) {
   const vs = itens.filter((i) => i.valor !== null && i.valor !== undefined).sort((a, b) => b.valor - a.valor);
   // no modo região as cinco aparecem sempre: sem valor (nenhum deputado do partido) vai para o fim de Menores
   const semValor = modoMapa === 'uf' ? [] : itens.filter((i) => !vs.includes(i));
-  if (!vs.length && !semValor.length) { el.innerHTML = ''; return; }
   const [min, max] = vs.length ? [vs[vs.length - 1].valor, vs[0].valor] : [0, 0];
   const cor = (v) => cor3(coresDe(metrica), max > min ? (v - min) / (max - min) : 1);
   // cada item é um botão que filtra a página pela UF (modo UF) ou pela região (modo região)
@@ -169,12 +170,13 @@ function desenharDestaques(itens, formatter, rotulo, metrica, n = null) {
   // com poucas UFs (filtro de partido) as listas dividem o que há, sem repetir itens
   const metade = Math.ceil(vs.length / 2);
   const qtd = modoMapa === 'uf' ? Math.min(n ?? 7, metade) : metade;  // regiões: 3 maiores + 2 menores
+  const lista = (titulo, ls) => (ls.length ? `<div><h3>${titulo}</h3><ol>${ls.map(item).join('')}</ol></div>` : '');
   // quantos deputados os filtros (partido, região, UF) selecionam, de todos os em exercício
   const selecionados = deps.filter(passa).length;
   el.innerHTML = `<p class="painel-mapa__nota">${fmt.escapar(rotulo)}</p>`
     + `<p class="painel-mapa__total"><b>${fmt.num(selecionados)}</b> deputados selecionados de <span class="painel-mapa__n">${fmt.num(deps.length)}</span> no total</p>`
-    + `<div><h3>Maiores</h3><ol>${vs.slice(0, qtd).map(item).join('')}</ol></div>`
-    + `<div><h3>Menores</h3><ol>${[...vs.slice(Math.max(qtd, vs.length - qtd)).reverse(), ...semValor].map(item).join('')}</ol></div>`;
+    + lista('Maiores', vs.slice(0, qtd))
+    + lista('Menores', [...vs.slice(Math.max(qtd, vs.length - qtd)).reverse(), ...semValor]);
   el.querySelectorAll('button[data-uf]').forEach((b) => b.addEventListener('click', () => escolherUf(b.dataset.uf)));
   el.querySelectorAll('button[data-regiao]').forEach((b) => b.addEventListener('click', () => escolherRegiao(b.dataset.regiao)));
   if (n === null && modoMapa === 'uf' && qtd < Math.min(13, metade)) {
@@ -215,19 +217,25 @@ function desenharMapa() {
   if (modoMapa === 'uf') {
     const serieBase = estreito ? { ...base, layoutCenter: ['50%', '45%'], layoutSize: '86%' } : base;
     const ufs = porUfFiltrado();
-    const vs = Object.values(ufs).map((a) => a[metrica]).filter((v) => v !== null && v !== undefined);
+    const vs = Object.values(ufs).filter((a) => temValor(a, metrica)).map((a) => a[metrica]);
     // a UF filtrada fica destacada pela própria seleção do filtro (o 2º clique desmarca de verdade)
     mapa = montar(limpa('graf-mapa'), (t) => ({
       tooltip: { trigger: 'item', formatter: (p) => etiqueta(`${nomeUf[p.name]} (${p.name})`, '', ufs[p.name]) },
-      visualMap: { min: vs.length ? Math.min(...vs) : 0, max: vs.length ? Math.max(...vs) : 1, ...legenda, calculable: true,
+      visualMap: { ...limitesCor(vs), ...legenda, calculable: true,
         text: ['maior', 'menor'], inRange: { color: coresDe(metrica) }, textStyle: { color: t.muted }, formatter },
       series: [{ ...serieBase, selectedMode: false,
-        data: Object.keys(ufs).map((uf) => ({
-          name: uf, value: ufs[uf][metrica] ?? '-',
-          ...(uf === selUf.value ? { itemStyle: { borderColor: t.text, borderWidth: 2.5 }, label: { color: '#0F172A', fontWeight: 800 } } : {}),
-          // com região filtrada, as UFs de fora ficam esmaecidas
-          ...(selRegiao.value && regiaoDe[uf] !== selRegiao.value ? { itemStyle: { opacity: 0.3 }, label: { opacity: 0.5 } } : {}),
-        })),
+        data: Object.keys(ufs).map((uf) => {
+          const tem = temValor(ufs[uf], metrica);
+          const escolhida = uf === selUf.value;
+          // com UF ou região filtrada, as de fora ficam esmaecidas
+          const apagada = (selUf.value && !escolhida) || (selRegiao.value && regiaoDe[uf] !== selRegiao.value);
+          return {
+            name: uf, value: tem ? ufs[uf][metrica] : '-',  // UF sem deputado na seleção: cinza, fora da escala
+            itemStyle: { ...(tem ? {} : { areaColor: t.grid }), ...(escolhida ? { borderColor: t.text, borderWidth: 2.5 } : {}),
+                         ...(apagada ? { opacity: 0.3 } : {}) },
+            label: { color: tem ? '#0F172A' : t.muted, fontWeight: escolhida ? 800 : tem ? 600 : 400, ...(apagada ? { opacity: 0.5 } : {}) },
+          };
+        }),
         itemStyle: { borderColor: t.surface, borderWidth: 1, areaColor: t.grid },
         emphasis: { label: { show: true, color: '#0F172A' }, itemStyle: { areaColor: t.warning } },
         // sigla da UF em preto nos dois temas: o fundo é sempre a cor viva da escala (verde/âmbar/vermelho),
@@ -244,16 +252,16 @@ function desenharMapa() {
       ultimoCliqueMapa = agora;
       escolherUf(p.name);
     });
-    desenharDestaques(Object.entries(ufs).map(([uf, a]) => ({ chave: uf, nome: `${nomeUf[uf]} (${uf}-${a.deputados})`, valor: a[metrica], deputados: a.deputados })),
+    desenharDestaques(Object.entries(ufs).map(([uf, a]) => ({ chave: uf, nome: `${nomeUf[uf]} (${uf}-${a.deputados})`, valor: temValor(a, metrica) ? a[metrica] : null, deputados: a.deputados })),
                       formatter, rotulo, metrica);
     return;
   }
   // modo região: cada UF recebe a cor da sua região (bordas internas na mesma cor "fundem" os estados);
   // os rótulos são etiquetas posicionadas no centro geográfico de cada região (scatter sobre o geo).
   const regs = porRegiao();
-  const vs = regs.map((r) => r[metrica]).filter((v) => v !== null);
+  const valorDe = Object.fromEntries(regs.map((r) => [r.regiao, temValor(r, metrica) ? r[metrica] : null]));
+  const vs = Object.values(valorDe).filter((v) => v !== null);
   const [min, max] = vs.length ? [Math.min(...vs), Math.max(...vs)] : [0, 1];
-  const valorDe = Object.fromEntries(regs.map((r) => [r.regiao, r[metrica]]));
   const resumoDe = Object.fromEntries(regs.map((r) => [r.regiao, r]));
   mapa = montar(limpa('graf-mapa'), (t) => {
     const hex = (c, alt) => (/^#[0-9a-f]{6}$/i.test(c) ? c : alt);
@@ -264,7 +272,7 @@ function desenharMapa() {
       tooltip: { trigger: 'item' },
       // mesma legenda de cor do mapa por UF (só leitura: as cores das regiões já vêm calculadas acima;
       // o visualMap age apenas sobre os pontos invisíveis das etiquetas; sem alças, os extremos vão no texto)
-      visualMap: { min, max, ...legenda, calculable: false, seriesIndex: 0, dimension: 2,
+      visualMap: { ...limitesCor(vs), ...legenda, calculable: false, seriesIndex: 0, dimension: 2,
         text: [`maior · ${formatter(max)}`, `menor · ${formatter(min)}`], inRange: { color: coresDe(metrica) }, textStyle: { color: t.muted }, formatter },
       geo: {
         map: 'BR', roam: false, nameProperty: 'sigla', aspectScale: ASPECTO_BR,
@@ -306,7 +314,7 @@ function desenharMapa() {
     ultimoCliqueMapa = agora;
     escolherRegiao(r);
   });
-  desenharDestaques(regs.map((r) => ({ chave: r.regiao, nome: `${r.regiao} (${r.deputados})`, valor: r[metrica], deputados: r.deputados })), formatter, rotulo, metrica);
+  desenharDestaques(regs.map((r) => ({ chave: r.regiao, nome: `${r.regiao} (${r.deputados})`, valor: valorDe[r.regiao], deputados: r.deputados })), formatter, rotulo, metrica);
 }
 
 // Top 20: o gráfico ocupa a altura do card (acompanha o mapa ao lado), com o eixo preso embaixo

@@ -211,6 +211,14 @@ export function corGradiente(v, min, max, invertido = false) {
 }
 const valorDe = (d) => (d !== null && typeof d === 'object' ? d.value : d);
 
+/** Limites do visualMap. Com um só valor (ex.: filtro com um partido) min = max faria o ECharts pintar com a
+ *  cor do meio (inclusive o que não tem valor): afasta o mínimo para o valor cair na ponta "maior". */
+export function limitesCor(vs) {
+  if (!vs.length) return { min: 0, max: 1 };
+  const min = Math.min(...vs); const max = Math.max(...vs);
+  return { min: max > min ? min : max - (Math.abs(max) || 1), max };
+}
+
 export function barras({ categorias, series, horizontal = false, empilhado = false, formatter = fmt.num, rotulo = false, gradiente = false }) {
   return (t = {}) => {
     const cat = { type: 'category', data: categorias, axisLabel: { interval: 0, hideOverlap: true } };
@@ -222,7 +230,7 @@ export function barras({ categorias, series, horizontal = false, empilhado = fal
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: formatter },
       legend: series.length > 1 ? { top: 0, left: 0 } : undefined,
       visualMap: comGradiente && vs.length ? {
-        type: 'continuous', show: true, min: Math.min(...vs), max: Math.max(...vs), seriesIndex: 0,
+        type: 'continuous', show: true, ...limitesCor(vs), seriesIndex: 0,
         dimension: horizontal ? 0 : 1, calculable: false, orient: 'horizontal', right: 0, top: 0,
         itemWidth: 10, itemHeight: 90, text: ['maior', 'menor'], textGap: 6,
         // gradiente: 'invertido' = maior em verde (quando mais é melhor: atividade, participação, membros)

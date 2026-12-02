@@ -1,5 +1,5 @@
 // Estado dos filtros sincronizado com a query string (links compartilháveis) — SPEC V3 12.2.
-const LISTAS = ['temas', 'partidos', 'ufs'];
+const LISTAS = ['temas', 'partidos', 'regioes', 'ufs'];
 export function ler() {
   const q = new URLSearchParams(location.search);
   const estado = { periodo: Number(q.get('periodo')) || 30 };

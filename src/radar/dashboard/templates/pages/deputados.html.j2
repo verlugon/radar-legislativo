@@ -4,7 +4,7 @@
 <div class="grid">
   <section class="card span-8" aria-labelledby="mapa-t">
     <header class="card__head">
-      <div><h2 class="card__title" id="mapa-t">Brasil por UF ou região</h2><p class="card__sub">Métrica escolhida no painel ao lado · no modo UF, clique num estado para filtrar</p></div>
+      <div><h2 class="card__title" id="mapa-t">Brasil por UF ou região</h2><p class="card__sub">Métrica escolhida no painel ao lado · clique num estado ou numa região para filtrar a página</p></div>
     </header>
     {{ grafico("graf-mapa", "Mapa do Brasil por unidade da federação ou região", "chart--mapa chart--mapa-centro") }}
   </section>
@@ -14,6 +14,7 @@
     </header>
     <div class="painel-mapa__campos" role="group" aria-label="Filtros de deputados">
       <label class="filters__label" for="f-partido">Partido</label><select class="select" id="f-partido"><option value="">Todos</option></select>
+      <label class="filters__label" for="f-regiao">Região</label><select class="select" id="f-regiao"><option value="">Todas</option></select>
       <label class="filters__label" for="f-uf">UF</label><select class="select" id="f-uf"><option value="">Todas</option></select>
       <label class="filters__label" for="f-metrica">Métrica do mapa</label>
       <select class="select" id="f-metrica">

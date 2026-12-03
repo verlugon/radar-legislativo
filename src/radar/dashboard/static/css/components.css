@@ -66,8 +66,12 @@
 .chart--preenche { flex: 1 0 auto; max-height: 940px; }  /* ocupa a altura do card vizinho (ex.: ranking ao lado do mapa) */
 .chart--lg.chart--estica { max-height: calc(420px + 3rem); } .chart--xl.chart--estica { max-height: calc(520px + 4rem); } .chart--ranking.chart--estica { max-height: calc(640px + 3rem); }
 @media (max-width: 1280px) { .chart--mapa { max-height: 720px; margin: 0 auto; max-width: 720px; } }
+/* "Ver dados em tabela": padrão único para todos os gráficos (fonte, tamanho, peso, cor e altura de linha
+   fixados aqui, sem herdar do card ou do painel em que o gráfico está) */
 .chart-alt { margin-top: var(--space-3); font-size: var(--fs-sm); color: var(--text-muted); }
-.chart-alt summary { cursor: pointer; width: fit-content; }
+.chart-alt summary { cursor: pointer; width: fit-content; font-family: var(--font-sans); font-size: var(--fs-sm);
+  font-weight: 400; font-style: normal; line-height: 1.5; letter-spacing: normal; text-transform: none; color: var(--text-muted); }
+.chart-alt summary:hover { color: var(--text); }
 .chart-alt table { margin-top: var(--space-2); }
 
 /* skeleton e vazio */

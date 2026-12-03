@@ -190,9 +190,9 @@ await seguro(document.getElementById('graf-heatmap'), async () => {
   }));
   const el = limpa('graf-heatmap');
   montar(el, (t) => ({
-    grid: { left: 8, right: 8, top: 8, bottom: 8, containLabel: true },
+    grid: { left: 8, right: 8, top: 8, bottom: 4, containLabel: true },
     tooltip: { formatter: (p) => `${fmt.escapar(colunas[p.data.value[0]])} × ${fmt.escapar(linhasY[p.data.value[1]])}: <b>${fmt.pct(p.data.value[2])}</b><br>${fmt.num(p.data.value[3])} votações em comum` },
-    xAxis: { type: 'category', data: colunas, position: 'bottom', axisLabel: { rotate: 60, fontSize: 10, interval: 0 }, splitArea: { show: false } },
+    xAxis: { type: 'category', data: colunas, position: 'bottom', axisLabel: { rotate: 45, fontSize: 10, interval: 0, margin: 6 }, splitArea: { show: false } },
     yAxis: { type: 'category', data: linhasY, inverse: true, axisLabel: { fontSize: 10, interval: 0 } },
     // dimensão 2 = % de concordância (a 3 é o nº de votações em comum)
     visualMap: { seriesIndex: 0, dimension: 2, min: vmin, max: 100, calculable: false, orient: 'vertical', right: 8, top: 8,

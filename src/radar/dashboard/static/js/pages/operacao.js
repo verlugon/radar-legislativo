@@ -161,8 +161,10 @@ await seguro(document.getElementById('graf-funil'), async () => {
 });
 
 // barras horizontais com o % do total entre parênteses (2 casas), no padrão dos demais painéis
-function comPercentual(id, ls, formatter, nome, sufixo, eixo = formatter) {
-  const pcts = fmt.pctsExatos(ls.map((d) => d[1]));  // conjunto completo: fecha 100,00%
+function comPercentual(id, ls, formatter, nome, sufixo, eixo = formatter, casasPct = 2) {
+  // conjunto completo: fecha 100,00% (ou 100,0000% com 4 casas); a parte que arredonda para zero vira "< 0,0001%"
+  const minimo = `< ${(10 ** -casasPct).toFixed(casasPct).replace('.', ',')}%`;
+  const pcts = fmt.pctsExatos(ls.map((d) => d[1]), casasPct).map((p, i) => (casasPct > 2 && /^0,0+%$/.test(p) && ls[i][1] !== null ? minimo : p));
   montar(limpa(id), (t) => {
     const op = barras({ gradiente: true, categorias: ls.map((d) => d[0]), horizontal: true, rotulo: true, formatter, series: [{ name: nome, data: ls.map((d) => d[1]) }] })(t);
     // barras muito pequenas: valor em destaque (cor do texto, negrito) e % em cinza, sobre um fundo da cor do
@@ -198,11 +200,12 @@ await seguro(document.getElementById('graf-custos'), async () => {
   const ls = [...porOp.entries()].sort((a, b) => b[1] - a[1]);
   const usd = (v) => `US$ ${v.toFixed(v < 0.01 ? 4 : 2).replace('.', ',')}`;
   // no gráfico sem "US$" (o subtítulo já diz a moeda). Todos os rótulos com 4 casas, para comparar na mesma
-  // grandeza; o que arredonda para zero (embedding dos temas: ~US$ 0,000013, gravado como 0) vira "< 0,0001",
+  // grandeza (os percentuais também); o que arredonda para zero (embedding dos temas: ~US$ 0,000013, gravado como 0) vira "< 0,0001",
   // sem parecer gratuito. O eixo mantém o formato curto ("0", "0,50").
   const valor = (v) => (v < 0.0001 ? '< 0,0001' : v.toFixed(4).replace('.', ','));
   const eixo = (v) => (v ? v.toFixed(2).replace('.', ',') : '0');
-  comPercentual('graf-custos', ls, valor, 'Custo (US$)', 'do custo total', eixo);
+  // percentuais também com 4 casas, na mesma precisão dos valores
+  comPercentual('graf-custos', ls, valor, 'Custo (US$)', 'do custo total', eixo, 4);
   const itens = c.filter((d) => d.operacao === 'resumo').reduce((a, d) => a + d.itens, 0);
   document.getElementById('kv-custos').innerHTML = `<div><dt>Total</dt><dd><strong>${usd(m.ia?.custo_total_usd || 0)}</strong></dd></div>
     <div><dt>Resumos</dt><dd>${fmt.num(itens)}</dd></div><div><dt>Modelos</dt><dd>${fmt.escapar([...new Set(c.map((d) => d.modelo))].join(', '))}</dd></div>`;

@@ -150,7 +150,7 @@ function etiquetaUfSelecionada(inst, t, ufs) {
 
 // Destaques do painel ao lado do mapa: maiores e menores UFs (ou as regiões) na métrica escolhida, com a
 // cor da mesma escala do mapa; no modo UF, clicar num item filtra a página por aquela UF.
-// Quantidade: no mínimo 7 + 7; o mapa é quadrado e cresce com a largura da tela, então depois de desenhar
+// Quantidade: no mínimo 5 + 5 (7 + 7 com o painel acima do mapa); o mapa é quadrado e cresce com a largura da tela, então depois de desenhar
 // o painel mede a sobra da altura do cartão e acrescenta tantos itens quantos couberem (até 13 + 13).
 let ultimosDestaques = null;
 function desenharDestaques(itens, formatter, rotulo, metrica, n = null) {
@@ -169,7 +169,10 @@ function desenharDestaques(itens, formatter, rotulo, metrica, n = null) {
     + `<span class="valor">${i.valor === null || i.valor === undefined ? '—' : formatter(i.valor)}</span></li>`;
   // com poucas UFs (filtro de partido) as listas dividem o que há, sem repetir itens
   const metade = Math.ceil(vs.length / 2);
-  const qtd = modoMapa === 'uf' ? Math.min(n ?? 7, metade) : metade;  // regiões: 3 maiores + 2 menores
+  // ao lado do mapa (tela larga) 5 + 5 no mínimo, para o card acompanhar o mapa; empilhado (≤ 1280 px) 7 + 7,
+  // a altura reservada no CSS (.painel-mapa__destaques)
+  const minimo = window.matchMedia('(max-width: 1280px)').matches ? 7 : 5;
+  const qtd = modoMapa === 'uf' ? Math.min(n ?? minimo, metade) : metade;  // regiões: 3 maiores + 2 menores
   const lista = (titulo, ls) => (ls.length ? `<div><h3>${titulo}</h3><ol>${ls.map(item).join('')}</ol></div>` : '');
   // quantos deputados os filtros (partido, região, UF) selecionam, de todos os em exercício
   const selecionados = deps.filter(passa).length;
@@ -209,11 +212,13 @@ function desenharMapa() {
   // na horizontal (largura/altura 0,75 em vez de 0,97). A área do gráfico é quase quadrada (CSS .chart--mapa).
   // layoutCenter/layoutSize mantêm a proporção (top/left/right/bottom juntos esticariam o mapa até a caixa)
   const base = { type: 'map', map: 'BR', roam: false, nameProperty: 'sigla', aspectScale: ASPECTO_BR,
-                 layoutCenter: ['50%', '50%'], layoutSize: '98%' };
+                 layoutCenter: ['50%', '50%'], layoutSize: '100%' };  // tela larga: o mapa vai até a borda de baixo
   // tela estreita: legenda na horizontal, abaixo do mapa (não cobre os estados)
   const estreito = document.getElementById('graf-mapa').clientWidth < 480;
+  // tela larga: legenda deitada no canto de cima à direita, sobre o mar (acima do Nordeste e à direita do
+  // Amapá), sem tirar altura do mapa
   const legenda = estreito ? { orient: 'horizontal', left: 'center', bottom: 0, itemWidth: 12, itemHeight: 160 }
-    : { left: 0, bottom: 8, itemHeight: 100, itemWidth: 14 };
+    : { orient: 'horizontal', right: 4, top: 4, itemWidth: 12, itemHeight: 130 };
   if (modoMapa === 'uf') {
     const serieBase = estreito ? { ...base, layoutCenter: ['50%', '45%'], layoutSize: '86%' } : base;
     const ufs = porUfFiltrado();
@@ -276,7 +281,7 @@ function desenharMapa() {
         text: [`maior · ${formatter(max)}`, `menor · ${formatter(min)}`], inRange: { color: coresDe(metrica) }, textStyle: { color: t.muted }, formatter },
       geo: {
         map: 'BR', roam: false, nameProperty: 'sigla', aspectScale: ASPECTO_BR,
-        layoutCenter: ['50%', estreito ? '45%' : '50%'], layoutSize: estreito ? '86%' : '98%',
+        layoutCenter: ['50%', estreito ? '45%' : '50%'], layoutSize: estreito ? '86%' : '100%',
         label: { show: false }, emphasis: { disabled: true }, select: { disabled: true },
         tooltip: { show: true, formatter: (p) => { const r = regiaoDe[p.name]; return etiqueta(r, ` (${REGIOES[r].join(', ')})`, resumoDe[r]); } },
         regions: Object.keys(regiaoDe).map((uf) => {

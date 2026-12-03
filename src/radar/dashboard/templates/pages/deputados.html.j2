@@ -6,11 +6,11 @@
     <header class="card__head">
       <div><h2 class="card__title" id="mapa-t">Brasil por UF ou região</h2><p class="card__sub">Métrica escolhida no painel ao lado · clique num estado ou numa região para filtrar a página</p></div>
     </header>
-    {{ grafico("graf-mapa", "Mapa do Brasil por unidade da federação ou região", "chart--mapa chart--mapa-centro") }}
+    {{ grafico("graf-mapa", "Mapa do Brasil por unidade da federação ou região", "chart--mapa") }}
   </section>
   <aside class="card span-4 painel-mapa" aria-labelledby="painel-t">
     <header class="card__head">
-      <div><h2 class="card__title" id="painel-t">Filtros e destaques</h2><p class="card__sub">Os filtros valem para todos os gráficos da página</p></div>
+      <div><h2 class="card__title" id="painel-t">Filtros e destaques valem para todos os gráficos</h2></div>
     </header>
     <div class="painel-mapa__campos" role="group" aria-label="Filtros de deputados">
       <label class="filters__label" for="f-partido">Partido</label><select class="select" id="f-partido"><option value="">Todos</option></select>

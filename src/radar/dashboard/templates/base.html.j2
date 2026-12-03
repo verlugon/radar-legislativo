@@ -42,7 +42,10 @@
     <header class="header">
       <button class="icon-btn menu-btn" type="button" data-action="menu" aria-label="Abrir menu" aria-expanded="false">{{ icone("menu") }}</button>
       <button class="icon-btn collapse-btn" type="button" data-action="recolher" aria-label="Recolher menu lateral" aria-expanded="true">{{ icone("panel-left") }}</button>
-      <h1 class="header__title">{{ pagina.titulo }}</h1>
+      <div class="header__titulos">
+        <h1 class="header__title">{{ pagina.titulo }}</h1>
+        <p class="header__desc" title="{{ pagina.descricao }}">{{ pagina.descricao }}</p>
+      </div>
       <div class="header__actions">
         <span class="update-badge" data-update><span class="update-badge__dot" aria-hidden="true"></span><span data-update-text>Carregando…</span></span>
         <button class="icon-btn" type="button" data-action="cores" aria-label="Ativar cores para daltônicos" title="Cores para daltônicos" aria-pressed="false">{{ icone("eye") }}</button>

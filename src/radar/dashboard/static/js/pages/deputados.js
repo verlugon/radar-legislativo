@@ -273,25 +273,29 @@ function desenharMapa() {
     const fundo = hex(t.grid, '#E2E8F0'); const texto = hex(t.text, '#0F172A');
     const cor = (v) => cor3(coresDe(metrica), max > min ? (v - min) / (max - min) : 1);
     const borda = (c) => misturar(c, texto, 0.18);
+    const layout = { aspectScale: ASPECTO_BR, layoutCenter: ['50%', estreito ? '45%' : '50%'], layoutSize: estreito ? '86%' : '100%' };
     return {
       tooltip: { trigger: 'item' },
-      // mesma legenda de cor do mapa por UF (só leitura: as cores das regiões já vêm calculadas acima;
-      // o visualMap age apenas sobre os pontos invisíveis das etiquetas; sem alças, os extremos vão no texto)
-      visualMap: { ...limitesCor(vs), ...legenda, calculable: false, seriesIndex: 0, dimension: 2,
+      // mesma legenda de cor do mapa por UF; age sobre a série do mapa (índice 0), então passar o mouse num
+      // estado move a marca da legenda para o valor da região dele. Sem alças: os extremos vão no texto.
+      visualMap: { ...limitesCor(vs), ...legenda, calculable: false, seriesIndex: 0,
         text: [`maior · ${formatter(max)}`, `menor · ${formatter(min)}`], inRange: { color: coresDe(metrica) }, textStyle: { color: t.muted }, formatter },
-      geo: {
-        map: 'BR', roam: false, nameProperty: 'sigla', aspectScale: ASPECTO_BR,
-        layoutCenter: ['50%', estreito ? '45%' : '50%'], layoutSize: estreito ? '86%' : '100%',
-        label: { show: false }, emphasis: { disabled: true }, select: { disabled: true },
-        tooltip: { show: true, formatter: (p) => { const r = regiaoDe[p.name]; return etiqueta(r, ` (${REGIOES[r].join(', ')})`, resumoDe[r]); } },
-        regions: Object.keys(regiaoDe).map((uf) => {
+      // geo invisível e mudo, só como sistema de coordenadas das etiquetas (mesma posição e tamanho do mapa)
+      geo: { map: 'BR', roam: false, nameProperty: 'sigla', ...layout, silent: true, z: 0,
+        label: { show: false }, itemStyle: { areaColor: 'transparent', borderColor: 'transparent' } },
+      series: [{
+        type: 'map', map: 'BR', roam: false, nameProperty: 'sigla', ...layout, selectedMode: false, z: 2,
+        label: { show: false }, emphasis: { disabled: true },
+        tooltip: { formatter: (p) => { const r = regiaoDe[p.name]; return etiqueta(r, ` (${REGIOES[r].join(', ')})`, resumoDe[r]); } },
+        // cada UF leva o valor da sua região (a cor vem da legenda); bordas na cor da região "fundem" os estados
+        data: Object.keys(regiaoDe).map((uf) => {
           const v = valorDe[regiaoDe[uf]]; const c = v === null ? fundo : cor(v);
           // região filtrada: as demais ficam esmaecidas
           const apagada = selRegiao.value && regiaoDe[uf] !== selRegiao.value;
-          return { name: uf, itemStyle: { areaColor: c, borderColor: borda(c), borderWidth: 0.5, opacity: apagada ? 0.3 : 1 } };
+          return { name: uf, value: v === null ? '-' : v,
+                   itemStyle: { ...(v === null ? { areaColor: fundo } : {}), borderColor: borda(c), borderWidth: 0.5, opacity: apagada ? 0.3 : 1 } };
         }),
-      },
-      series: [{
+      }, {
         type: 'scatter', coordinateSystem: 'geo', symbolSize: 1, itemStyle: { color: 'transparent' }, z: 5,
         tooltip: { formatter: (p) => etiqueta(p.name, ` (${REGIOES[p.name].join(', ')})`, resumoDe[p.name]) },
         data: Object.entries(CENTRO_REGIAO).map(([r, coord]) => ({
@@ -312,7 +316,7 @@ function desenharMapa() {
                  linhas: regs.map((r) => [r.regiao, REGIOES[r.regiao].join(', '), r.deputados, formatter(r[metrica])]) } });
   // clique num estado (geo) ou na etiqueta (scatter) filtra a página pela região; mesmo anti-duplo-toque do modo UF
   mapa.instancia.on('click', (p) => {
-    const r = p.componentType === 'geo' ? regiaoDe[p.name] : p.name;
+    const r = REGIOES[p.name] ? p.name : regiaoDe[p.name];  // etiqueta (região) ou estado (UF)
     if (!REGIOES[r]) return;
     const agora = Date.now();
     if (agora - ultimoCliqueMapa < 700) return;

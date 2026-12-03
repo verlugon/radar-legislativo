@@ -2,7 +2,7 @@
 import { meta } from './data.4fb3031e8e.js';
 import { definirCoresTemas } from './charts.48d38452d1.js';
 import { badgeAtualizacao, iniciarShell, toast } from './ui.6a7de658b0.js';
-import * as fmt from './format.20a0ca273f.js';
+import * as fmt from './format.8856358c75.js';
 
 export async function iniciar() {
   iniciarShell();

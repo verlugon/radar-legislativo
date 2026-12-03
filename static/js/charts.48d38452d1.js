@@ -1,6 +1,6 @@
 // Gráficos ECharts (SPEC V3 12.2): temas lidos das variáveis CSS, re-render ao trocar o tema,
 // ResizeObserver, tooltips em pt-BR e tabela alternativa acessível em <details>.
-import * as fmt from './format.20a0ca273f.js';
+import * as fmt from './format.8856358c75.js';
 
 /* global echarts */
 const montados = new Set();

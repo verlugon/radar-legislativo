@@ -4,7 +4,7 @@ import { dados } from '../data.4fb3031e8e.js';
 import { barras, corGradiente, corTema, gauge, linhaMedia, mediaDe, montar } from '../charts.48d38452d1.js';
 import { abrirDrawer, badgeImpacto, chipTema, notaDivergencia, Tabela, textoLotes, vazio } from '../ui.6a7de658b0.js';
 import * as estado from '../state.5a8b15fdf7.js';
-import * as fmt from '../format.20a0ca273f.js';
+import * as fmt from '../format.8856358c75.js';
 
 const m = await iniciar();
 const nomesTemas = m.temas.map((t) => t.nome);

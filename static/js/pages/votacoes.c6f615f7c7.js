@@ -4,7 +4,7 @@ import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados, meta } from '../data.4fb3031e8e.js';
 import { barras, GRADIENTE, linhaMedia, mediaDe, montar } from '../charts.48d38452d1.js';
 import { Tabela } from '../ui.6a7de658b0.js';
-import * as fmt from '../format.20a0ca273f.js';
+import * as fmt from '../format.8856358c75.js';
 
 await iniciar();
 const partidos = await dados('partidos');

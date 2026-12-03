@@ -3,7 +3,7 @@ import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados } from '../data.4fb3031e8e.js';
 import { barras, corTema, linhaMedia, mediaDe, montar, PALETA } from '../charts.48d38452d1.js';
 import { badgeImpacto, chipTema, kpi, vazio } from '../ui.6a7de658b0.js';
-import * as fmt from '../format.20a0ca273f.js';
+import * as fmt from '../format.8856358c75.js';
 
 const m = await iniciar();
 document.getElementById('acuracia-ia').textContent = m.ia?.acuracia_sem_vazamento ? fmt.pctFrac(m.ia.acuracia_sem_vazamento) : '—';

@@ -36,6 +36,11 @@ img { max-width: 100%; }
 .nav svg { width: 20px; height: 20px; flex: none; }
 .sidebar__foot { margin-top: auto; padding: var(--space-4) var(--space-2) 0; font-size: var(--fs-xs); color: var(--text-muted); }
 .sidebar__foot a { color: var(--text-muted); }
+/* resumo do stack no rodapé da barra lateral (acima da cobertura da API) */
+.stack { padding-bottom: var(--space-3); margin-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
+.stack__titulo { margin: 0 0 var(--space-2); font-size: var(--fs-xs); font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: .04em; }
+.stack__lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; line-height: 1.4; }
+.stack__lista strong { color: var(--text); font-weight: 600; }
 .app.is-collapsed .nav span, .app.is-collapsed .brand__text, .app.is-collapsed .sidebar__foot { display: none; }
 .app.is-collapsed .nav a { justify-content: center; }
 

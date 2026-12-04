@@ -15,4 +15,6 @@ paginas:
   - {slug: articulacao, titulo: "Articulação Política", icone: network,          descricao: "Frentes parlamentares, blocos partidários e lideranças."}
   - {slug: operacao,    titulo: "Operação e Qualidade", icone: activity,         descricao: "Execuções do pipeline, cobertura dos 78 endpoints, qualidade e custos de IA."}
   - {slug: glossario,   titulo: "Glossário",            icone: book-open,        sem_graficos: true, descricao: "O que significa cada termo usado nos painéis: do Legislativo, dos indicadores, da IA e do pipeline."}
+# Proposições e Temas: temas que abrem selecionados e vêm primeiro no filtro (quando o link não traz ?temas=)
+temas_iniciais: ["Administração Pública", "Educação", "Tributário e Fiscal"]
 limite_json_bytes: 1000000

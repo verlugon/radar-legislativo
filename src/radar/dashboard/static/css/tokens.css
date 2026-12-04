@@ -45,11 +45,11 @@
   --positive: #0072B2; --negative: #C2410C; --negative-text: #C2410C; --positive-soft: #E6F1F8; --negative-soft: #FDEEE6;
 }
 :root[data-cores="daltonico"][data-theme="dark"] {
-  --positive: #56B4E9; --negative: #F28B4B; --positive-soft: #0B2A3D; --negative-soft: #3A1E0E;
+  --positive: #56B4E9; --negative: #F28B4B; --negative-text: #F28B4B; --positive-soft: #0B2A3D; --negative-soft: #3A1E0E;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-cores="daltonico"]:not([data-theme="light"]) {
-    --positive: #56B4E9; --negative: #F28B4B; --positive-soft: #0B2A3D; --negative-soft: #3A1E0E;
+    --positive: #56B4E9; --negative: #F28B4B; --negative-text: #F28B4B; --positive-soft: #0B2A3D; --negative-soft: #3A1E0E;
   }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

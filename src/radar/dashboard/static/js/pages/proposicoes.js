@@ -9,6 +9,11 @@ import * as fmt from '../format.js';
 const m = await iniciar();
 const nomesTemas = m.temas.map((t) => t.nome);
 let filtro = estado.ler();
+// sem ?temas= no link, a página abre com os temas iniciais (config/dashboard.yaml → data-inicial nos botões);
+// "Limpar" mostra todos os temas
+if (!new URLSearchParams(location.search).has('temas')) {
+  filtro = { ...filtro, temas: [...document.querySelectorAll('#filtro-temas button[data-inicial]')].map((b) => b.dataset.tema) };
+}
 const passa = (tema) => !filtro.temas.length || filtro.temas.includes(tema);
 
 // ------------------------------------------------------------------ filtro de temas (chips)

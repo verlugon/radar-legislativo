@@ -5,10 +5,10 @@
   <span class="filters__label">Temas:</span>
   <div id="filtro-temas" class="filters" style="margin:0">
     {% for t in temas_filtro %}
-    <button type="button" class="btn" aria-pressed="false" data-tema="{{ t.nome }}"><span class="chip__dot" style="background:{{ t.cor }}"></span>{{ t.nome }}</button>
+    <button type="button" class="btn" aria-pressed="{{ 'true' if t.inicial else 'false' }}" data-tema="{{ t.nome }}"{{ ' data-inicial' if t.inicial }}><span class="chip__dot" style="background:{{ t.cor }}"></span>{{ t.nome }}</button>
     {% endfor %}
   </div>
-  <button class="btn" type="button" id="limpar-temas">Limpar</button>
+  <button class="btn btn--limpar" type="button" id="limpar-temas" title="Mostrar todos os temas"><span aria-hidden="true">✕</span>Limpar</button>
 </div>
 <div class="grid">
   {% call card("area", "Proposições relevantes por tema e semana", "Janela do painel · S-NN = número da semana no ano", "span-8", termo="tema-ia", nota=notas.lotes) %}{{ grafico("graf-area", "Área empilhada de proposições por tema e semana", "chart--lg") }}{% endcall %}

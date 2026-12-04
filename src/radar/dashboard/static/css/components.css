@@ -17,6 +17,9 @@
 }
 .btn:hover { background: var(--surface-2); color: var(--text); }
 .btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+/* "Limpar" do filtro de temas: vermelho do tema (no modo daltônico vira laranja), para não sumir entre os chips */
+.btn--limpar { color: var(--negative-text); background: var(--negative-soft); border-color: var(--negative); }
+.btn--limpar:hover { background: var(--negative); border-color: var(--negative); color: var(--surface); }
 
 /* KPI */
 .kpi { padding: var(--space-5); gap: var(--space-1); }

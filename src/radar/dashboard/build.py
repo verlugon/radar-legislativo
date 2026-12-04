@@ -293,12 +293,20 @@ def notas_estaticas(data_dir: Path) -> dict[str, Markup]:
             "mensal": texto_mensal(mensal) if mensal else Markup("")}  # fmt: skip
 
 
-def temas_do_filtro(data_dir: Path) -> list[dict]:
-    """Temas (nome, cor) de data/meta.json, na ordem do painel: viram os chips do filtro já no HTML."""
+def temas_do_filtro(data_dir: Path, iniciais: list[str] | None = None) -> list[dict]:
+    """Temas (nome, cor) de data/meta.json: viram os chips do filtro já no HTML. Os `iniciais` vêm primeiro
+    (na ordem dada), marcados com `inicial`; os demais seguem na ordem do painel."""
     caminho = data_dir / "meta.json"
     if not caminho.exists():
         return []
-    return json.loads(caminho.read_text(encoding="utf-8"))["dados"].get("temas", [])
+    temas = json.loads(caminho.read_text(encoding="utf-8"))["dados"].get("temas", [])
+    iniciais = [n for n in (iniciais or []) if any(t["nome"] == n for t in temas)]
+    primeiro = sorted(
+        (t for t in temas if t["nome"] in iniciais), key=lambda t: iniciais.index(t["nome"])
+    )
+    return [{**t, "inicial": True} for t in primeiro] + [
+        t for t in temas if t["nome"] not in iniciais
+    ]
 
 
 def grade_cobertura(data_dir: Path) -> dict:
@@ -329,7 +337,7 @@ def renderizar(out_dir: Path, cfg: dict, assets: dict[str, str]) -> list[str]:
     env.globals.update(cfg=cfg, asset=lambda rel: assets[rel], echarts=ECHARTS,
                        ano=datetime.now().year, notas=notas_estaticas(out_dir / "data"),
                        **carregar_glossario())  # fmt: skip
-    env.globals["temas_filtro"] = temas_do_filtro(out_dir / "data")
+    env.globals["temas_filtro"] = temas_do_filtro(out_dir / "data", cfg.get("temas_iniciais"))
     env.globals["cobertura"] = grade_cobertura(out_dir / "data")
     geradas = []
     for pagina in cfg["paginas"]:

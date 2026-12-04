@@ -7,7 +7,7 @@ Gerado a partir do próprio banco (`pg_constraint`) em 29/11/2026. Colunas compl
 
 - **Camadas:** Landing (JSON bruto em arquivo) → **Bronze** (JSON versionado no banco) → **Silver**
   (tabelas limpas e validadas, uma por entidade da API) → **Gold** (modelo estrela para análise) → **marts**
-  (26 visões materializadas que alimentam os painéis).
+  (27 visões materializadas que alimentam os painéis).
 - **Gold em estrela:** 10 **fatos** (o que acontece: proposições, votações, votos, despesas, eventos…),
   8 **dimensões** (quem/o quê/quando: deputado, partido, órgão, tema, tempo…) e 4 **pontes** (relações
   muitos-para-muitos: autores, membros de frentes e de órgãos, partidos de blocos).

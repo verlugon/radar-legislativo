@@ -33,6 +33,16 @@
       {% endfor %}
     </nav>
     <div class="sidebar__foot">
+      <section class="stack" aria-labelledby="stack-t">
+        <h2 class="stack__titulo" id="stack-t">Stack</h2>
+        <ul class="stack__lista">
+          <li><strong>Coleta:</strong> Python 3.12 · FastAPI</li>
+          <li><strong>Banco:</strong> PostgreSQL 17 + pgvector (Supabase)</li>
+          <li><strong>IA:</strong> OpenAI gpt-4o-mini + embeddings</li>
+          <li><strong>Automação:</strong> n8n · Docker Swarm (VPS)</li>
+          <li><strong>Painéis:</strong> Jinja2 + ECharts · GitHub Pages</li>
+        </ul>
+      </section>
       <p>Cobertura da API: <strong data-meta="cobertura">78/78</strong> endpoints</p>
       <p><a href="{{ cfg.repositorio }}" rel="noopener">Código no GitHub</a></p>
     </div>

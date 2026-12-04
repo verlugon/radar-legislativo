@@ -18,7 +18,7 @@ flowchart TB
             BR[("Bronze<br/>JSON versionado")]
             SI[("Silver<br/>39 tabelas validadas")]
             GO[("Gold<br/>modelo estrela · 20 FKs")]
-            MA[("26 marts")]
+            MA[("27 marts")]
         end
     end
 
@@ -44,7 +44,7 @@ flowchart TB
 | **Bronze** | schema `bronze` | o mesmo JSON, versionado por hash (só grava o que mudou) | histórico auditável; reprocessar a Silver sem a API |
 | **Silver** | schema `silver` | 39 tabelas tipadas, validadas e sem duplicatas | regras de qualidade com Pandas; registros inválidos vão para a quarentena (`ops.qualidade_rejeicoes`) |
 | **Gold** | schema `gold` | modelo estrela: 10 fatos, 8 dimensões, 4 pontes, 20 chaves estrangeiras | análise e IA; ver [modelo de dados](modelo_dados.md) |
-| **Marts** | schema `gold` | 26 visões materializadas, uma por gráfico ou indicador | painéis rápidos e consultas do n8n |
+| **Marts** | schema `gold` | 27 visões materializadas, uma por gráfico ou indicador | painéis rápidos e consultas do n8n |
 | **ops** | schema `ops` | execuções, cobertura por endpoint, custos de IA, rejeições | observabilidade: o próprio pipeline vira um painel (Operação e Qualidade) |
 
 ## Uma execução, passo a passo

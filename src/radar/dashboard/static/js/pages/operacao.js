@@ -39,31 +39,54 @@ await seguro(document.getElementById('graf-execucoes'), async () => {
   }, { tabela: { colunas: ['Execução', 'Modo', 'Status', 'Duração (min)'], linhas: ops.map((e) => [e.id_execucao, e.modo, e.status, Math.round(e.duracao_s / 60)]) } });
 });
 
-await seguro(document.getElementById('graf-banco'), async () => {
-  const lidos = await dados('tamanho_schemas');
-  // ops (a camada pequena) primeiro: a rosca começa no alto e vai no sentido horário, então ops e bronze
-  // ficam à direita e gold e silver à esquerda — dois rótulos de cada lado
-  const tam = [...lidos.filter((s) => s.schema === 'ops'), ...lidos.filter((s) => s.schema !== 'ops')];
-  const totalMb = tam.reduce((a, s) => a + s.tamanho_mb, 0);
-  const pcts = fmt.pctsExatos(tam.map((s) => s.tamanho_mb));
-  const porNome = Object.fromEntries(tam.map((s, i) => [s.schema, i]));
-  // acima de 400 MB, em GB com 2 casas (1 GB = 1.024 MB, como o PostgreSQL); abaixo, em MB
-  const tamanho = (mb) => (mb > 400
-    ? `${(mb / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} GB`
-    : `${fmt.num1(mb)} MB`);
+/**
+ * Rosca com os rótulos por fora, um por canto (usada no Uso do banco e na Confiança semântica).
+ * itens: [{ nome, valor, cor }] na ordem em que a rosca é desenhada (começa no alto, sentido horário);
+ * rotuloValor(v) formata o valor; centro = [texto, subtexto]; legenda = ordem da lista no modo estreito.
+ * Com até 2 rótulos de cada lado: um em cima e outro embaixo do anel. Com mais, `cantos` diz o canto de
+ * cada item ('TL', 'TR', 'BL', 'BR'): os rótulos do mesmo canto ficam empilhados (o da fatia mais central
+ * mais longe do anel) e a linha-guia sai do ponto da fatia mais perto daquele canto, sem cruzar o anel.
+ */
+function roscaRotulada(id, { itens, rotuloValor, centro, legenda = itens.map((x) => x.nome), larguraNome = 64, tooltip, tabela, cantos }) {
+  const total = itens.reduce((a, x) => a + x.valor, 0);
+  const pcts = fmt.pctsExatos(itens.map((x) => x.valor));
+  const porNome = Object.fromEntries(itens.map((x, i) => [x.nome, i]));
+  const PASSO_LINHA = 20;  // distância entre rótulos empilhados
   // lado (direita/esquerda) e posição vertical de cada fatia, pelo ângulo do meio dela (início no alto,
   // sentido horário); em cada lado os rótulos ocupam as mesmas "linhas", de cima para baixo
   const lados = (() => {
     let acc = 0;
-    const meios = tam.map((s) => { const a = acc + s.tamanho_mb / totalMb / 2; acc += s.tamanho_mb / totalMb; return a * 2 * Math.PI; });
-    const itens = meios.map((m, i) => ({ i, direita: Math.sin(m) >= 0, altura: -Math.cos(m) }));
+    const faixas = itens.map((x) => { const ini = acc; acc += x.valor / total; return [ini, acc]; });  // em voltas
+    const meios = faixas.map(([a, b]) => ((a + b) / 2) * 2 * Math.PI);
+    if (cantos) {
+      // ângulo da âncora: o ponto da fatia mais perto do meio do quadrante do canto (início no alto, horário)
+      const MEIO = { TR: 0.125, BR: 0.375, BL: 0.625, TL: 0.875 };
+      const ancora = faixas.map(([a, b], i) => {
+        const folga = Math.min(0.004, (b - a) / 2);
+        return Math.min(b - folga, Math.max(a + folga, MEIO[cantos[i]])) * 2 * Math.PI;
+      });
+      const conta = (t) => Math.max(1, ...['L', 'R'].map((l) => cantos.filter((c) => c === t + l).length));
+      // em cima, os dois cantos começam na mesma linha (a mais alta); embaixo, na linha junto ao anel
+      const banda = {};
+      for (const c of Object.keys(MEIO)) {
+        const doCanto = itens.map((_, i) => i).filter((i) => cantos[i] === c)
+          .sort((a, b) => Math.abs(Math.sin(ancora[a])) - Math.abs(Math.sin(ancora[b])));
+        const emCima = c[0] === 'T';
+        doCanto.forEach((i, k) => {
+          banda[i] = { emCima, recuo: emCima ? conta('T') - 1 - k : doCanto.length - 1 - k };
+        });
+      }
+      return { empilhado: true, banda, extraCima: conta('T') - 1, extraBaixo: conta('B') - 1, meios: ancora,
+               direita: Object.fromEntries(cantos.map((c, i) => [i, c[1] === 'R'])) };
+    }
+    const pos = meios.map((m, i) => ({ i, direita: Math.sin(m) >= 0, altura: -Math.cos(m) }));
     const linha = {};
     for (const lado of [true, false]) {
-      itens.filter((x) => x.direita === lado).sort((a, b) => a.altura - b.altura).forEach((x, k) => { linha[x.i] = k; });
+      pos.filter((x) => x.direita === lado).sort((a, b) => a.altura - b.altura).forEach((x, k) => { linha[x.i] = k; });
     }
-    const n = Math.max(...[true, false].map((lado) => itens.filter((x) => x.direita === lado).length));
-    const direita = Object.fromEntries(itens.map((x) => [x.i, x.direita]));
-    return { linha, n, direita, meios };
+    const n = Math.max(...[true, false].map((lado) => pos.filter((x) => x.direita === lado).length));
+    const direita = Object.fromEntries(pos.map((x) => [x.i, x.direita]));
+    return { linha, n, empilhado: false, direita, meios };
   })();
   // largura do rótulo de uma linha ("silver  23,23%  0,49 GB"): nome em negrito 13 px, o resto em 12 px
   const medidor = document.createElement('canvas').getContext('2d');
@@ -74,39 +97,47 @@ await seguro(document.getElementById('graf-banco'), async () => {
     medidor.font = `12px ${fam}`; return a + medidor.measureText(`  ${resto.join('  ')}`).width;
   };
   // Dois arranjos, escolhidos pela largura do card (e refeitos ao redimensionar):
-  // - largo: rótulos acima e abaixo do anel, um por canto, numa linha só (camada · % · tamanho): os da
-  //   esquerda junto à borda esquerda, os da direita junto à direita, os de cima na mesma altura entre si e
-  //   os de baixo também; linhas-guia curtas, sem cruzar o anel;
-  // - estreito (celular, < 320 px): rosca em cima e, embaixo, a lista camada · tamanho · % (em ordem de tamanho).
+  // - largo: rótulos acima e abaixo do anel, numa linha só (nome · % · valor): os da esquerda junto à
+  //   borda esquerda, os da direita junto à direita; linhas-guia curtas, sem cruzar o anel;
+  // - estreito (celular, < 320 px): rosca em cima e, embaixo, a lista nome · valor · %.
   const arranjo = (t, largo, w = 0, h = 0) => {
     if (!largo) {
+      // anel no espaço que sobra acima da lista (22 px por item), para a lista nunca encostar no anel
+      const livre = h - (itens.length * 22 + 16);
+      const anel = { r: Math.max(40, Math.min(w * 0.36, livre / 2 - 6)), cy: Math.max(48, livre / 2) };
       return {
         legend: { show: true, orient: 'vertical', left: 'center', bottom: 4, itemGap: 10, itemWidth: 12, itemHeight: 12,
-          icon: 'roundRect', selectedMode: false, data: lidos.map((s) => s.schema),
-          formatter: (nome) => { const k = porNome[nome]; return `{n|${nome}}{v|${tamanho(tam[k].tamanho_mb)} · ${pcts[k]}}`; },
-          textStyle: { rich: { n: { width: 64, fontWeight: 700, color: t.text, fontSize: 13 }, v: { color: t.muted, fontSize: 13 } } } },
-        title: { top: '29%' },
-        series: [{ center: ['50%', '36%'], radius: ['42%', '64%'], label: { show: false }, labelLine: { show: false }, labelLayout: null }],
+          icon: 'roundRect', selectedMode: false, data: legenda,
+          formatter: (nome) => { const k = porNome[nome]; return `{n|${nome}}{v|${rotuloValor(itens[k].valor)} · ${pcts[k]}}`; },
+          textStyle: { rich: { n: { width: larguraNome, fontWeight: 700, color: t.text, fontSize: 13 }, v: { color: t.muted, fontSize: 13 } } } },
+        title: { top: h ? anel.cy - 22 : '29%' },
+        series: [{ center: ['50%', h ? anel.cy : '36%'], radius: h ? [Math.round(anel.r * 0.66), anel.r] : ['42%', '64%'],
+                   label: { show: false }, labelLine: { show: false }, labelLayout: null }],
       };
     }
-    // anel o maior possível, deixando ~44 px acima e abaixo para as faixas de rótulos
-    const r = Math.max(50, Math.min(w * 0.36, (h - 120) / 2));
-    const cy = h / 2;
+    // anel o maior possível, deixando ~44 px acima e abaixo para as faixas de rótulos (mais, se empilhados)
+    const extra = lados.empilhado ? PASSO_LINHA * (lados.extraCima + lados.extraBaixo) : 0;
+    const r = Math.max(50, Math.min(w * 0.36, (h - 120 - extra) / 2));
+    const cy = h / 2 + (lados.empilhado ? (PASSO_LINHA * (lados.extraCima - lados.extraBaixo)) / 2 : 0);
     const yTopo = cy - r - 30; const yBase = cy + r + 30;
     // linha 0 de cada lado = faixa de cima, a última = faixa de baixo (as do meio, se houver, entre as duas)
-    const yDaLinha = (k) => (lados.n === 1 ? yBase : yTopo + ((yBase - yTopo) * k) / (lados.n - 1));
+    const yDaLinha = (i) => {
+      if (lados.empilhado) { const b = lados.banda[i]; return b.emCima ? yTopo - b.recuo * PASSO_LINHA : yBase + b.recuo * PASSO_LINHA; }
+      const k = lados.linha[i];
+      return lados.n === 1 ? yBase : yTopo + ((yBase - yTopo) * k) / (lados.n - 1);
+    };
     return {
       legend: { show: false },
-      title: { top: 'middle' },
+      title: { top: lados.empilhado ? cy - 22 : 'middle' },
       series: [{
-        center: ['50%', '50%'], radius: [Math.round(r * 0.66), Math.round(r)],
+        center: ['50%', lados.empilhado ? cy : '50%'], radius: [Math.round(r * 0.66), Math.round(r)],
         label: { show: true, position: 'outside', alignTo: 'none',
-          formatter: (p) => `{n|${p.name}}  {p|${pcts[p.dataIndex]}}  {v|${tamanho(p.value)}}`,
+          formatter: (p) => `{n|${p.name}}  {p|${pcts[p.dataIndex]}}  {v|${rotuloValor(p.value)}}`,
           rich: { n: { fontWeight: 700, color: t.text, fontSize: 13 }, p: { color: t.text, fontSize: 12 }, v: { color: t.muted, fontSize: 12 } } },
         labelLine: { show: true, smooth: false, lineStyle: { color: t.muted } },
         labelLayout: (p) => {
           const i = p.dataIndex; const direita = lados.direita[i];
-          const y = yDaLinha(lados.linha[i]); const emCima = y < cy;
+          const y = yDaLinha(i); const emCima = y < cy;
           // linha-guia: sai do meio da fatia, vai na vertical (por fora do anel) até a borda do rótulo e,
           // se a fatia estiver mais para o centro que o rótulo, segue na horizontal até a ponta dele
           const m = lados.meios[i]; const cx = w / 2;
@@ -122,23 +153,61 @@ await seguro(document.getElementById('graf-banco'), async () => {
     };
   };
   let largoAtual = null;
-  montar(limpa('graf-banco'), (t) => {
+  montar(limpa(id), (t) => {
     largoAtual = null;
-    const op = rosca({ itens: tam.map((s) => ({ name: s.schema, value: s.tamanho_mb, itemStyle: COR_CAMADA[s.schema] ? { color: COR_CAMADA[s.schema] } : undefined })),
-                       formatter: tamanho })(t);
+    const op = rosca({ itens: itens.map((x) => ({ name: x.nome, value: x.valor, itemStyle: x.cor ? { color: x.cor } : undefined })),
+                       formatter: rotuloValor })(t);
     op.series[0].avoidLabelOverlap = false;  // a posição dos rótulos é a das linhas acima
-    op.title = { text: tamanho(totalMb), subtext: 'total', left: 'center', top: '29%', itemGap: 4,
+    op.title = { text: centro[0], subtext: centro[1], left: 'center', top: '29%', itemGap: 4,
       textStyle: { fontSize: 18, fontWeight: 700, color: t.text }, subtextStyle: { color: t.muted, fontSize: 12 } };
+    if (tooltip) op.tooltip = { trigger: 'item', formatter: (p) => tooltip(p, pcts[p.dataIndex]) };
     const a = arranjo(t, false);
     op.legend = a.legend; op.series[0] = { ...op.series[0], ...a.series[0] };
     return op;
   }, {
-    tabela: { colunas: ['Schema', 'Tabelas', 'MB'], linhas: lidos.map((s) => [s.schema, s.tabelas, fmt.num1(s.tamanho_mb)]) },
+    tabela,
     // depois do desenho e a cada redimensionamento: no modo largo o raio acompanha a largura
     depois: (inst, t) => {
       const largo = inst.getWidth() >= 320;
       if (largo || largo !== largoAtual) { largoAtual = largo; inst.setOption(arranjo(t, largo, inst.getWidth(), inst.getHeight())); }
     },
+  });
+}
+
+await seguro(document.getElementById('graf-banco'), async () => {
+  const lidos = await dados('tamanho_schemas');
+  // ops (a camada pequena) primeiro: a rosca começa no alto e vai no sentido horário, então ops e bronze
+  // ficam à direita e gold e silver à esquerda — dois rótulos de cada lado
+  const tam = [...lidos.filter((s) => s.schema === 'ops'), ...lidos.filter((s) => s.schema !== 'ops')];
+  const totalMb = tam.reduce((a, s) => a + s.tamanho_mb, 0);
+  // acima de 400 MB, em GB com 2 casas (1 GB = 1.024 MB, como o PostgreSQL); abaixo, em MB
+  const tamanho = (mb) => (mb > 400
+    ? `${(mb / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} GB`
+    : `${fmt.num1(mb)} MB`);
+  roscaRotulada('graf-banco', {
+    itens: tam.map((s) => ({ nome: s.schema, valor: s.tamanho_mb, cor: COR_CAMADA[s.schema] })),
+    rotuloValor: tamanho, centro: [tamanho(totalMb), 'total'], legenda: lidos.map((s) => s.schema),
+    tabela: { colunas: ['Schema', 'Tabelas', 'MB'], linhas: lidos.map((s) => [s.schema, s.tabelas, fmt.num1(s.tamanho_mb)]) },
+  });
+});
+
+// Confiança semântica: faixas da similaridade de cosseno entre a proposição e o tema que a IA escolheu
+// (vermelho = baixa, verde = alta); abaixo de 30% (limiar) a proposição vai para "Outros"
+const COR_FAIXA = ['#DC2626', '#F97316', '#EAB308', '#84CC16', '#16A34A'];
+await seguro(document.getElementById('graf-confianca'), async () => {
+  const fx = (await dados('confianca_ia')).sort((a, b) => a.ordem - b.ordem);
+  const total = fx.reduce((a, d) => a + d.qtd, 0);
+  const nota = { '< 30%': 'abaixo do limiar: vai para "Outros"', '≥ 60%': 'muito parecida com o tema' };
+  roscaRotulada('graf-confianca', {
+    itens: fx.map((d) => ({ nome: d.faixa, valor: d.qtd, cor: COR_FAIXA[d.ordem - 1] })),
+    // os 4 cantos do card ocupados, como no Uso do banco: < 30% e 30–40% em cima à direita, 40–50% embaixo à
+    // direita, 50–60% embaixo à esquerda (alinhada com a 40–50%) e ≥ 60% em cima à esquerda
+    cantos: fx.map((d) => ({ 1: 'TR', 2: 'TR', 3: 'BR', 4: 'BL', 5: 'TL' })[d.ordem]),
+    rotuloValor: fmt.num, centro: [fmt.num(total), 'proposições'], larguraNome: 64,
+    tooltip: (p, pct) => `<b>Similaridade ${fmt.escapar(p.name)}</b><br>${fmt.num(p.value)} proposições (${pct})`
+      + (nota[p.name] ? `<br><span style="opacity:.75">${nota[p.name]}</span>` : ''),
+    tabela: { colunas: ['Faixa de similaridade', 'Proposições', '% do total'],
+              linhas: fx.map((d, i) => [d.faixa, celula(d.qtd), fmt.pctsExatos(fx.map((x) => x.qtd))[i]]), ordenar: [1] },
   });
 });
 

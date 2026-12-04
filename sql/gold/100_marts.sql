@@ -18,7 +18,8 @@ DROP MATERIALIZED VIEW IF EXISTS
     gold.mart_fornecedores, gold.mart_despesas_outliers, gold.mart_agenda, gold.mart_pauta_critica,
     gold.mart_articulacao, gold.mart_blocos_partidos, gold.mart_liderancas, gold.mart_top_relevantes,
     gold.mart_operacao, gold.mart_cobertura, gold.mart_qualidade, gold.mart_custos_ia,
-    gold.mart_funil_camadas, gold.mart_setores, gold.mart_projetos_partido, gold.mart_lotes_autoria
+    gold.mart_funil_camadas, gold.mart_setores, gold.mart_projetos_partido, gold.mart_lotes_autoria,
+    gold.mart_confianca_ia
     CASCADE;
 
 -- ------------------------------------------------------------------ data de referência
@@ -486,6 +487,21 @@ SELECT criado_em::date AS data, operacao, modelo, sum(itens)::int AS itens,
 FROM ops.custos_ia
 GROUP BY 1, 2, 3;
 CREATE UNIQUE INDEX IF NOT EXISTS ux_mart_custos_ia ON gold.mart_custos_ia (data, operacao, modelo);
+
+-- Confiança semântica da classificação por IA: faixas da similaridade de cosseno entre a proposição e o
+-- tema escolhido (tema_ia_score). Abaixo de 30% (limiar) a proposição vai para "Outros".
+CREATE MATERIALIZED VIEW IF NOT EXISTS gold.mart_confianca_ia AS
+SELECT faixa, ordem, count(*)::int AS qtd
+FROM (
+    SELECT CASE WHEN tema_ia_score < 0.30 THEN '< 30%' WHEN tema_ia_score < 0.40 THEN '30–40%'
+                WHEN tema_ia_score < 0.50 THEN '40–50%' WHEN tema_ia_score < 0.60 THEN '50–60%' ELSE '≥ 60%' END AS faixa,
+           CASE WHEN tema_ia_score < 0.30 THEN 1 WHEN tema_ia_score < 0.40 THEN 2 WHEN tema_ia_score < 0.50 THEN 3
+                WHEN tema_ia_score < 0.60 THEN 4 ELSE 5 END AS ordem
+    FROM gold.fato_proposicao
+    WHERE tema_ia_score IS NOT NULL
+) f
+GROUP BY 1, 2;
+CREATE UNIQUE INDEX IF NOT EXISTS ux_mart_confianca_ia ON gold.mart_confianca_ia (ordem);
 
 -- Funil Bronze → Silver → Gold das entidades principais (contagens exatas)
 CREATE MATERIALIZED VIEW IF NOT EXISTS gold.mart_funil_camadas AS

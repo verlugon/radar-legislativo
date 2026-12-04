@@ -26,7 +26,10 @@ function temaAtual() {
       legend: { textStyle: { color: t.muted }, icon: 'roundRect', itemWidth: 12, itemHeight: 8 },
       tooltip: {
         backgroundColor: t.surface, borderColor: t.border, textStyle: { color: t.text, fontSize: 12 },
-        extraCssText: 'box-shadow: 0 4px 16px rgb(15 23 42 / .12); border-radius: 8px;',
+        // texto longo (ex.: nome completo de uma subcomissão) quebra em linhas: largura máxima e balão
+        // preso à área do gráfico (confine), para não sair da tela
+        extraCssText: 'box-shadow: 0 4px 16px rgb(15 23 42 / .12); border-radius: 8px; max-width: 360px; white-space: normal; overflow-wrap: anywhere;',
+        confine: true,
       },
       categoryAxis: { axisLine: { lineStyle: { color: t.grid } }, axisTick: { show: false }, axisLabel: { color: t.axis }, splitLine: { show: false } },
       valueAxis: { axisLine: { show: false }, axisLabel: { color: t.axis }, splitLine: { lineStyle: { color: t.grid, type: 'dashed' } } },

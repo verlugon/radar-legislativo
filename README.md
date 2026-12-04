@@ -40,7 +40,7 @@ para montar um relatório semanal, e isso não escala:
 ```mermaid
 flowchart TB
     N["n8n · todo dia 06:00"] -. orquestra .-> API["API da Câmara · 78 endpoints"]
-    API --> L[/"Landing · JSON bruto"/] --> B[("Bronze")] --> S[("Silver · validada")] --> G[("Gold · estrela")] --> M[("26 marts")]
+    API --> L[/"Landing · JSON bruto"/] --> B[("Bronze")] --> S[("Silver · validada")] --> G[("Gold · estrela")] --> M[("27 marts")]
     G <-- "tema, resumo, impacto" --> IA["OpenAI"]
     M --> P["Painéis no GitHub Pages"]
     M --> T["Alertas no Telegram"]

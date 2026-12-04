@@ -46,6 +46,7 @@ DATASETS: dict[str, str] = {
     "qualidade": "SELECT * FROM gold.mart_qualidade ORDER BY data, entidade",
     "custos_ia": "SELECT * FROM gold.mart_custos_ia ORDER BY data",
     "tamanho_schemas": "SELECT * FROM ops.vw_tamanho_schemas ORDER BY tamanho_mb DESC",
+    "confianca_ia": "SELECT * FROM gold.mart_confianca_ia ORDER BY ordem",  # faixas de similaridade do tema (IA)
 }
 
 # Busca semântica (bônus da SPEC 10.7): 5 vizinhas de cada proposição da tabela, pelo índice HNSW.

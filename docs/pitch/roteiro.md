@@ -4,7 +4,7 @@ Apresentação executiva de 6 slides (problema, solução, como funciona, demons
 passos). Fala de cerca de 4 minutos, uns 40 segundos por slide. Os slides em PDF ficam nesta pasta
 (`Radar_Legislativo_pitch.pdf`).
 
-Na demonstração ao vivo, vale abrir os painéis (https://verlugonservicos.github.io/radar-legislativo/),
+Na demonstração ao vivo, vale abrir os painéis (https://verlugon.github.io/radar-legislativo/),
 mostrar um alerta recebido no Telegram e a execução do dia no n8n.
 
 ## 1. O problema

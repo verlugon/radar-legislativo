@@ -1,12 +1,12 @@
 # Radar Legislativo
 
-[![CI](https://github.com/verlugonservicos/radar-legislativo/actions/workflows/ci.yml/badge.svg)](https://github.com/verlugonservicos/radar-legislativo/actions/workflows/ci.yml)
+[![CI](https://github.com/verlugon/radar-legislativo/actions/workflows/ci.yml/badge.svg)](https://github.com/verlugon/radar-legislativo/actions/workflows/ci.yml)
 
 **Pipeline de dados com IA que transforma a API de Dados Abertos da Câmara dos Deputados em inteligência
 legislativa pronta para uso:** proposições classificadas por tema e resumidas para executivos, alertas no
 Telegram, e-mail semanal com o Top 5 e painéis públicos atualizados todo dia às 06:00, sem ninguém olhando.
 
-**[Abrir os painéis](https://verlugonservicos.github.io/radar-legislativo/)** ·
+**[Abrir os painéis](https://verlugon.github.io/radar-legislativo/)** ·
 **[Documentação técnica](docs/README.md)** ·
 **[Cópia do banco para consulta](docs/acesso_ao_banco.md)**
 

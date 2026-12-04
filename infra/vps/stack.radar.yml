@@ -15,10 +15,10 @@ services:
       GH_DEPLOY_KEY_PATH: /run/secrets/gh_deploy_key
       TZ: America/Sao_Paulo
       # autor dos commits do gh-pages (o código chega por rsync, sem .git para ler o autor)
-      GIT_AUTHOR_NAME: verlugonservicos
-      GIT_AUTHOR_EMAIL: 342045083+verlugonservicos@users.noreply.github.com
-      GIT_COMMITTER_NAME: verlugonservicos
-      GIT_COMMITTER_EMAIL: 342045083+verlugonservicos@users.noreply.github.com
+      GIT_AUTHOR_NAME: verlugon
+      GIT_AUTHOR_EMAIL: 342045083+verlugon@users.noreply.github.com
+      GIT_COMMITTER_NAME: verlugon
+      GIT_COMMITTER_EMAIL: 342045083+verlugon@users.noreply.github.com
     volumes:
       # .env como arquivo (lido pelo pydantic-settings), não como env_file: o Docker manteria as aspas
       # dos valores entre aspas

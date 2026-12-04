@@ -55,7 +55,7 @@ tabelas internas do Supabase. Testado: `INSERT`, `UPDATE`, `DELETE` e `CREATE` s
 
 ## Outras formas de ver os dados sem acessar o banco
 
-- **Painéis:** https://verlugonservicos.github.io/radar-legislativo/ — cada gráfico tem "Ver dados em
+- **Painéis:** https://verlugon.github.io/radar-legislativo/ — cada gráfico tem "Ver dados em
   tabela" e os dados de cada página estão em `data/*.json` do próprio site.
 - **Modelo de dados** e **dicionário de dados** nesta pasta.
 

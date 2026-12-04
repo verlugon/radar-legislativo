@@ -289,7 +289,7 @@
     {
       "parameters": {
         "chatId": "<TELEGRAM_CHAT_ID>",
-        "text": "=Radar: execução {{ $('Consulta job').item.json.resultado.id_execucao }} concluída com sucesso. \n\nDashboards atualizados: https://verlugonservicos.github.io/radar-legislativo/",
+        "text": "=Radar: execução {{ $('Consulta job').item.json.resultado.id_execucao }} concluída com sucesso. \n\nDashboards atualizados: https://verlugon.github.io/radar-legislativo/",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",

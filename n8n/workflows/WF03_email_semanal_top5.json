@@ -44,7 +44,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const itens = $input.all().map(i => i.json);\nconst linhas = itens.map(p => `<li><b>${p.sigla_tipo} ${p.numero}/${p.ano}</b> · ${p.tema_ia || ''}<br>${p.resumo_executivo || ''}<br><a href=\"${p.link_camara}\">Ver na Câmara</a></li>`).join('');\nreturn [{ json: { html: `<h2>Radar Legislativo — Top 5 da semana</h2><ol>${linhas}</ol><p><a href=\"https://verlugonservicos.github.io/radar-legislativo/\">Abrir dashboards</a></p>` } }];"
+        "jsCode": "const itens = $input.all().map(i => i.json);\nconst linhas = itens.map(p => `<li><b>${p.sigla_tipo} ${p.numero}/${p.ano}</b> · ${p.tema_ia || ''}<br>${p.resumo_executivo || ''}<br><a href=\"${p.link_camara}\">Ver na Câmara</a></li>`).join('');\nreturn [{ json: { html: `<h2>Radar Legislativo — Top 5 da semana</h2><ol>${linhas}</ol><p><a href=\"https://verlugon.github.io/radar-legislativo/\">Abrir dashboards</a></p>` } }];"
       },
       "id": "84ff0ae2-8921-4c5d-8c2a-98e2f7ffb115",
       "name": "Monta HTML",

@@ -3,7 +3,7 @@
 titulo: Radar Legislativo
 subtitulo: Bússola Pública
 descricao: "Monitoramento da Câmara dos Deputados com dados abertos, arquitetura medalhão e IA."
-repositorio: https://github.com/verlugonservicos/radar-legislativo
+repositorio: https://github.com/verlugon/radar-legislativo
 fonte: "API de Dados Abertos da Câmara dos Deputados"
 paginas:
   - {slug: index,       titulo: "Visão Executiva",      icone: layout-dashboard, descricao: "O que aconteceu na Câmara na última semana e o que vem por aí."}

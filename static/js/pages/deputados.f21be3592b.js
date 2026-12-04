@@ -2,7 +2,7 @@
 import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados } from '../data.4fb3031e8e.js';
 import { GRADIENTE, barras, eixoAte, limitesCor, linhaMedia, mediaDe, montar } from '../charts.e24f44cb94.js';
-import { abrirDrawer, notaDivergencia, Tabela, textoLotes, vazio } from '../ui.6a7de658b0.js';
+import { abrirDrawer, notaDivergencia, Tabela, textoLotes, vazio } from '../ui.6f6cb95419.js';
 import * as estado from '../state.5a8b15fdf7.js';
 import * as fmt from '../format.8856358c75.js';
 
@@ -58,7 +58,7 @@ selRegiao.value = REGIOES[filtro.regioes[0]] ? filtro.regioes[0] : '';
 if (selUf.value && selRegiao.value && regiaoDe[selUf.value] !== selRegiao.value) selUf.value = '';
 
 // Região e UF não podem se contradizer: escolher uma região fora da UF atual limpa a UF, e escolher uma
-// UF de outra região limpa a região. Clicar de novo no que já está escolhido desmarca.
+// UF limpa a região (e volta o mapa para "Por UF"). Clicar de novo no que já está escolhido desmarca.
 function escolherRegiao(r) {
   selRegiao.value = selRegiao.value === r ? '' : r;
   if (selRegiao.value && selUf.value && regiaoDe[selUf.value] !== selRegiao.value) selUf.value = '';
@@ -66,8 +66,14 @@ function escolherRegiao(r) {
 }
 function escolherUf(uf) {
   selUf.value = selUf.value === uf ? '' : uf;
-  if (selUf.value && selRegiao.value && regiaoDe[selUf.value] !== selRegiao.value) selRegiao.value = '';
+  if (selUf.value) desligarRegiao();
   aplicar();
+}
+// Escolher uma UF (no combo, no mapa ou nos destaques) desliga o que é de região: limpa o filtro de
+// região e volta o mapa para "Por UF", onde o estado escolhido aparece destacado
+function desligarRegiao() {
+  selRegiao.value = '';
+  if (modoMapa !== 'uf') definirModoMapa('uf');
 }
 
 const nomeUf = Object.fromEntries(geo.features.map((f) => [f.properties.sigla, f.properties.nome]));
@@ -115,9 +121,12 @@ const coresDe = (metrica) => (metrica === 'gasto_por_deputado' ? GRADIENTE : [..
 const cor3 = (cores, t) => (t < 0.5 ? misturar(cores[0], cores[1], t * 2) : misturar(cores[1], cores[2], (t - 0.5) * 2));
 
 let modoMapa = 'uf';
+function definirModoMapa(modo) {
+  modoMapa = modo;
+  document.querySelectorAll('#mapa-agrupamento button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.modo === modo)));
+}
 document.querySelectorAll('#mapa-agrupamento button').forEach((b) => b.addEventListener('click', () => {
-  modoMapa = b.dataset.modo;
-  document.querySelectorAll('#mapa-agrupamento button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  definirModoMapa(b.dataset.modo);
   desenharMapa();
 }));
 
@@ -292,8 +301,13 @@ function desenharMapa() {
           const v = valorDe[regiaoDe[uf]]; const c = v === null ? fundo : cor(v);
           // região filtrada: as demais ficam esmaecidas
           const apagada = selRegiao.value && regiaoDe[uf] !== selRegiao.value;
+          // contorno dos estados (na cor do fundo do card, como no modo por UF), para ver quais UFs formam cada
+          // região: em todas, sem filtro de região; com filtro, só na escolhida (as demais, esmaecidas, ficam
+          // com as bordas "fundidas" na cor da região)
+          const escolhida = !selRegiao.value || regiaoDe[uf] === selRegiao.value;
           return { name: uf, value: v === null ? '-' : v,
-                   itemStyle: { ...(v === null ? { areaColor: fundo } : {}), borderColor: borda(c), borderWidth: 0.5, opacity: apagada ? 0.3 : 1 } };
+                   itemStyle: { ...(v === null ? { areaColor: fundo } : {}), opacity: apagada ? 0.3 : 1,
+                                ...(escolhida ? { borderColor: t.surface, borderWidth: 1.2 } : { borderColor: borda(c), borderWidth: 0.5 }) } };
         }),
       }, {
         type: 'scatter', coordinateSystem: 'geo', symbolSize: 1, itemStyle: { color: 'transparent' }, z: 5,
@@ -515,7 +529,7 @@ function aplicar() {
 }
 selPartido.addEventListener('change', aplicar);
 selUf.addEventListener('change', () => {
-  if (selUf.value && selRegiao.value && regiaoDe[selUf.value] !== selRegiao.value) selRegiao.value = '';
+  if (selUf.value) desligarRegiao();
   aplicar();
 });
 selRegiao.addEventListener('change', () => {

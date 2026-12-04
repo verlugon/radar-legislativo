@@ -2,7 +2,7 @@
 import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados } from '../data.4fb3031e8e.js';
 import { barras, eixoAte, linhaMedia, mediaDe, montar, PALETA, celula, posicao } from '../charts.e24f44cb94.js';
-import { chipTema, Tabela, vazio } from '../ui.6a7de658b0.js';
+import { chipTema, listaOrdenavel, Tabela, vazio } from '../ui.6f6cb95419.js';
 import * as fmt from '../format.8856358c75.js';
 
 const m = await iniciar();
@@ -125,16 +125,22 @@ await seguro(document.getElementById('graf-tipos'), async () => {
 
 await seguro(document.getElementById('lista-pauta'), async () => {
   const p = await dados('pauta_critica');
-  document.getElementById('lista-pauta').innerHTML = p.length ? p.map((i) => `<article class="item"><div class="item__head">
+  // lista de cards com "Ordenar por" (data, proposição, tema, órgão), como as tabelas
+  listaOrdenavel(document.getElementById('lista-pauta'), p, {
+    vazioTexto: 'Nenhum item de tema crítico na pauta dos próximos 7 dias.',
+    campos: [{ titulo: 'Data', valor: (i) => i.data }, { titulo: 'Proposição', valor: (i) => i.proposicao },
+             { titulo: 'Tema', valor: (i) => i.tema }, { titulo: 'Órgão', valor: (i) => i.orgao }],
+    desenhar: (ls) => ls.map((i) => `<article class="item"><div class="item__head">
     <span class="item__title">${fmt.escapar(i.proposicao)}</span>${chipTema(i.tema)}<span class="muted">${fmt.data(i.data)} · ${fmt.escapar(i.orgao || '')}</span></div>
-    <p class="item__text">${fmt.escapar(i.resumo || '')}</p></article>`).join('') : vazio('Nenhum item de tema crítico na pauta dos próximos 7 dias.');
+    <p class="item__text">${fmt.escapar(i.resumo || '')}</p></article>`).join(''),
+  });
 });
 
 await seguro(document.getElementById('tabela-agenda'), async () => {
   new Tabela(document.getElementById('tabela-agenda'), {
     linhas: [...ag].sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora)), nomeCsv: 'agenda',
     colunas: [
-      { chave: 'data', titulo: 'Data', render: (d) => `${fmt.data(d.data)} <span class="muted">${fmt.escapar(d.hora || '')}</span>` },
+      { chave: 'data', titulo: 'Data', ordenar: (d) => `${d.data} ${d.hora || ''}`, render: (d) => `${fmt.data(d.data)} <span class="muted">${fmt.escapar(d.hora || '')}</span>` },
       { chave: 'orgao', titulo: 'Órgão', render: (d) => `<span title="${fmt.escapar(d.orgao_nome || '')}">${fmt.escapar(d.orgao || '—')}</span>` },
       { chave: 'tipo', titulo: 'Tipo' },
       { chave: 'descricao', titulo: 'Descrição', clip: true },

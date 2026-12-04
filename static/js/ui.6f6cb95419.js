@@ -100,9 +100,42 @@ export function kpi(el, { valor, anterior, serie, formatter = fmt.num, dica, com
 }
 
 // ------------------------------------------------------------------ tabela
+// ícone "pode ordenar" (o mesmo das tabelas dos gráficos) e comparação: números pelo valor, textos na ordem
+// do português (acentos não jogam "Ágora" para o fim; "PL 2/2026" vem antes de "PL 10/2026")
+export const SETAS_ORDEM = '<span class="ordem-setas"><span>↑</span><span>↓</span></span>';
+export const compararValores = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b
+  : String(a).localeCompare(String(b), 'pt-BR', { numeric: true, sensitivity: 'base' }));
+
+/**
+ * Lista de cards com barra "Ordenar por" (mesmo comportamento das tabelas). campos: [{titulo, valor(item)}].
+ * desenhar(itens) devolve o HTML dos cards na ordem escolhida.
+ */
+export function listaOrdenavel(el, itens, { campos, desenhar, vazioTexto }) {
+  if (!itens.length) { el.innerHTML = vazio(vazioTexto); return; }
+  let ordem = null;
+  const pintar = () => {
+    const ls = ordem ? [...itens].sort((a, b) => ordem.dir * compararValores(campos[ordem.i].valor(a) ?? '', campos[ordem.i].valor(b) ?? '')) : itens;
+    const botoes = campos.map((c, i) => {
+      const ativo = ordem?.i === i;
+      return `<button type="button" class="ordenar__btn" data-i="${i}" aria-pressed="${ativo}" title="Ordenar por ${fmt.escapar(c.titulo)}">${fmt.escapar(c.titulo)}<span aria-hidden="true">${ativo ? (ordem.dir > 0 ? '▲' : '▼') : SETAS_ORDEM}</span></button>`;
+    }).join('');
+    el.innerHTML = `<div class="ordenar" role="group" aria-label="Ordenar a lista"><span class="ordenar__rotulo">Ordenar por</span>${botoes}</div>${desenhar(ls)}`;
+    el.querySelectorAll('.ordenar__btn').forEach((b) => b.addEventListener('click', () => {
+      const i = Number(b.dataset.i);
+      const numerica = typeof campos[i].valor(itens[0]) === 'number';
+      ordem = ordem?.i === i ? { i, dir: -ordem.dir } : { i, dir: numerica ? -1 : 1 };
+      pintar(); el.querySelector(`.ordenar__btn[data-i="${i}"]`)?.focus();
+    }));
+  };
+  pintar();
+}
+
 /**
  * Tabela com busca, ordenação por coluna, paginação (25/50/100) e exportação CSV.
- * colunas: [{chave, titulo, num?, render?(linha), valor?(linha), buscavel?}]
+ * colunas: [{chave, titulo, num?, render?(linha), valor?(linha), ordenar?(linha), buscavel?}]
+ * (ordenar: valor usado só para ordenar, quando difere do mostrado/buscado; ex.: nível de impacto)
+ * Ordenação: clique no cabeçalho (↑ ↓ antes do 1º clique; ▲ crescente / ▼ decrescente depois). Números do
+ * maior para o menor no 1º clique, textos de A a Z (ordem do português, com números dentro do texto).
  */
 export class Tabela {
   constructor(el, { colunas, linhas, porPagina = 25, aoClicar, nomeCsv = 'dados', filtroExtra }) {
@@ -127,12 +160,16 @@ export class Tabela {
     this.cabecalho(); this.render();
   }
   valor(c, l) { return c.valor ? c.valor(l) : l[c.chave]; }
+  valorOrdem(c, l) { return c.ordenar ? c.ordenar(l) : this.valor(c, l); }
   cabecalho() {
     const th = this.colunas.map((c, i) => `<th scope="col" class="${c.num ? 'num' : ''}" aria-sort="${this.ordem === i ? (this.dir > 0 ? 'ascending' : 'descending') : 'none'}">
-      <button type="button" data-col="${i}">${fmt.escapar(c.titulo)}<span aria-hidden="true">${this.ordem === i ? (this.dir > 0 ? '▲' : '▼') : ''}</span></button></th>`).join('');
+      <button type="button" data-col="${i}" title="Ordenar por ${fmt.escapar(c.titulo)}">${fmt.escapar(c.titulo)}<span aria-hidden="true">${this.ordem === i ? (this.dir > 0 ? '▲' : '▼') : SETAS_ORDEM}</span></button></th>`).join('');
     this.el.querySelector('thead').innerHTML = `<tr>${th}</tr>`;
     this.el.querySelectorAll('thead button').forEach((b) => b.addEventListener('click', () => {
-      const i = Number(b.dataset.col); this.dir = this.ordem === i ? -this.dir : (this.colunas[i].num ? -1 : 1); this.ordem = i; this.cabecalho(); this.render();
+      const i = Number(b.dataset.col);
+      const numerica = this.colunas[i].num || typeof this.valorOrdem(this.colunas[i], this.todas[0] ?? {}) === 'number';
+      this.dir = this.ordem === i ? -this.dir : (numerica ? -1 : 1); this.ordem = i; this.cabecalho(); this.render();
+      this.el.querySelector(`thead button[data-col="${i}"]`)?.focus();
     }));
   }
   filtradas() {
@@ -143,9 +180,9 @@ export class Tabela {
     if (this.ordem !== null) {
       const c = this.colunas[this.ordem];
       ls = [...ls].sort((a, b) => {
-        const va = this.valor(c, a); const vb = this.valor(c, b);
-        if (va === vb) return 0; if (va === null || va === undefined) return 1; if (vb === null || vb === undefined) return -1;
-        return (va > vb ? 1 : -1) * this.dir;
+        const va = this.valorOrdem(c, a); const vb = this.valorOrdem(c, b);
+        if (va === vb) return 0; if (va === null || va === undefined) return 1; if (vb === null || vb === undefined) return -1;  // vazios sempre no fim
+        return compararValores(va, vb) * this.dir;
       });
     }
     return ls;

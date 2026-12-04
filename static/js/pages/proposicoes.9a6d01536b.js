@@ -2,7 +2,7 @@
 import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados } from '../data.4fb3031e8e.js';
 import { barras, corGradiente, corTema, gauge, linhaMedia, mediaDe, montar, celula, posicao } from '../charts.e24f44cb94.js';
-import { abrirDrawer, badgeImpacto, chipTema, notaDivergencia, Tabela, textoLotes, vazio } from '../ui.6a7de658b0.js';
+import { abrirDrawer, badgeImpacto, chipTema, notaDivergencia, Tabela, textoLotes, vazio } from '../ui.6f6cb95419.js';
 import * as estado from '../state.5a8b15fdf7.js';
 import * as fmt from '../format.8856358c75.js';
 
@@ -105,7 +105,9 @@ function desenharTabela() {
       { chave: 'rotulo', titulo: 'Proposição', valor: (p) => fmt.proposicao(p), render: (p) => `<strong>${fmt.escapar(fmt.proposicao(p))}</strong>` },
       { chave: 'data_apresentacao', titulo: 'Apresentação', render: (p) => fmt.data(p.data_apresentacao) },
       { chave: 'tema_ia', titulo: 'Tema (IA)', render: (p) => chipTema(p.tema_ia) },
-      { chave: 'nivel_impacto', titulo: 'Impacto', render: (p) => badgeImpacto(p.nivel_impacto) },
+      // por nível (alto > médio > baixo), não em ordem alfabética
+      { chave: 'nivel_impacto', titulo: 'Impacto', ordenar: (p) => ({ alto: 3, medio: 2, médio: 2, baixo: 1 })[String(p.nivel_impacto || '').toLowerCase()] ?? null,
+        render: (p) => badgeImpacto(p.nivel_impacto) },
       { chave: 'resumo_executivo', titulo: 'Resumo da IA', clip: true, valor: (p) => p.resumo_executivo || p.ementa },
       { chave: 'relevancia_score', titulo: 'Relevância', num: true, render: (p) => fmt.num1((p.relevancia_score || 0) * 100) },
     ],

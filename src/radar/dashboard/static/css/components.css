@@ -127,6 +127,12 @@ table.data th button { all: unset; cursor: pointer; display: inline-flex; gap: 4
 table.data th button:focus-visible { outline: 2px solid var(--accent); }
 /* ícone "pode ordenar" (antes do 1º clique): seta para cima e para baixo afastadas, para não virarem um borrão */
 .ordem-setas { display: inline-flex; gap: 4px; margin-left: 4px; font-size: 1.15em; line-height: 1; opacity: .8; }
+/* barra "Ordenar por" das listas de cards (ex.: itens críticos em pauta) */
+.ordenar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); color: var(--text-muted); }
+.ordenar__btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.ordenar__btn:hover { background: var(--surface-2); }
+.ordenar__btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
 table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 table.data tbody tr:hover { background: var(--surface-2); }
 table.data tbody tr.is-clickable { cursor: pointer; }

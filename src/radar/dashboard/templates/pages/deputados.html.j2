@@ -36,7 +36,7 @@
   {% call card("ranking", "Deputados por score de atividade (Top 15)", "Média dos percentis de autorias, presença, eventos e discursos (0–100)", "span-6", termo="score-atividade") %}{{ grafico("graf-ranking", "Ranking dos 15 deputados mais ativos", "chart--lg chart--preenche") }}{% endcall %}
   {% call card("projetos-deputado", "Deputados por projetos apresentados (Top 15)", "Janela do painel · autor principal (1º signatário) · PL, PLP, PEC e PDL · respeita os filtros do painel", "span-6", termo="proposicao") %}{{ grafico("graf-projetos-deputado", "Barras dos 15 deputados com mais projetos apresentados", "chart--lg") }}{% endcall %}
   {% call card("gasto-partido", "Gasto da cota por partido (Top 15)", "Valor líquido dos deputados em exercício no período carregado · respeita os filtros do painel", "span-6", termo="cota") %}{{ grafico("graf-gasto-partido", "Barras do gasto da cota parlamentar por partido", "chart--lg") }}{% endcall %}
-  {% call card("gasto-deputado", "Deputados por gasto da cota (Top 15)", "Valor líquido no período carregado · respeita os filtros do painel", "span-6", termo="cota") %}{{ grafico("graf-gasto-deputado", "Barras dos 15 deputados com maior gasto da cota", "chart--lg chart--estica") }}{% endcall %}
+  {% call card("gasto-deputado", "Gasto da cota por deputado (Top 15)", "Valor líquido no período carregado · respeita os filtros do painel", "span-6", termo="cota") %}{{ grafico("graf-gasto-deputado", "Barras dos 15 deputados com maior gasto da cota", "chart--lg chart--estica") }}{% endcall %}
   {% call card("tabela", "Deputados em exercício", "Clique para ver o perfil", "span-12") %}<div id="tabela-deputados"></div>{% endcall %}
 </div>
 {% endblock %}

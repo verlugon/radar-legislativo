@@ -105,7 +105,9 @@ function desenharTabela() {
       { chave: 'rotulo', titulo: 'Proposição', valor: (p) => fmt.proposicao(p), render: (p) => `<strong>${fmt.escapar(fmt.proposicao(p))}</strong>` },
       { chave: 'data_apresentacao', titulo: 'Apresentação', render: (p) => fmt.data(p.data_apresentacao) },
       { chave: 'tema_ia', titulo: 'Tema (IA)', render: (p) => chipTema(p.tema_ia) },
-      { chave: 'nivel_impacto', titulo: 'Impacto', render: (p) => badgeImpacto(p.nivel_impacto) },
+      // por nível (alto > médio > baixo), não em ordem alfabética
+      { chave: 'nivel_impacto', titulo: 'Impacto', ordenar: (p) => ({ alto: 3, medio: 2, médio: 2, baixo: 1 })[String(p.nivel_impacto || '').toLowerCase()] ?? null,
+        render: (p) => badgeImpacto(p.nivel_impacto) },
       { chave: 'resumo_executivo', titulo: 'Resumo da IA', clip: true, valor: (p) => p.resumo_executivo || p.ementa },
       { chave: 'relevancia_score', titulo: 'Relevância', num: true, render: (p) => fmt.num1((p.relevancia_score || 0) * 100) },
     ],

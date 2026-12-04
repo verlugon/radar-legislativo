@@ -72,6 +72,10 @@
   font-weight: 400; font-style: normal; line-height: 1.5; letter-spacing: normal; text-transform: none; color: var(--text-muted); }
 .chart-alt summary:hover { color: var(--text); }
 .chart-alt table { margin-top: var(--space-2); }
+/* tabela com todos os itens (mais que as barras do gráfico): rola dentro da caixa, cabeçalho fixo */
+.table-wrap--rolagem { max-height: 360px; overflow-y: auto; margin-top: var(--space-2); }
+.table-wrap--rolagem table { margin-top: 0; }
+.table-wrap--rolagem thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); }
 /* mapa (tela larga): "Ver dados em tabela" sobe para o canto de baixo à esquerda do gráfico, sobre o mar (ao
    lado do Rio Grande do Sul); a tabela, quando aberta, começa logo abaixo do mapa */
 @media (min-width: 600px) {
@@ -121,6 +125,8 @@ table.data th, table.data td { padding: 10px 12px; text-align: left; border-bott
 table.data th { position: sticky; top: 0; background: var(--surface-2); font-weight: 600; color: var(--text-muted); white-space: nowrap; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .03em; }
 table.data th button { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
 table.data th button:focus-visible { outline: 2px solid var(--accent); }
+/* ícone "pode ordenar" (antes do 1º clique): seta para cima e para baixo afastadas, para não virarem um borrão */
+.ordem-setas { display: inline-flex; gap: 4px; margin-left: 4px; font-size: 1.15em; line-height: 1; opacity: .8; }
 table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 table.data tbody tr:hover { background: var(--surface-2); }
 table.data tbody tr.is-clickable { cursor: pointer; }

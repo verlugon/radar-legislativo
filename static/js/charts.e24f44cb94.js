@@ -116,7 +116,7 @@ function ajustarRotulos(inst) {
     const cabe = Math.abs(layout.height) >= 14 && barra >= larg + 8;
     return { d, i, larg, barra, cabe, dentro: passaria && cabe };
   });
-  // barras parecidas (score 0–100, top 20 de gastos): se mais da metade entra, entram todos os que cabem,
+  // barras parecidas (score 0–100, top 15 de gastos): se mais da metade entra, entram todos os que cabem,
   // para o gráfico não ficar com metade dos números dentro e metade fora
   const nDentro = itens.filter((x) => x.dentro).length;
   if (nDentro > itens.length / 2) for (const x of itens) x.dentro = x.cabe;
@@ -164,13 +164,74 @@ function luminancia(cor) {
 export function redesenharTodos() { for (const m of montados) m.redesenhar(); }
 
 /** <details> com a tabela dos dados do gráfico (acessibilidade, SPEC 12.2). */
-function tabelaAlternativa(el, { colunas, linhas }) {
+// rolagem: tabela mais longa que o gráfico (ex.: todos os partidos, não só o Top 15) fica numa caixa com
+// altura limitada e cabeçalho fixo, para o card não crescer
+/** Cards da mesma linha da grade (mesmo topo) que o card deste gráfico. */
+function linhaDoCard(el) {
+  const card = el.closest('.card'); const grade = card?.parentElement;
+  if (!grade) return [];
+  const topo = card.getBoundingClientRect().top;
+  return [...grade.children].filter((c) => Math.abs(c.getBoundingClientRect().top - topo) < 2);
+}
+/** prender = true: fixa a altura atual dos gráficos elásticos da linha; false: solta se nenhuma tabela da
+ *  linha estiver aberta. */
+function travarLinha(el, prender) {
+  const cards = linhaDoCard(el);
+  const elasticos = cards.flatMap((c) => [...c.querySelectorAll('.chart--estica, .chart--preenche')]);
+  if (prender) {
+    for (const g of elasticos) {
+      if (g.dataset.travado) continue;
+      g.style.height = `${g.getBoundingClientRect().height}px`; g.style.flex = '0 0 auto'; g.dataset.travado = '1';
+    }
+  } else if (!cards.some((c) => c.querySelector('details.chart-alt[open]'))) {
+    for (const g of elasticos) { g.style.height = ''; g.style.flex = ''; delete g.dataset.travado; }
+  }
+}
+
+// ordenar: índices das colunas que mudam a ordem ao clicar no cabeçalho (crescente ▲ / decrescente ▼, como
+// na tabela principal); números comparam como números, textos em ordem alfabética do português.
+// Célula pode ser { texto, valor }: mostra o texto formatado ("97,2", "R$ 26,5 mi") e ordena pelo número.
+// Com rolagem, a tabela traz todas as linhas (sem o corte de 200).
+function tabelaAlternativa(el, { colunas, linhas, rolagem = false, ordenar = [] }) {
   const det = document.createElement('details');
   det.className = 'chart-alt';
-  const cab = colunas.map((c) => `<th scope="col">${fmt.escapar(c)}</th>`).join('');
-  const corpo = linhas.slice(0, 200).map((l) => `<tr>${l.map((v) => `<td>${fmt.escapar(v)}</td>`).join('')}</tr>`).join('');
-  det.innerHTML = `<summary>Ver dados em tabela</summary><div class="table-wrap"><table class="data"><thead><tr>${cab}</tr></thead><tbody>${corpo}</tbody></table></div>`;
   const anterior = el.nextElementSibling;
+  // redesenho (filtro, tema): mantém a tabela aberta e a ordem escolhida
+  let ordem = anterior?.classList.contains('chart-alt') ? anterior._ordem ?? null : null;
+  const valor = (v) => (v && typeof v === 'object' ? v.valor : typeof v === 'number' ? v : String(v ?? ''));
+  const texto = (v) => (v && typeof v === 'object' ? v.texto : v);
+  const comparar = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'pt-BR', { numeric: true }));
+  const desenhar = () => {
+    const ls = ordem ? [...linhas].sort((a, b) => ordem.dir * comparar(valor(a[ordem.col]), valor(b[ordem.col]))) : linhas;
+    const cab = colunas.map((c, i) => {
+      if (!ordenar.includes(i)) return `<th scope="col">${fmt.escapar(c)}</th>`;
+      const ativa = ordem?.col === i;
+      return `<th scope="col" aria-sort="${ativa ? (ordem.dir > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-col="${i}" title="Ordenar por ${fmt.escapar(c)}">${fmt.escapar(c)}<span aria-hidden="true">${ativa ? (ordem.dir > 0 ? '▲' : '▼') : '<span class="ordem-setas"><span>↑</span><span>↓</span></span>'}</span></button></th>`;
+    }).join('');
+    const corpo = (rolagem ? ls : ls.slice(0, 200)).map((l) => `<tr>${l.map((v) => `<td>${fmt.escapar(texto(v))}</td>`).join('')}</tr>`).join('');
+    const caixa = det.querySelector('.table-wrap');
+    const html = `<table class="data"><thead><tr>${cab}</tr></thead><tbody>${corpo}</tbody></table>`;
+    if (caixa) { caixa.innerHTML = html; return; }
+    det.innerHTML = `<summary>Ver dados em tabela</summary><div class="table-wrap${rolagem ? ' table-wrap--rolagem' : ''}" ${rolagem ? 'tabindex="0"' : ''}>${html}</div>`;
+  };
+  desenhar();
+  det._ordem = ordem;
+  // 1º clique numa coluna: textos em ordem crescente (A→Z), números em decrescente (maior primeiro); o 2º inverte
+  det.addEventListener('click', (e) => {
+    const b = e.target.closest('th button[data-col]');
+    if (!b) return;
+    const col = Number(b.dataset.col);
+    const numerica = typeof valor(linhas[0]?.[col]) === 'number';
+    ordem = ordem?.col === col ? { col, dir: -ordem.dir } : { col, dir: numerica ? -1 : 1 };
+    det._ordem = ordem;
+    desenhar();
+    det.querySelector(`th button[data-col="${col}"]`)?.focus();
+  });
+  // abrir a tabela faz o card (e o vizinho de linha) crescer; os gráficos que esticam até o fim do card
+  // (.chart--estica/.chart--preenche) cresceriam junto e desalinhariam o "Ver dados em tabela" dos dois
+  // lados. Antes de abrir, a altura deles fica presa; volta a esticar quando a linha não tem tabela aberta.
+  det.querySelector('summary').addEventListener('click', () => travarLinha(el, true));
+  det.addEventListener('toggle', () => travarLinha(el, false));
   if (anterior?.classList.contains('chart-alt')) {  // redesenho: substitui, nunca acumula
     det.open = anterior.open;
     anterior.replaceWith(det);
@@ -340,3 +401,19 @@ export function gauge({ valor, max = 100, rotulo, formatter = fmt.pct, gradiente
     }],
   });
 }
+
+// eixo X que termina na marca "redonda" logo acima do maior valor (ex.: 536 → 600), com ~4 a 6 marcas:
+// a barra maior não encosta na borda e o fim do eixo tem número, sem sensação de vazio
+export function eixoAte(maior, marcas = 5) {
+  const bruto = (maior || 1) / marcas; const ordem = 10 ** Math.floor(Math.log10(bruto));
+  const passo = [1, 2, 2.5, 5, 10].map((m) => m * ordem).find((v) => v >= bruto);
+  // nível intermediário de escala: linha de grade a cada meio passo (sem número, para não amontoar
+  // rótulos) — mais referência no mesmo espaço, sem encolher as barras
+  return { min: 0, max: Math.ceil(maior / passo) * passo, interval: passo,
+           minorTick: { show: true, splitNumber: 2 }, minorSplitLine: { show: true, lineStyle: { type: 'dashed', opacity: 0.5 } } };
+}
+
+// Tabelas de "Ver dados em tabela" (rolagem + ordenação): célula que mostra o texto formatado e ordena pelo
+// número, e a posição no ranking do gráfico (1º, 2º…)
+export const celula = (valor, f = fmt.num) => ({ texto: f(valor), valor: valor ?? 0 });
+export const posicao = (i) => `${i + 1}º`;

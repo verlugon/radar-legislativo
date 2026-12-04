@@ -1,7 +1,7 @@
 // Articulação Política: frentes, partidos nos blocos (sankey), Mesa Diretora e lideranças.
 import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados } from '../data.4fb3031e8e.js';
-import { barras, montar, PALETA, linhaMedia, mediaDe } from '../charts.48d38452d1.js';
+import { barras, montar, PALETA, linhaMedia, mediaDe, posicao } from '../charts.e24f44cb94.js';
 import { Tabela, vazio } from '../ui.6a7de658b0.js';
 import * as fmt from '../format.8856358c75.js';
 
@@ -10,7 +10,7 @@ const frentes = await dados('articulacao');
 const limpa = (id) => { const el = document.getElementById(id); el.classList.remove('skeleton'); return el; };
 
 await seguro(document.getElementById('graf-frentes'), async () => {
-  const top = frentes.slice(0, 20);
+  const top = frentes.slice(0, 15);
   const corta = (t) => t.replace(/^Frente Parlamentar (Mista )?(em |de |da |do |pela |pelo |para )?/i, '').slice(0, 48);
   // sem percentual: um deputado integra várias frentes, então "% da Câmara" somava mais de 900% e confundia
   montar(limpa('graf-frentes'), (t) => {
@@ -25,7 +25,8 @@ await seguro(document.getElementById('graf-frentes'), async () => {
         + `<br>${fmt.num(f.partidos_distintos)} partidos · mais membros: ${fmt.escapar(f.top_partido || '—')}`;
     } };
     return op;
-  }, { rotulosDentro: true, tabela: { colunas: ['Frente', 'Deputados', 'Partidos', 'Partido com mais membros'], linhas: top.map((f) => [f.titulo, f.membros, f.partidos_distintos, f.top_partido]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Posição', 'Frente', 'Deputados', 'Partidos', 'Partido com mais membros'], rolagem: true, ordenar: [1, 2, 3, 4],  // todas as frentes
+                                      linhas: frentes.map((f, i) => [posicao(i), f.titulo, f.membros, f.partidos_distintos, f.top_partido || '—']) } });
 });
 
 await seguro(document.getElementById('graf-sankey'), async () => {

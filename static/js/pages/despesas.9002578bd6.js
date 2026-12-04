@@ -1,7 +1,7 @@
 // Despesas da Cota: série mensal, tipos, fornecedores, partido, UF, outliers e quarentena.
 import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados } from '../data.4fb3031e8e.js';
-import { barras, montar, linhaMedia, mediaDe } from '../charts.48d38452d1.js';
+import { barras, montar, linhaMedia, mediaDe, celula, posicao } from '../charts.e24f44cb94.js';
 import { notaDivergencia, Tabela } from '../ui.6a7de658b0.js';
 import * as fmt from '../format.8856358c75.js';
 
@@ -62,7 +62,7 @@ const comPct = (op) => {
 };
 
 await seguro(document.getElementById('graf-tipos'), async () => {
-  const tipos = todosTipos.slice(0, 12).map((d) => [d.tipo_despesa, d.valor_liquido]);
+  const tipos = todosTipos.slice(0, 15).map((d) => [d.tipo_despesa, d.valor_liquido]);
   montar(limpa('graf-tipos'), (t) => {
     const op = comPct(barras({
       gradiente: true, categorias: tipos.map(([tp]) => (tp.length > 38 ? `${tp.slice(0, 36)}…` : tp)), horizontal: true, formatter: fmt.brl, rotulo: true,
@@ -72,7 +72,8 @@ await seguro(document.getElementById('graf-tipos'), async () => {
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' },
       formatter: (ps) => `<b>${fmt.escapar(tipos[ps[0].dataIndex][0])}</b><br>${fmt.brlCheio(ps[0].value)} (${pctCota(ps[0].value)} do total da cota)` };
     return op;
-  }, { rotulosDentro: true, tabela: { colunas: ['Tipo', 'Valor líquido', '% do total'], linhas: tipos.map(([tp, v]) => [tp, fmt.brlCheio(v), pctCota(v)]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Posição', 'Tipo', 'Valor líquido', '% do total'], rolagem: true, ordenar: [1, 2],  // todos os tipos, não só os 15
+                                      linhas: todosTipos.map((d, i) => [posicao(i), d.tipo_despesa, celula(d.valor_liquido, fmt.brlCheio), pctCota(d.valor_liquido || 0)]) } });
 });
 
 await seguro(document.getElementById('graf-fornecedores'), async () => {
@@ -87,7 +88,8 @@ await seguro(document.getElementById('graf-fornecedores'), async () => {
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' },
       formatter: (ps) => `<b>${fmt.escapar(f[ps[0].dataIndex].nome)}</b><br>${fmt.brlCheio(ps[0].value)} (${pctCota(ps[0].value)} do total da cota)` };
     return op;
-  }, { rotulosDentro: true, tabela: { colunas: ['Fornecedor', 'Valor', '% do total', 'Notas', 'Deputados'], linhas: f.map((d) => [d.nome, fmt.brlCheio(d.valor), pctCota(d.valor), d.qtd, d.deputados]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Posição', 'Fornecedor', 'Valor', '% do total', 'Notas', 'Deputados'], rolagem: true, ordenar: [1, 2, 4, 5],  // os 100 maiores
+                                      linhas: todosForn.map((d, i) => [posicao(i), d.nome, celula(d.valor, fmt.brlCheio), pctCota(d.valor), celula(d.qtd), celula(d.deputados)]) } });
 });
 
 // diferença para a média nacional de gasto por deputado (gasto total ÷ deputados), com sinal e 2 casas:
@@ -126,8 +128,8 @@ await seguro(document.getElementById('graf-partido'), async () => {
         + ` (${desvio(p.gasto_por_deputado, media)} vs. média ${fmt.brl(media)})<br>Gasto total: ${fmt.brlCheio(p.gasto_total)} (${pct(p)} do total da cota)`;
     } };
     return op;
-  }, { rotulosDentro: true, tabela: { colunas: ['Partido', 'Deputados', 'Gasto por deputado', 'vs. média nacional', 'Gasto total', '% do total'],
-                 linhas: ps.map((p) => [p.sigla_partido, p.deputados, fmt.brl(p.gasto_por_deputado), desvio(p.gasto_por_deputado, media), fmt.brlCheio(p.gasto_total), pct(p)]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Posição', 'Partido', 'Deputados', 'Gasto por deputado', 'vs. média nacional', 'Gasto total', '% do total'], rolagem: true, ordenar: [1, 2, 3, 5],
+                 linhas: ps.map((p, i) => [posicao(i), p.sigla_partido, p.deputados, celula(p.gasto_por_deputado, fmt.brl), desvio(p.gasto_por_deputado, media), celula(p.gasto_total, fmt.brlCheio), pct(p)]) } });
 });
 
 await seguro(document.getElementById('graf-uf'), async () => {
@@ -152,8 +154,8 @@ await seguro(document.getElementById('graf-uf'), async () => {
         + ` (${desvio(u.gasto_por_deputado, media)} vs. média ${fmt.brl(media)})<br>Gasto total: ${fmt.brlCheio(u.gasto_total)} (${pct(u)} do total da cota)`;
     } };
     return op;
-  }, { rotulosDentro: true, tabela: { colunas: ['UF', 'Deputados', 'Gasto por deputado', 'vs. média nacional', 'Gasto total', '% do total'],
-                 linhas: us.map((u) => [u.sigla_uf, u.deputados, fmt.brl(u.gasto_por_deputado), desvio(u.gasto_por_deputado, media), fmt.brlCheio(u.gasto_total), pct(u)]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Posição', 'UF', 'Deputados', 'Gasto por deputado', 'vs. média nacional', 'Gasto total', '% do total'], rolagem: true, ordenar: [1, 2, 3, 5],
+                 linhas: us.map((u, i) => [posicao(i), u.sigla_uf, u.deputados, celula(u.gasto_por_deputado, fmt.brl), desvio(u.gasto_por_deputado, media), celula(u.gasto_total, fmt.brlCheio), pct(u)]) } });
 });
 
 await seguro(document.getElementById('tabela-outliers'), async () => {

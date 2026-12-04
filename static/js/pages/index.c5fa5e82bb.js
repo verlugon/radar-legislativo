@@ -1,7 +1,7 @@
 // Visão Executiva: KPIs da semana, série diária, temas, Top 5 e pautas críticas.
 import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados } from '../data.4fb3031e8e.js';
-import { barras, corTema, linhaMedia, mediaDe, montar, PALETA } from '../charts.48d38452d1.js';
+import { barras, corTema, linhaMedia, mediaDe, montar, PALETA, celula, posicao } from '../charts.e24f44cb94.js';
 import { badgeImpacto, chipTema, kpi, vazio } from '../ui.6a7de658b0.js';
 import * as fmt from '../format.8856358c75.js';
 
@@ -104,7 +104,8 @@ await seguro(document.getElementById('graf-temas'), async () => {
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' },
       formatter: (ps) => `<b>${fmt.escapar(ps[0].name)}</b><br>Proposições: <b>${fmt.num(ps[0].value)}</b> (${pcts[ps[0].dataIndex]} do total)` };
     return op;
-  }, { rotulosDentro: true, tabela: { colunas: ['Tema', 'Proposições', '% do total'], linhas: ordem.map(([tm, v], i) => [tm, v, pcts[i]]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Posição', 'Tema', 'Proposições', '% do total'], rolagem: true, ordenar: [1, 2],
+                                      linhas: ordem.map(([tm, v], i) => [posicao(i), tm, celula(v), pcts[i]]) } });
 });
 
 await seguro(document.getElementById('lista-top'), async () => {

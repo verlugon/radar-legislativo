@@ -2,7 +2,7 @@
 /* global echarts */
 import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados, meta } from '../data.4fb3031e8e.js';
-import { barras, GRADIENTE, linhaMedia, mediaDe, montar } from '../charts.48d38452d1.js';
+import { barras, GRADIENTE, linhaMedia, mediaDe, montar, celula, posicao } from '../charts.e24f44cb94.js';
 import { Tabela } from '../ui.6a7de658b0.js';
 import * as fmt from '../format.8856358c75.js';
 
@@ -77,7 +77,8 @@ await seguro(document.getElementById('graf-participacao'), async () => {
     const nDep = ps.reduce((a, p) => a + p.deputados, 0);
     linhaMedia(op, nDep ? ps.reduce((a, p) => a + p.participacao_pct * p.deputados, 0) / nDep : null, t, { formatter: fmt.pct });
     return op;
-  }, { rotulosDentro: true, tabela: { colunas: ['Partido', 'Deputados', 'Participação'], linhas: ps.map((p) => [p.sigla_partido, p.deputados, fmt.pct(p.participacao_pct)]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Posição', 'Partido', 'Deputados', 'Participação'], rolagem: true, ordenar: [1, 2, 3],
+                                      linhas: ps.map((p, i) => [posicao(i), p.sigla_partido, p.deputados, celula(p.participacao_pct, fmt.pct)]) } });
 });
 
 const translucido = (hex, a) => (/^#[0-9a-f]{6}$/i.test(hex)

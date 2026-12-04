@@ -1,7 +1,7 @@
 // Operação e Qualidade: execuções, banco, cobertura, funil, rejeições e custos de IA.
 import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados } from '../data.4fb3031e8e.js';
-import { barras, montar, rosca, linhaMedia, mediaDe } from '../charts.48d38452d1.js';
+import { barras, montar, rosca, linhaMedia, mediaDe, celula, posicao } from '../charts.e24f44cb94.js';
 import { badgeStatus, Tabela } from '../ui.6a7de658b0.js';
 import * as fmt from '../format.8856358c75.js';
 
@@ -180,7 +180,8 @@ function comPercentual(id, ls, formatter, nome, sufixo, eixo = formatter, casasP
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (ps) => `<b>${fmt.escapar(ps[0].name)}</b><br>${nome}: <b>${formatter(ps[0].value)}</b> (${pcts[ps[0].dataIndex]} ${sufixo})` };
     return op;
   }, {
-    tabela: { colunas: ['Item', nome, '% do total'], linhas: ls.map(([n, v], i) => [n, formatter(v), pcts[i]]) },
+    tabela: { colunas: ['Posição', 'Item', nome, '% do total'], rolagem: true, ordenar: [1, 2],
+              linhas: ls.map(([n, v], i) => [posicao(i), n, celula(v, formatter), pcts[i]]) },
     rotulosDentro: true,
   });
 }

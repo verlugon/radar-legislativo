@@ -1,7 +1,7 @@
 // Proposições e Temas: área por tema/semana, acurácia da IA, treemap, tramitação, setores e tabela.
 import { iniciar, seguro } from '../app.js';
 import { dados } from '../data.js';
-import { barras, corGradiente, corTema, gauge, linhaMedia, mediaDe, montar } from '../charts.js';
+import { barras, corGradiente, corTema, gauge, linhaMedia, mediaDe, montar, celula, posicao } from '../charts.js';
 import { abrirDrawer, badgeImpacto, chipTema, notaDivergencia, Tabela, textoLotes, vazio } from '../ui.js';
 import * as estado from '../state.js';
 import * as fmt from '../format.js';
@@ -174,7 +174,8 @@ function desenharTramitacao() {
       { name: 'Mediana', data: tr.map((d) => ({ value: d.mediana_dias, itemStyle: { opacity: opac(d) } })) },
       { name: 'Percentil 90', data: tr.map((d) => ({ value: d.p90_dias, itemStyle: { opacity: opac(d) } })), itemStyle: { color: 'rgba(148,163,184,.55)' } },
     ],
-  })(t), mediaDe(tr.map((d) => d.mediana_dias)), t, { formatter: dias, rotulo: 'média das medianas' }), { tabela: { colunas: ['Tema', 'Proposições', 'Mediana (dias)', 'P90 (dias)'], linhas: tr.map((d) => [d.tema, d.qtd, d.mediana_dias, d.p90_dias]) } });
+  })(t), mediaDe(tr.map((d) => d.mediana_dias)), t, { formatter: dias, rotulo: 'média das medianas' }), { tabela: { colunas: ['Posição', 'Tema', 'Proposições', 'Mediana (dias)', 'P90 (dias)'], rolagem: true, ordenar: [1, 2, 3, 4],
+                 linhas: tr.map((d, i) => [posicao(i), d.tema, celula(d.qtd), celula(d.mediana_dias), celula(d.p90_dias)]) } });
 }
 
 // Projetos por partido (autor principal): total ou por deputado, somados só nos temas filtrados; o
@@ -214,8 +215,11 @@ function desenharProjetos() {
         + `<br>Maior autor: ${fmt.escapar(a.maior)} (${fmt.num(a.maiorQtd)}, ${fmt.pct2((100 * a.maiorQtd) / a.projetos)} do partido)`;
     } };
     return op;
-  }, { rotulosDentro: true, tabela: { colunas: ['Partido', 'Deputados', 'Projetos', '% do total', 'Por deputado', 'Maior autor'],
-                 linhas: ps.map((a, i) => [a.sigla, a.deputados, a.projetos, pcts[i], fmt.num1(a.projetos / a.deputados), `${a.maior} (${a.maiorQtd})`]) } });
+  // tabela com rolagem e ordenação pelo cabeçalho (posição = ordem do gráfico no modo escolhido)
+  }, { rotulosDentro: true, tabela: { colunas: ['Posição', 'Partido', 'Deputados', 'Projetos', '% do total', 'Por deputado', 'Maior autor'],
+                 rolagem: true, ordenar: [1, 2, 3, 5, 6],
+                 linhas: ps.map((a, i) => [`${i + 1}º`, a.sigla, a.deputados, { texto: fmt.num(a.projetos), valor: a.projetos }, pcts[i],
+                                           { texto: fmt.num1(a.projetos / a.deputados), valor: a.projetos / a.deputados }, `${a.maior} (${a.maiorQtd})`]) } });
 }
 document.querySelectorAll('#projetos-modo button').forEach((b) => b.addEventListener('click', () => {
   modoProjetos = b.dataset.modo;
@@ -239,7 +243,8 @@ function desenharSetores() {
     linhaMedia(op, mediaDe(ordem.map((d) => d[1])), t);  // média de menções por setor
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (xs) => `<b>${fmt.escapar(xs[0].name)}</b><br>Menções: <b>${fmt.num(xs[0].value)}</b> (${pctsSet[xs[0].dataIndex]} do total)` };
     return op;
-  }, { rotulosDentro: true, tabela: { colunas: ['Setor', 'Menções', '% do total'], linhas: ordem.map(([s, v], i) => [s, v, pctsSet[i]]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Posição', 'Setor', 'Menções', '% do total'], rolagem: true, ordenar: [1, 2],
+                                      linhas: ordem.map(([s, v], i) => [`${i + 1}º`, s, { texto: fmt.num(v), valor: v }, pctsSet[i]]) } });
 }
 
 // notas de divergência: lotes atípicos de autoria explicam o pico de julho e o topo dos partidos

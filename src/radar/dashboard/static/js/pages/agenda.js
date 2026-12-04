@@ -1,7 +1,7 @@
 // Agenda e Órgãos: calendário de eventos, órgãos, tipos/presença, pauta crítica e tabela.
 import { iniciar, seguro } from '../app.js';
 import { dados } from '../data.js';
-import { barras, linhaMedia, mediaDe, montar, PALETA } from '../charts.js';
+import { barras, eixoAte, linhaMedia, mediaDe, montar, PALETA, celula, posicao } from '../charts.js';
 import { chipTema, Tabela, vazio } from '../ui.js';
 import * as fmt from '../format.js';
 
@@ -50,13 +50,61 @@ await seguro(document.getElementById('graf-orgaos'), async () => {
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' },
       formatter: (ps) => `<b>${fmt.escapar(ps[0].name)}</b><br>Eventos: <b>${fmt.num(ps[0].value)}</b> (${pct(ps[0].value)} do total de ${fmt.num(comOrgao.length)})` };
     return op;
-  }, { rotulosDentro: true, tabela: { colunas: ['Órgão', 'Eventos', '% do total'], linhas: o.map(([n, v]) => [n, v, pct(v)]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Posição', 'Órgão', 'Eventos', '% do total'], rolagem: true, ordenar: [1, 2],  // todos os órgãos
+                                      linhas: todosOrgaos.map(([n, v], i) => [posicao(i), n, v, pct(v)]) } });
 });
+
+// Comissões mais ativas × demais órgãos: as comissões permanentes ("Comissão de/da/do …") num gráfico e,
+// no outro, todo o resto (Plenário, comissões especiais, externas e mistas, subcomissões, Congresso…), para
+// as duas listas não se repetirem. A comissão fictícia de teste da Câmara fica de fora.
+const ehTeste = (d) => /FICT[IÍ]CIA/i.test(d.orgao_nome || '') || d.orgao === 'TESTECOM';
+const ehPermanente = (d) => /^Comiss[aã]o (de|da|do|das|dos) /i.test(d.orgao_nome || '') && !/Mista/i.test(d.orgao_nome || '');
+const LARGURA_SIGLA = 72;  // cabe a sigla mais longa (ex.: PEC03215, CEXMABRU)
+function rankingOrgaos(id, ls, rotuloTotal) {
+  const el = limpa(id);
+  const todos = contar(ls, (d) => d.orgao);
+  const top = todos.slice(0, 15);
+  if (!top.length) { el.innerHTML = vazio(); return; }
+  const info = Object.fromEntries(todos.map(([o]) => {  // todos: a tabela traz o grupo inteiro
+    const evs = ls.filter((d) => d.orgao === o);
+    const n = (tipo) => evs.filter((d) => (d.tipo || '').startsWith(tipo)).length;
+    const comPresenca = evs.filter((d) => d.presentes > 0);
+    return [o, { nome: evs[0].orgao_nome || o, deliberativas: n('Reunião Deliberativa') + n('Sessão Deliberativa'),
+                 audiencias: n('Audiência Pública'), itens: evs.reduce((a, d) => a + (d.itens_pauta || 0), 0),
+                 presenca: comPresenca.length ? comPresenca.reduce((a, d) => a + d.presentes, 0) / comPresenca.length : null }];
+  }));
+  // % do total de eventos do grupo no período (não só dos 15), com 2 casas
+  const pct = (v) => fmt.pct2(ls.length ? (100 * v) / ls.length : 0);
+  montar(el, (t) => {
+    const op = barras({ gradiente: 'invertido', categorias: top.map((d) => d[0]), horizontal: true, rotulo: true, series: [{ name: 'Eventos', data: top.map((d) => d[1]) }] })(t);
+    op.series[0].label = { ...op.series[0].label, formatter: (x) => `${fmt.num(x.value)} (${pct(x.value)})` };
+    op.grid = { ...op.grid, left: 0, right: 96 };
+    op.xAxis = { ...op.xAxis, ...eixoAte(top[0][1], 5), axisLabel: { ...op.xAxis.axisLabel, showMaxLabel: true } };
+    // coluna de siglas com a mesma largura nos dois gráficos (lado a lado): as barras começam no mesmo ponto
+    // (margem esquerda fixa em vez de medir o rótulo mais longo de cada gráfico; embaixo, espaço para o eixo)
+    op.grid = { ...op.grid, left: LARGURA_SIGLA + 8, bottom: 26, containLabel: false };
+    op.yAxis.axisLabel = { ...op.yAxis.axisLabel, width: LARGURA_SIGLA, overflow: 'truncate' };
+    linhaMedia(op, mediaDe(todos.map((d) => d[1])), t, { formatter: fmt.num1 });  // média de todos os órgãos do grupo
+    op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (ps) => {
+      const i = info[ps[0].name];
+      return `<b>${fmt.escapar(ps[0].name)}</b> · ${fmt.escapar(i.nome)}<br>Eventos: <b>${fmt.num(ps[0].value)}</b> (${pct(ps[0].value)} do total de ${fmt.num(ls.length)} ${rotuloTotal})`
+        + `<br>Reuniões deliberativas: ${fmt.num(i.deliberativas)} · Audiências públicas: ${fmt.num(i.audiencias)}`
+        + `<br>Itens de pauta: ${fmt.num(i.itens)}${i.presenca === null ? '' : ` · Presença média: ${fmt.num1(i.presenca)}`}`;
+    } };
+    return op;
+  }, { rotulosDentro: true, tabela: { colunas: ['Posição', 'Sigla', 'Órgão', 'Eventos', '% do total', 'Deliberativas', 'Audiências', 'Itens de pauta'],
+                                      rolagem: true, ordenar: [1, 2, 3, 5, 6, 7],
+                                      linhas: todos.map(([o, v], i) => [posicao(i), o, info[o].nome, v, pct(v), info[o].deliberativas, info[o].audiencias, celula(info[o].itens)]) } });
+}
+const orgaosValidos = ag.filter((d) => d.orgao && !ehTeste(d));
+await seguro(document.getElementById('graf-comissoes'), async () => rankingOrgaos('graf-comissoes', orgaosValidos.filter(ehPermanente), 'eventos das comissões permanentes'));
+await seguro(document.getElementById('graf-demais-orgaos'), async () => rankingOrgaos('graf-demais-orgaos', orgaosValidos.filter((d) => !ehPermanente(d)), 'eventos dos demais órgãos'));
 
 await seguro(document.getElementById('graf-tipos'), async () => {
   const todosTipos = contar(ag, (d) => d.tipo || 'Outro');
-  const tipos = todosTipos.slice(0, 10);
-  const presenca = tipos.map(([t]) => { const ls = ag.filter((d) => (d.tipo || 'Outro') === t); return Math.round(ls.reduce((a, d) => a + d.presentes, 0) / ls.length); });
+  const tipos = todosTipos.slice(0, 15);
+  const presencaDe = ([t]) => { const ls = ag.filter((d) => (d.tipo || 'Outro') === t); return Math.round(ls.reduce((a, d) => a + d.presentes, 0) / ls.length); };
+  const presenca = tipos.map(presencaDe);
   // duas médias, uma por série, na cor da série: eventos por tipo (todos os tipos) e presença média de
   // todos os eventos. Rótulos deitados: o dos eventos no topo (abaixo da legenda) e o da presença
   // embaixo, depois dos números do eixo, para um não encavalar no outro
@@ -71,7 +119,8 @@ await seguro(document.getElementById('graf-tipos'), async () => {
       { formatter: fmt.num1, rotulo: 'presença média', serie: 1, cor: cores[1], posicao: 'end', distancia: 24 });
     op.grid = { ...op.grid, top: 52, bottom: 30 };  // espaço para os dois rótulos
     return op;
-  }, { tabela: { colunas: ['Tipo', 'Eventos', 'Presença média'], linhas: tipos.map((d, i) => [d[0], d[1], presenca[i]]) } });
+  }, { tabela: { colunas: ['Posição', 'Tipo', 'Eventos', 'Presença média'], rolagem: true, ordenar: [1, 2, 3],  // todos os tipos
+                 linhas: todosTipos.map((d, i) => [posicao(i), d[0], d[1], presencaDe(d)]) } });
 });
 
 await seguro(document.getElementById('lista-pauta'), async () => {

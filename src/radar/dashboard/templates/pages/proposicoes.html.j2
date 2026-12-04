@@ -32,7 +32,7 @@
     {% if notas.lotes %}<p class="card__nota" role="note"><strong>Nota:</strong> {{ notas.lotes }}</p>{% endif %}
     {{ grafico("graf-projetos", "Barras de projetos apresentados por partido", "chart--ranking") }}
   </section>
-  {% call card("setores", "Setores econômicos citados pela IA", "Menções nos resumos executivos (um resumo cita até 4 setores)", "span-6", termo="resumo") %}{{ grafico("graf-setores", "Barras de setores mais citados", "chart--ranking chart--estica") }}{% endcall %}
+  {% call card("setores", "Setores econômicos citados pela IA", "Menções nos resumos executivos (um resumo cita até 4 setores)", "span-6", termo="resumo") %}{{ grafico("graf-setores", "Barras de setores mais citados", "chart--ranking chart--preenche") }}{% endcall %}
   {% call card("tabela", "Proposições relevantes recentes", "Apresentadas na janela do painel · clique para ver o detalhe", "span-12") %}<div id="tabela-proposicoes"></div>{% endcall %}
 </div>
 {% endblock %}

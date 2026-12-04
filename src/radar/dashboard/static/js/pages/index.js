@@ -1,7 +1,7 @@
 // Visão Executiva: KPIs da semana, série diária, temas, Top 5 e pautas críticas.
 import { iniciar, seguro } from '../app.js';
 import { dados } from '../data.js';
-import { barras, corTema, linhaMedia, mediaDe, montar, PALETA } from '../charts.js';
+import { barras, corTema, linhaMedia, mediaDe, montar, PALETA, celula, posicao } from '../charts.js';
 import { badgeImpacto, chipTema, kpi, vazio } from '../ui.js';
 import * as fmt from '../format.js';
 
@@ -104,7 +104,8 @@ await seguro(document.getElementById('graf-temas'), async () => {
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' },
       formatter: (ps) => `<b>${fmt.escapar(ps[0].name)}</b><br>Proposições: <b>${fmt.num(ps[0].value)}</b> (${pcts[ps[0].dataIndex]} do total)` };
     return op;
-  }, { rotulosDentro: true, tabela: { colunas: ['Tema', 'Proposições', '% do total'], linhas: ordem.map(([tm, v], i) => [tm, v, pcts[i]]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Posição', 'Tema', 'Proposições', '% do total'], rolagem: true, ordenar: [1, 2],
+                                      linhas: ordem.map(([tm, v], i) => [posicao(i), tm, celula(v), pcts[i]]) } });
 });
 
 await seguro(document.getElementById('lista-top'), async () => {

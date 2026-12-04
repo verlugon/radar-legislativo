@@ -1,7 +1,7 @@
 // Deputados: mapa por UF, ranking de atividade, tabela e perfil em drawer.
 import { iniciar, seguro } from '../app.js';
 import { dados } from '../data.js';
-import { GRADIENTE, barras, limitesCor, linhaMedia, mediaDe, montar } from '../charts.js';
+import { GRADIENTE, barras, eixoAte, limitesCor, linhaMedia, mediaDe, montar } from '../charts.js';
 import { abrirDrawer, notaDivergencia, Tabela, textoLotes, vazio } from '../ui.js';
 import * as estado from '../state.js';
 import * as fmt from '../format.js';
@@ -326,8 +326,12 @@ function desenharMapa() {
   desenharDestaques(regs.map((r) => ({ chave: r.regiao, nome: `${r.regiao} (${r.deputados})`, valor: valorDe[r.regiao], deputados: r.deputados })), formatter, rotulo, metrica);
 }
 
-// Top 20: o gráfico ocupa a altura do card (acompanha o mapa ao lado), com o eixo preso embaixo
-const QTD_RANKING = 20;
+// célula da tabela que mostra o texto formatado e ordena pelo número; posição no ranking (1º, 2º…)
+const cel = (valor, f) => ({ texto: f(valor), valor: valor ?? 0 });
+const posicao = (i) => `${i + 1}º`;
+
+// Top 15 (padrão de todos os rankings do painel)
+const QTD_RANKING = 15;
 function desenharRanking() {
   ranking?.instancia.dispose();
   const el = limpa('graf-ranking');
@@ -340,34 +344,26 @@ function desenharRanking() {
     // enquadramento: eixo até 100 (o score vai de 0 a 100) e margens laterais justas ao rótulo "97,0"
     op.grid = { ...op.grid, left: 0, right: 44, bottom: 4 };
     op.xAxis = { ...op.xAxis, ...eixoAte(100, 5), axisLabel: { ...op.xAxis.axisLabel, showMaxLabel: true } };  // 0, 20 … 100
-    // média de todos os deputados do filtro (não só dos 20 do topo)
+    // média de todos os deputados do filtro (não só dos 15 do topo)
     linhaMedia(op, mediaDe(deps.filter(passa).map((d) => d.score_atividade)), t, { formatter: fmt.num1 });
     return op;
-  }, { rotulosDentro: true, tabela: { colunas: ['Deputado', 'Partido', 'UF', 'Score de atividade'], linhas: top.map((d) => [d.nome, d.sigla_partido, d.sigla_uf, fmt.num1(d.score_atividade)]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Posição', 'Deputado', 'Partido', 'UF', 'Score de atividade'], rolagem: true, ordenar: [1, 2, 3, 4],
+                                      // todos os deputados do filtro (não só os 15 das barras)
+                                      linhas: deps.filter(passa).map((d, i) => [posicao(i), d.nome, d.sigla_partido, d.sigla_uf, cel(d.score_atividade, fmt.num1)]) } });
 }
 
 // Gastos da cota (mesmo critério do mapa para gasto: maior = vermelho), respeitando partido e UF
 let gastoPartido; let gastoDeputado;
-// eixo X que termina na marca "redonda" logo acima do maior valor (ex.: 536 → 600), com ~4 a 6 marcas:
-// a barra maior não encosta na borda e o fim do eixo tem número, sem sensação de vazio
-function eixoAte(maior, marcas = 5) {
-  const bruto = (maior || 1) / marcas; const ordem = 10 ** Math.floor(Math.log10(bruto));
-  const passo = [1, 2, 2.5, 5, 10].map((m) => m * ordem).find((v) => v >= bruto);
-  // nível intermediário de escala: linha de grade a cada meio passo (sem número, para não amontoar
-  // rótulos) — mais referência no mesmo espaço, sem encolher as barras
-  return { min: 0, max: Math.ceil(maior / passo) * passo, interval: passo,
-           minorTick: { show: true, splitNumber: 2 }, minorSplitLine: { show: true, lineStyle: { type: 'dashed', opacity: 0.5 } } };
-}
-
 function desenharGastos() {
   const ls = deps.filter(passa);
   const porPartido = new Map();
   for (const d of ls) porPartido.set(d.sigla_partido, (porPartido.get(d.sigla_partido) || 0) + (d.gasto_total || 0));
-  const partidos = [...porPartido].sort((a, b) => b[1] - a[1]).slice(0, 20);  // Top 20 partidos
+  const todosPartidos = [...porPartido].sort((a, b) => b[1] - a[1]);  // a tabela traz todos
+  const partidos = todosPartidos.slice(0, 15);  // Top 15 partidos
   const qtd = (sigla) => ls.filter((d) => d.sigla_partido === sigla).length;
   // % do gasto total dos deputados filtrados, entre parênteses ao lado de cada barra (padrão dos projetos/setores)
   const total = ls.reduce((t, d) => t + (d.gasto_total || 0), 0);
-  const pct = (v) => fmt.pct2(total ? (100 * v) / total : 0);  // 2 casas: no Top 20 por deputado, os valores ficam abaixo de 1%
+  const pct = (v) => fmt.pct2(total ? (100 * v) / total : 0);  // 2 casas: no Top 15 por deputado, os valores ficam abaixo de 1%
   const comPct = (op, maior, marcas = 4) => {
     op.series[0].label = { ...op.series[0].label, formatter: (x) => `${fmt.brl(x.value)} (${pct(x.value)})` };
     // enquadramento: nomes encostados à esquerda, eixo até o maior valor e margem direita justa ao rótulo
@@ -384,8 +380,10 @@ function desenharGastos() {
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' },
       formatter: (ps) => `<b>${fmt.escapar(ps[0].name)}</b><br>Gasto: ${fmt.brlCheio(ps[0].value)} (${pct(ps[0].value)} do total)<br>${fmt.num(qtd(ps[0].name))} deputados · ${fmt.brl(ps[0].value / qtd(ps[0].name))} por deputado` };
     return op;
-  }, { rotulosDentro: true, tabela: { colunas: ['Partido', 'Deputados', 'Gasto da cota', '% do total'], linhas: partidos.map(([p, v]) => [p, qtd(p), fmt.brlCheio(v), pct(v)]) } });
-  const top = [...ls].sort((a, b) => (b.gasto_total || 0) - (a.gasto_total || 0)).slice(0, 20);
+  }, { rotulosDentro: true, tabela: { colunas: ['Posição', 'Partido', 'Deputados', 'Gasto da cota', '% do total'], rolagem: true, ordenar: [1, 2, 3],
+                                      linhas: todosPartidos.map(([p, v], i) => [posicao(i), p, qtd(p), cel(v, fmt.brlCheio), pct(v)]) } });
+  const todosDeps = [...ls].sort((a, b) => (b.gasto_total || 0) - (a.gasto_total || 0));  // a tabela traz todos
+  const top = todosDeps.slice(0, 15);
   gastoDeputado = montar(limpa('graf-gasto-deputado'), (t) => {
     const op = comPct(barras({
       categorias: top.map((d) => `${d.nome} (${d.sigla_partido}-${d.sigla_uf})`), horizontal: true, rotulo: true, formatter: fmt.brl,
@@ -395,10 +393,11 @@ function desenharGastos() {
     op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' },
       formatter: (ps) => `<b>${fmt.escapar(ps[0].name)}</b><br>Gasto: ${fmt.brlCheio(ps[0].value)} (${pct(ps[0].value)} do total dos ${fmt.num(ls.length)} deputados)` };
     return op;
-  }, { rotulosDentro: true, tabela: { colunas: ['Deputado', 'Partido', 'UF', 'Gasto da cota', '% do total'], linhas: top.map((d) => [d.nome, d.sigla_partido, d.sigla_uf, fmt.brlCheio(d.gasto_total), pct(d.gasto_total || 0)]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Posição', 'Deputado', 'Partido', 'UF', 'Gasto da cota', '% do total'], rolagem: true, ordenar: [1, 2, 3, 4],
+                                      linhas: todosDeps.map((d, i) => [posicao(i), d.nome, d.sigla_partido, d.sigla_uf, cel(d.gasto_total, fmt.brlCheio), pct(d.gasto_total || 0)]) } });
 }
 
-// Top 20 deputados por projetos apresentados (autor principal; mesmo critério do gráfico por partido na
+// Top 15 deputados por projetos apresentados (autor principal; mesmo critério do gráfico por partido na
 // página de Proposições), respeitando os filtros de partido e UF; o tooltip mostra os temas principais
 let projetosDeputado;
 function desenharProjetosDeputado() {
@@ -407,9 +406,10 @@ function desenharProjetosDeputado() {
     const a = (porDep[r.id_deputado] ??= { total: 0, temas: {} });
     a.total += r.qtd; a.temas[r.tema] = (a.temas[r.tema] || 0) + r.qtd;
   }
-  const top = deps.filter((d) => passa(d) && porDep[d.id_deputado])
-    .sort((a, b) => porDep[b.id_deputado].total - porDep[a.id_deputado].total || a.nome.localeCompare(b.nome)).slice(0, 20);
-  // % do total de projetos de todos os deputados do filtro (não só dos 20), com 2 casas
+  const todosAutores = deps.filter((d) => passa(d) && porDep[d.id_deputado])
+    .sort((a, b) => porDep[b.id_deputado].total - porDep[a.id_deputado].total || a.nome.localeCompare(b.nome));  // a tabela traz todos
+  const top = todosAutores.slice(0, 15);
+  // % do total de projetos de todos os deputados do filtro (não só dos 15), com 2 casas
   const totalProj = deps.filter((d) => passa(d) && porDep[d.id_deputado]).reduce((t, d) => t + porDep[d.id_deputado].total, 0);
   const pctProj = (v) => fmt.pct2(totalProj ? (100 * v) / totalProj : 0);
   const el = limpa('graf-projetos-deputado');
@@ -434,7 +434,41 @@ function desenharProjetosDeputado() {
       return `<b>${fmt.escapar(d.nome)}</b> (${fmt.escapar(d.sigla_partido)}-${fmt.escapar(d.sigla_uf)})<br>Projetos: <b>${fmt.num(a.total)}</b> (${pctProj(a.total)} do total)<br><i>Principais temas</i><br>${temas}`;
     } };
     return op;
-  }, { rotulosDentro: true, tabela: { colunas: ['Deputado', 'Partido', 'UF', 'Projetos', '% do total'], linhas: top.map((d) => [d.nome, d.sigla_partido, d.sigla_uf, porDep[d.id_deputado].total, pctProj(porDep[d.id_deputado].total)]) } });
+  }, { rotulosDentro: true, tabela: { colunas: ['Posição', 'Deputado', 'Partido', 'UF', 'Projetos', '% do total'], rolagem: true, ordenar: [1, 2, 3, 4],
+                                      linhas: todosAutores.map((d, i) => [posicao(i), d.nome, d.sigla_partido, d.sigla_uf, porDep[d.id_deputado].total, pctProj(porDep[d.id_deputado].total)]) } });
+}
+
+// Bancadas: quantos deputados em exercício cada partido e cada estado têm (Top 15), respeitando os filtros
+// do painel; mesmo padrão dos rankings (maior = verde, rótulo com a % do total, média de todos e tabela)
+let bancadaPartido; let bancadaUf;
+function desenharBancadas() {
+  const ls = deps.filter(passa);
+  const pct = (v) => fmt.pct2(ls.length ? (100 * v) / ls.length : 0);
+  const contar = (chave) => {
+    const m = new Map();
+    for (const d of ls) m.set(d[chave], (m.get(d[chave]) || 0) + 1);
+    return [...m].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])));
+  };
+  const grafico = (id, todos, nome, rotuloCat) => {
+    const top = todos.slice(0, 15);
+    const el = limpa(id);
+    if (!top.length) { el.innerHTML = vazio(); return null; }
+    return montar(el, (t) => {
+      const op = barras({ gradiente: 'invertido', categorias: top.map(([k]) => rotuloCat(k)), horizontal: true, rotulo: true,
+                          series: [{ name: 'Deputados', data: top.map(([, v]) => v) }] })(t);
+      op.series[0].label = { ...op.series[0].label, formatter: (x) => `${fmt.num(x.value)} (${pct(x.value)})` };
+      op.grid = { ...op.grid, left: 0, right: 96 };
+      op.xAxis = { ...op.xAxis, ...eixoAte(top[0][1], 5), axisLabel: { ...op.xAxis.axisLabel, showMaxLabel: true } };
+      linhaMedia(op, mediaDe(todos.map(([, v]) => v)), t, { formatter: fmt.num1 });  // média de todos (não só dos 15)
+      op.tooltip = { trigger: 'axis', axisPointer: { type: 'shadow' },
+        formatter: (ps) => `<b>${fmt.escapar(ps[0].name)}</b><br>Deputados: <b>${fmt.num(ps[0].value)}</b> (${pct(ps[0].value)} dos ${fmt.num(ls.length)} da seleção)` };
+      return op;
+      // a tabela traz todos (não só os 15 das barras), numa caixa com rolagem
+    }, { rotulosDentro: true, tabela: { colunas: ['Posição', nome, 'Deputados', '% do total'], rolagem: true, ordenar: [1, 2],
+                                        linhas: todos.map(([k, v], i) => [`${i + 1}º`, rotuloCat(k), v, pct(v)]) } });
+  };
+  bancadaPartido = grafico('graf-bancada-partido', contar('sigla_partido'), 'Partido', (p) => p);
+  bancadaUf = grafico('graf-bancada-uf', contar('sigla_uf'), 'Estado', (uf) => `${nomeUf[uf]} (${uf})`);
 }
 
 function perfil(d) {
@@ -477,7 +511,7 @@ function desenharTabela() {
 function aplicar() {
   estado.gravar({ partidos: selPartido.value ? [selPartido.value] : [], regioes: selRegiao.value ? [selRegiao.value] : [],
                   ufs: selUf.value ? [selUf.value] : [] });
-  desenharMapa(); desenharRanking(); desenharProjetosDeputado(); desenharGastos(); desenharTabela();
+  desenharMapa(); desenharBancadas(); desenharRanking(); desenharProjetosDeputado(); desenharGastos(); desenharTabela();
 }
 selPartido.addEventListener('change', aplicar);
 selUf.addEventListener('change', () => {
@@ -491,6 +525,7 @@ selRegiao.addEventListener('change', () => {
 selMetrica.addEventListener('change', desenharMapa);
 
 await seguro(document.getElementById('graf-mapa'), desenharMapa);
+await seguro(document.getElementById('graf-bancada-partido'), desenharBancadas);
 await seguro(document.getElementById('graf-ranking'), desenharRanking);
 await seguro(document.getElementById('graf-projetos-deputado'), desenharProjetosDeputado);
 await seguro(document.getElementById('graf-gasto-partido'), desenharGastos);

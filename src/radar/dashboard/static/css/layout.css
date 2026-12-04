@@ -47,12 +47,13 @@ img { max-width: 100%; }
   backdrop-filter: saturate(180%) blur(8px); border-bottom: 1px solid var(--border);
 }
 .header__title { margin: 0; font-size: var(--fs-lg); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* frase da página ao lado do título (texto normal, cinza); some quando o cabeçalho fica estreito e
+/* frase da página abaixo do título (texto normal, cinza); some quando o cabeçalho fica estreito e
    volta a aparecer acima dos cards (.page-intro) */
 .header__desc { margin: 0; min-width: 0; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 400;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* título e frase na mesma linha de base (letras assentadas na mesma linha, apesar dos tamanhos diferentes) */
-.header__titulos { display: flex; align-items: baseline; gap: var(--space-3); min-width: 0; }
+/* frase numa linha abaixo do título, no mesmo cabeçalho (cabe nos 64 px: título ~24 px + frase ~20 px) */
+.header__titulos { display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; line-height: 1.25; }
+.header__titulos .header__desc { max-width: 100%; }
 .header__title { flex: none; }
 .page-intro { display: none; }
 .header__actions { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }

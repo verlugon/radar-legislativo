@@ -103,7 +103,8 @@ vez; falhas avisadas no Telegram. Ver [automação](automacao.md).
 
 **Painéis estáticos no GitHub Pages.**
 HTML gerado com Jinja2 + ECharts e publicado a cada carga: sem servidor para manter, rápido, com tabela
-acessível em cada gráfico e modo para daltônicos. Arquivos de dados acima de 1 MB são divididos em partes,
+acessível em cada gráfico e modo para daltônicos. Os rankings mostram as 15 primeiras barras (o gráfico
+continua legível); a tabela do gráfico traz a lista completa, com rolagem e ordenação por coluna. Arquivos de dados acima de 1 MB são divididos em partes,
 sem cortar linhas. → Qualquer pessoa vê o resultado sem login.
 
 **Testado em vários aparelhos.**

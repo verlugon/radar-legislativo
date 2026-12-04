@@ -91,7 +91,7 @@ no PageSpeed, sobretudo no tempo de bloqueio do JavaScript.
 
 ![Proposições e Temas](docs/imagens/painel_proposicoes_temas.png)
 
-**Deputados** — mapa por UF com filtros e destaques:
+**Deputados** — mapa por UF ou região com filtros e destaques; rankings Top 15 com a lista completa e ordenável em tabela:
 
 ![Deputados](docs/imagens/painel_deputados.png)
 

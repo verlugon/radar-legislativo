@@ -136,8 +136,8 @@ function ajustarRotulos(inst) {
     const claro = luminancia(dados.getItemVisual(i, 'style')?.fill) > 0.3;
     const [forte, fraco] = claro ? ['#111827', 'rgba(17,24,39,0.8)'] : ['#fff', 'rgba(255,255,255,0.9)'];
     return Object.keys(rich).length
-      ? { rich: Object.fromEntries(Object.entries(rich).map(([k, r]) => [k, { ...r, color: r.fontWeight === 700 ? forte : fraco }])) }
-      : { color: forte, fontWeight: 600 };
+      ? { textBorderWidth: 0, rich: Object.fromEntries(Object.entries(rich).map(([k, r]) => [k, { ...r, textBorderWidth: 0, color: r.fontWeight === 700 ? forte : fraco }])) }
+      : { color: forte, fontWeight: 600, textBorderWidth: 0 };
   };
   inst.setOption({
     grid: { right: Math.max(meiaEixo, MARGEM_MIN + Math.ceil(sobra)) },
@@ -324,6 +324,8 @@ function mediaNaLegenda(op, media, t, texto, cor, eixo = 'y') {
   const eixoCat = [op.xAxis, op.yAxis].map((e) => (Array.isArray(e) ? e[0] : e)).find((e) => e?.type === 'category');
   const n = (eixoCat?.data || []).length;
   const c = cor || t.text;
+  // a markLine fica sempre na camada z 5: as barras sobem para a 6 e a média passa por trás delas
+  op.series.forEach((x) => { if (x.type === 'bar') rotuloSobreLinha(x, t); });
   op.series.push({
     // z abaixo das barras: a linha passa por trás das barras e dos rótulos de valor
     name: texto, type: 'line', z: 1, data: Array(n).fill(null), symbol: 'none', silent: true, tooltip: { show: false },
@@ -342,6 +344,28 @@ function mediaNaLegenda(op, media, t, texto, cor, eixo = 'y') {
   return op;
 }
 
+/** Números à frente da linha da média: a markLine do ECharts fica sempre na camada z 5 (o `z` dela é
+ *  ignorado), então a série sobe para a 6 e os números ganham um contorno na cor do card. A linha passa por
+ *  trás das barras e dos números, sem esconder nenhum dígito; números dentro da barra ficam sem contorno
+ *  (ver `barras`). */
+export const Z_ACIMA_DA_MEDIA = 6;
+export function rotuloSobreLinha(s, t) {
+  if (!s) return s;
+  s.z = Math.max(s.z ?? 2, Z_ACIMA_DA_MEDIA);
+  // barra semitransparente deixaria a linha aparecer através dela: vira a cor sólida de mesmo tom sobre o card
+  const op = s.itemStyle?.opacity;
+  if (op !== undefined && op < 1 && /^#[0-9a-f]{6}$/i.test(s.itemStyle.color || '') && /^#[0-9a-f]{6}$/i.test(t.surface || '')) {
+    const rgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
+    const [c, f] = [rgb(s.itemStyle.color), rgb(t.surface)];
+    const cor = `#${c.map((v, k) => Math.round(v * op + f[k] * (1 - op)).toString(16).padStart(2, '0')).join('')}`;
+    s.itemStyle = { ...s.itemStyle, color: cor, opacity: 1 };
+  }
+  if (!s.label) return s;
+  const halo = { textBorderColor: t.surface, textBorderWidth: 3 };
+  s.label = { ...s.label, ...halo, ...(s.label.rich
+    ? { rich: Object.fromEntries(Object.entries(s.label.rich).map(([k, r]) => [k, { ...r, ...halo }])) } : {}) };
+  return s;
+}
 export function linhaMedia(op, media, t, { eixo = 'x', formatter = fmt.num, rotulo = 'média', serie = 0, cor, posicao, distancia = 6, legenda = false } = {}) {
   if (media === null || media === undefined || Number.isNaN(media) || !op.series?.[serie]) return op;
   if (legenda) return mediaNaLegenda(op, media, t, `${rotulo} ${formatter(Math.round(media * 10) / 10)}`, cor, eixo);
@@ -362,6 +386,7 @@ export function linhaMedia(op, media, t, { eixo = 'x', formatter = fmt.num, rotu
   // rótulo no topo da linha vertical: garante espaço acima das barras (sem legenda o topo era 12 px e o
   // texto "média …" saía cortado)
   if (eixo === 'x' && (op.grid?.top ?? 0) < 28) op.grid = { ...op.grid, top: 28 };
+  op.series.forEach((x) => { if (x.type === 'bar') rotuloSobreLinha(x, t); });
   const atual = s.markLine || { silent: true, symbol: 'none', data: [] };
   s.markLine = { ...atual, silent: true, symbol: 'none', lineStyle: atual.lineStyle || estilo,
                  label: atual.label || label, data: [...(atual.data || []), { ...ponto, lineStyle: estilo, label }] };

@@ -1,6 +1,6 @@
 // Componentes de interface: tema, navegação, toast, chips, KPI, tabela, drawer, estados vazios.
 import * as fmt from './format.8856358c75.js';
-import { corTema, montar, redesenharTodos, sparkline } from './charts.f21943d4a7.js';
+import { corTema, montar, redesenharTodos, sparkline } from './charts.13461b0566.js';
 
 // ------------------------------------------------------------------ tema claro/escuro
 const CHAVE_TEMA = 'radar-tema';

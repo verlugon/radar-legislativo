@@ -1,7 +1,7 @@
 // Despesas da Cota: série mensal, tipos, fornecedores, partido, UF, outliers e quarentena.
 import { iniciar, seguro } from '../app.3b9094f3e7.js';
 import { dados } from '../data.4fb3031e8e.js';
-import { barras, montar, linhaMedia, mediaDe, celula, posicao } from '../charts.f21943d4a7.js';
+import { barras, montar, linhaMedia, mediaDe, celula, posicao, rotuloSobreLinha } from '../charts.13461b0566.js';
 import { notaDivergencia, Tabela } from '../ui.6f6cb95419.js';
 import * as fmt from '../format.8856358c75.js';
 
@@ -101,6 +101,7 @@ const comMedia = (op, media, t) => {
   // da linha (embaixo encavalava nos valores do eixo)
   op.series[0].markLine = { silent: true, symbol: 'none', lineStyle: { color: t.text, type: 'dashed', width: 1.5, opacity: 0.8 },
     label: { formatter: `média ${fmt.brl(media)}`, color: t.text, fontSize: 12, fontWeight: 700, position: 'start', distance: 6 }, data: [{ xAxis: media }] };
+  rotuloSobreLinha(op.series[0], t);  // a linha passa por trás dos números
   op.grid = { ...op.grid, right: 132 };
   return op;
 };

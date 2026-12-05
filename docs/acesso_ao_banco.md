@@ -42,7 +42,7 @@ FROM gold.fato_proposicao ORDER BY relevancia_score DESC NULLS LAST LIMIT 10;
 ```
 
 **O que tem na cópia:** as 22 tabelas da Gold (fatos, dimensões e pontes) com as chaves primárias e as
-chaves estrangeiras, e os 26 marts dos painéis como tabelas. Fica de fora só `proposicao_embeddings` (os
+chaves estrangeiras, e os 27 marts dos painéis como tabelas. Fica de fora só `proposicao_embeddings` (os
 vetores de 1.536 dimensões; o tema, o resumo e a relevância que eles produzem já estão em
 `fato_proposicao`), por isso a cópia tem 19 FKs e a produção, 20. Ocupa ~185 MB.
 
@@ -65,7 +65,7 @@ tabelas internas do Supabase. Testado: `INSERT`, `UPDATE`, `DELETE` e `CREATE` s
 |---|---:|---:|
 | Bronze | 1,37 GB | 78 (uma por endpoint) |
 | Silver | 0,56 GB | 39 |
-| Gold (com marts e embeddings) | 0,68 GB | 23 + 26 marts |
+| Gold (com marts e embeddings) | 0,68 GB | 23 + 27 marts |
 | ops | 23 MB | execuções, cobertura, custos, rejeições, alertas |
 | **Total** | **~2,2 GB** | |
 

@@ -1,7 +1,7 @@
 // Deputados: mapa por UF, ranking de atividade, tabela e perfil em drawer.
 import { iniciar, seguro } from '../app.c118b3c754.js';
 import { dados } from '../data.4fb3031e8e.js';
-import { GRADIENTE, barras, eixoAte, limitesCor, linhaMedia, mediaDe, montar } from '../charts.13461b0566.js';
+import { GRADIENTE, barras, eixoAte, limitesCor, linhaMedia, mediaDe, montar } from '../charts.8baecc0bcf.js';
 import { abrirDrawer, notaDivergencia, Tabela, textoLotes, vazio } from '../ui.26d9e7f076.js';
 import * as estado from '../state.5a8b15fdf7.js';
 import * as fmt from '../format.8856358c75.js';
@@ -34,6 +34,9 @@ let mapa; let ranking; let tabela;
 // "Ver dados em tabela" do mapa traz todas as métricas de uma vez (por UF e por região), sem depender da
 // métrica escolhida para colorir o mapa; cada coluna ordena pelo número
 const COLUNAS_METRICAS = ['Deputados', 'Score de atividade médio', 'Gasto por deputado', 'Presença média em votações'];
+// ordem da tabela = a métrica escolhida no filtro, do maior para o menor (coluna conforme a posição em COLUNAS_METRICAS)
+const ordemDaMetrica = (metrica, desloc) => ({
+  col: desloc + ['deputados', 'score_atividade_medio', 'gasto_por_deputado', 'presenca_votacoes_media'].indexOf(metrica), dir: -1 });
 const celulasMetricas = (a) => [
   { texto: fmt.num(a.deputados), valor: a.deputados ?? 0 },
   ...['score_atividade_medio', 'gasto_por_deputado', 'presenca_votacoes_media'].map((k) => ({ texto: METRICAS[k][1](a[k]), valor: a[k] ?? -1 })),
@@ -262,7 +265,7 @@ function desenharMapa() {
         // sigla da UF em preto nos dois temas: o fundo é sempre a cor viva da escala (verde/âmbar/vermelho),
         // onde o cinza do tema escuro sumia
         label: { show: true, fontSize: 10, fontWeight: 600, color: '#0F172A' } }],
-    }), { tabela: { colunas: ['UF', ...COLUNAS_METRICAS], rolagem: true, ordenar: [0, 1, 2, 3, 4],
+    }), { tabela: { colunas: ['UF', ...COLUNAS_METRICAS], rolagem: true, ordenar: [0, 1, 2, 3, 4], ordemPadrao: ordemDaMetrica(metrica, 1),
                     linhas: Object.entries(ufs).map(([uf, a]) => [uf, ...celulasMetricas(a)]) },
           depois: (inst, t) => etiquetaUfSelecionada(inst, t, ufs) });
     // um toque no tablet (Chrome em modo computador) pode chegar como 2 cliques: o 1º filtra e redesenha
@@ -333,7 +336,7 @@ function desenharMapa() {
         },
       }],
     };
-  }, { tabela: { colunas: ['Região', 'UFs', ...COLUNAS_METRICAS], ordenar: [0, 2, 3, 4, 5],
+  }, { tabela: { colunas: ['Região', 'UFs', ...COLUNAS_METRICAS], ordenar: [0, 2, 3, 4, 5], ordemPadrao: ordemDaMetrica(metrica, 2),
                  linhas: regs.map((r) => [r.regiao, REGIOES[r.regiao].join(', '), ...celulasMetricas(r)]) } });
   // clique num estado (geo) ou na etiqueta (scatter) filtra a página pela região; mesmo anti-duplo-toque do modo UF
   mapa.instancia.on('click', (p) => {

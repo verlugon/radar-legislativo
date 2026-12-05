@@ -1,6 +1,6 @@
 // Inicialização comum a todas as páginas: shell, tema, metadados e cores dos temas.
 import { meta } from './data.4fb3031e8e.js';
-import { definirCoresTemas } from './charts.13461b0566.js';
+import { definirCoresTemas } from './charts.8baecc0bcf.js';
 import { badgeAtualizacao, iniciarShell, toast } from './ui.26d9e7f076.js';
 import * as fmt from './format.8856358c75.js';
 

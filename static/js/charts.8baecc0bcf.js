@@ -195,12 +195,16 @@ function travarLinha(el, prender) {
 // na tabela principal); números comparam como números, textos em ordem alfabética do português.
 // Célula pode ser { texto, valor }: mostra o texto formatado ("97,2", "R$ 26,5 mi") e ordena pelo número.
 // Com rolagem, a tabela traz todas as linhas (sem o corte de 200).
-function tabelaAlternativa(el, { colunas, linhas, rolagem = false, ordenar = [] }) {
+// ordemPadrao { col, dir }: ordem inicial; quando a página muda a ordem padrão (ex.: outra métrica no filtro),
+// ela vale de novo; num redesenho sem mudança (tema, tamanho), fica a ordem que a pessoa clicou.
+function tabelaAlternativa(el, { colunas, linhas, rolagem = false, ordenar = [], ordemPadrao = null }) {
   const det = document.createElement('details');
   det.className = 'chart-alt';
   const anterior = el.nextElementSibling;
   // redesenho (filtro, tema): mantém a tabela aberta e a ordem escolhida
-  let ordem = anterior?.classList.contains('chart-alt') ? anterior._ordem ?? null : null;
+  const padrao = ordemPadrao ? JSON.stringify(ordemPadrao) : null;
+  const mesmoPadrao = anterior?.classList.contains('chart-alt') && anterior._padrao === padrao;
+  let ordem = mesmoPadrao ? anterior._ordem ?? null : ordemPadrao;
   const valor = (v) => (v && typeof v === 'object' ? v.valor : typeof v === 'number' ? v : String(v ?? ''));
   const texto = (v) => (v && typeof v === 'object' ? v.texto : v);
   const comparar = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'pt-BR', { numeric: true }));
@@ -219,6 +223,7 @@ function tabelaAlternativa(el, { colunas, linhas, rolagem = false, ordenar = [] 
   };
   desenhar();
   det._ordem = ordem;
+  det._padrao = padrao;
   // 1º clique numa coluna: textos em ordem crescente (A→Z), números em decrescente (maior primeiro); o 2º inverte
   det.addEventListener('click', (e) => {
     const b = e.target.closest('th button[data-col]');

@@ -67,8 +67,23 @@ img { max-width: 100%; }
   border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
 }
 .icon-btn:hover { background: var(--surface-2); }
-.icon-btn[data-action="cores"][aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }  /* modo daltônico ligado */
+.icon-btn[data-action="cores"][aria-pressed="true"],
+.icon-btn[data-action="visual"][aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }  /* modo daltônico / visual Plenário ligados */
 .icon-btn svg { width: 20px; height: 20px; }
+/* menu do visual do site (botão de paleta): Original ou o Plenário em 4 paletas */
+.visual-escolha { position: relative; }
+.visual-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: 260px; padding: 6px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-md);
+  max-height: min(72vh, 620px); overflow-y: auto; overscroll-behavior: contain; }
+.visual-menu__titulo { margin: 6px 8px 4px; font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+.visual-menu [role="menuitemradio"] { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 10px;
+  padding: 8px; border-radius: 8px; cursor: pointer; font-family: var(--font-sans); }
+.visual-menu [role="menuitemradio"]:hover, .visual-menu [role="menuitemradio"]:focus-visible { background: var(--surface-2); }
+.visual-menu [aria-checked="true"] { background: var(--accent-soft); }
+.visual-menu strong { display: block; font-size: var(--fs-sm); }
+.visual-menu small { display: block; font-size: var(--fs-xs); color: var(--text-muted); }
+.visual-menu__cores { flex: none; width: 34px; height: 22px; border-radius: 6px; border: 1px solid var(--border);
+  background: linear-gradient(90deg, var(--c1) 0 50%, var(--c3, var(--c2)) 50% 70%, var(--c2) 70%); }
 .menu-btn { display: none; }
 .collapse-btn { margin-left: calc(-1 * var(--space-4)); }
 

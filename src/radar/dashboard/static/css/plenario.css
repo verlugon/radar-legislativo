@@ -31,21 +31,21 @@
 [data-visual="plenario"] .sidebar {
   background-color: var(--verde); color: var(--verde-texto); border-right: 0;
   background-image:
-    radial-gradient(circle at 28% calc(100% + 6px), transparent 52px, rgb(226 182 80 / .2) 53px, rgb(226 182 80 / .2) 55px, transparent 56px),
-    radial-gradient(circle at 74% calc(100% + 6px), transparent 30px, rgb(226 182 80 / .2) 31px, rgb(226 182 80 / .2) 33px, transparent 34px);
+    radial-gradient(circle at 28% calc(100% + 6px), transparent 52px, color-mix(in srgb, var(--latao) 24%, transparent) 53px, color-mix(in srgb, var(--latao) 24%, transparent) 55px, transparent 56px),
+    radial-gradient(circle at 74% calc(100% + 6px), transparent 30px, color-mix(in srgb, var(--latao) 24%, transparent) 31px, color-mix(in srgb, var(--latao) 24%, transparent) 33px, transparent 34px);
   background-repeat: no-repeat;
 }
 [data-visual="plenario"] .sidebar__foot { padding-bottom: 64px; }
 [data-visual="plenario"] .brand { color: var(--verde-texto); }
-[data-visual="plenario"] .brand__logo { background: var(--latao); color: #0C3B2E; border-radius: 50%; }
+[data-visual="plenario"] .brand__logo { background: var(--latao); color: var(--sobre-latao, #0C3B2E); border-radius: 50%; }
 [data-visual="plenario"] .brand__name { font-stretch: 118%; font-weight: 800; letter-spacing: -.01em; }
 [data-visual="plenario"] .brand__sub, [data-visual="plenario"] .sidebar__foot,
-[data-visual="plenario"] .sidebar__foot a { color: rgb(237 232 218 / .7); }
+[data-visual="plenario"] .sidebar__foot a { color: color-mix(in srgb, var(--verde-texto) 72%, transparent); }
 [data-visual="plenario"] .stack__titulo, [data-visual="plenario"] .stack__lista strong { color: var(--latao); }
-[data-visual="plenario"] .stack { border-bottom-color: rgb(237 232 218 / .15); }
-[data-visual="plenario"] .nav a { color: rgb(237 232 218 / .78); border-radius: var(--radius-full); font-weight: 600; }
-[data-visual="plenario"] .nav a:hover { background: rgb(237 232 218 / .08); color: #fff; }
-[data-visual="plenario"] .nav a[aria-current="page"] { background: var(--latao); color: #0C3B2E; font-weight: 800; }
+[data-visual="plenario"] .stack { border-bottom-color: color-mix(in srgb, var(--verde-texto) 15%, transparent); }
+[data-visual="plenario"] .nav a { color: color-mix(in srgb, var(--verde-texto) 80%, transparent); border-radius: var(--radius-full); font-weight: 600; }
+[data-visual="plenario"] .nav a:hover { background: color-mix(in srgb, var(--verde-texto) 9%, transparent); color: #fff; }
+[data-visual="plenario"] .nav a[aria-current="page"] { background: var(--latao); color: var(--sobre-latao, #0C3B2E); font-weight: 800; }
 [data-visual="plenario"] .header { background: color-mix(in srgb, var(--bg) 90%, transparent); border-bottom: 1px solid var(--border); height: 72px; }
 [data-visual="plenario"] .header__title { font-stretch: 125%; font-weight: 800; font-size: 1.55rem; letter-spacing: -.02em; }
 [data-visual="plenario"] .header__title::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 8px;
@@ -69,3 +69,153 @@
 [data-visual] .kpi { container-type: inline-size; }
 [data-visual] .kpi__value { overflow: hidden; text-overflow: clip; }
 [data-visual] .badge { border-radius: var(--radius-sm); }
+
+/* ================================================ paletas do Plenário (escolhidas no botão de paleta do cabeçalho)
+   Mesmo desenho, outras cores: <html data-visual="plenario" data-paleta="…">. Sem data-paleta = Câmara (verde do carpete e latão).
+   Ordem: claro, escuro explícito, escuro do sistema. */
+
+/* Bandeira — azul-anil da esfera, amarelo-ouro e verde-bandeira */
+:root[data-visual="plenario"][data-paleta="bandeira"]:not([data-theme="dark"]) {
+  --bg: #F1F3F0; --surface: #FFFFFF; --surface-2: #EEF1EC; --border: #DDE3DA; --text: #0B1A33;
+  --text-muted: #4E5B6E; --accent: #00843D; --accent-soft: #FBEBB5; --accent-text: #FFFFFF;
+  --verde: #0E2140; --verde-texto: #E9EEF6; --latao: #F2C230; --sobre-latao: #0E2140;
+  --chart-grid: #E1E6DE; --chart-axis: #56637A;
+}
+:root[data-visual="plenario"][data-paleta="bandeira"][data-theme="dark"] {
+  --bg: #050C1E; --surface: #0A1630; --surface-2: #10203F; --border: #1B2F57; --text: #E8EDF7;
+  --text-muted: #A5B2CB; --accent: #F2C230; --accent-soft: #2A2A14; --accent-text: #050C1E;
+  --verde: #040A16; --verde-texto: #E8EDF7; --latao: #F2C230; --sobre-latao: #0E2140;
+  --chart-grid: #1B2F57; --chart-axis: #8D9BB7;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-visual="plenario"][data-paleta="bandeira"]:not([data-theme="light"]) {
+    --bg: #050C1E; --surface: #0A1630; --surface-2: #10203F; --border: #1B2F57; --text: #E8EDF7;
+    --text-muted: #A5B2CB; --accent: #F2C230; --accent-soft: #2A2A14; --accent-text: #050C1E;
+    --verde: #040A16; --verde-texto: #E8EDF7; --latao: #F2C230; --sobre-latao: #0E2140;
+    --chart-grid: #1B2F57; --chart-axis: #8D9BB7;
+  }
+}
+
+/* Cerrado — terra roxa e ipê-amarelo */
+:root[data-visual="plenario"][data-paleta="cerrado"]:not([data-theme="dark"]) {
+  --bg: #F4EEE6; --surface: #FFFFFF; --surface-2: #F3ECE2; --border: #E6DACB; --text: #2A1710;
+  --text-muted: #6E5A4E; --accent: #9C3D1E; --accent-soft: #FBE7A8; --accent-text: #FFFFFF;
+  --verde: #4A1F14; --verde-texto: #F6EBDD; --latao: #F2C230; --sobre-latao: #4A1F14;
+  --chart-grid: #EADFD1; --chart-axis: #77645A;
+}
+:root[data-visual="plenario"][data-paleta="cerrado"][data-theme="dark"] {
+  --bg: #140A07; --surface: #1E110C; --surface-2: #2A1810; --border: #3D2418; --text: #F3E7DA;
+  --text-muted: #C2AE9F; --accent: #F2C230; --accent-soft: #3A2A10; --accent-text: #140A07;
+  --verde: #0E0604; --verde-texto: #F3E7DA; --latao: #F2C230; --sobre-latao: #2A1206;
+  --chart-grid: #3D2418; --chart-axis: #A8948A;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-visual="plenario"][data-paleta="cerrado"]:not([data-theme="light"]) {
+    --bg: #140A07; --surface: #1E110C; --surface-2: #2A1810; --border: #3D2418; --text: #F3E7DA;
+    --text-muted: #C2AE9F; --accent: #F2C230; --accent-soft: #3A2A10; --accent-text: #140A07;
+    --verde: #0E0604; --verde-texto: #F3E7DA; --latao: #F2C230; --sobre-latao: #2A1206;
+    --chart-grid: #3D2418; --chart-axis: #A8948A;
+  }
+}
+
+/* Amazônia — floresta fechada e o verde-água dos rios */
+:root[data-visual="plenario"][data-paleta="amazonia"]:not([data-theme="dark"]) {
+  --bg: #EDF3F0; --surface: #FFFFFF; --surface-2: #E8F0EC; --border: #D3E2DB; --text: #0A211B;
+  --text-muted: #4B635A; --accent: #0B6E5F; --accent-soft: #C9F0EA; --accent-text: #FFFFFF;
+  --verde: #082B24; --verde-texto: #E4F2EE; --latao: #3CC6B8; --sobre-latao: #082B24;
+  --chart-grid: #D9E6E0; --chart-axis: #557068;
+}
+:root[data-visual="plenario"][data-paleta="amazonia"][data-theme="dark"] {
+  --bg: #03110D; --surface: #081D18; --surface-2: #0D2922; --border: #163A31; --text: #E3F1EC;
+  --text-muted: #9EBBB1; --accent: #5FD9CB; --accent-soft: #0F3A34; --accent-text: #03110D;
+  --verde: #020B08; --verde-texto: #E3F1EC; --latao: #5FD9CB; --sobre-latao: #062019;
+  --chart-grid: #163A31; --chart-axis: #83A399;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-visual="plenario"][data-paleta="amazonia"]:not([data-theme="light"]) {
+    --bg: #03110D; --surface: #081D18; --surface-2: #0D2922; --border: #163A31; --text: #E3F1EC;
+    --text-muted: #9EBBB1; --accent: #5FD9CB; --accent-soft: #0F3A34; --accent-text: #03110D;
+    --verde: #020B08; --verde-texto: #E3F1EC; --latao: #5FD9CB; --sobre-latao: #062019;
+    --chart-grid: #163A31; --chart-axis: #83A399;
+  }
+}
+
+/* Cordel — xilogravura em preto, papel de folheto e vermelho-urucum (o vermelho fica fora dos números) */
+:root[data-visual="plenario"][data-paleta="cordel"]:not([data-theme="dark"]) {
+  --bg: #F1E6CF; --surface: #FBF5E8; --surface-2: #EFE3C9; --border: #DCCBA8; --text: #1E1A16;
+  --text-muted: #5F5440; --accent: #2A2420; --accent-soft: #F0D3C4; --accent-text: #FBF5E8; --verde: #141210;
+  --verde-texto: #F1E6CF; --latao: #B5442A; --sobre-latao: #FFF7EA; --chart-grid: #E3D5B8; --chart-axis: #6A5E48;
+}
+:root[data-visual="plenario"][data-paleta="cordel"][data-theme="dark"] {
+  --bg: #0E0C0A; --surface: #181512; --surface-2: #221E19; --border: #3A332A; --text: #F1E6CF;
+  --text-muted: #BFB194; --accent: #E8D7B5; --accent-soft: #3A2018; --accent-text: #0E0C0A; --verde: #000000;
+  --verde-texto: #F1E6CF; --latao: #E0704F; --sobre-latao: #140F0B; --chart-grid: #3A332A; --chart-axis: #A39780;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-visual="plenario"][data-paleta="cordel"]:not([data-theme="light"]) {
+    --bg: #0E0C0A; --surface: #181512; --surface-2: #221E19; --border: #3A332A; --text: #F1E6CF;
+    --text-muted: #BFB194; --accent: #E8D7B5; --accent-soft: #3A2018; --accent-text: #0E0C0A; --verde: #000000;
+    --verde-texto: #F1E6CF; --latao: #E0704F; --sobre-latao: #140F0B; --chart-grid: #3A332A; --chart-axis: #A39780;
+  }
+}
+
+/* Pantanal — terra molhada, azul da arara-azul e o amarelo do olho dela */
+:root[data-visual="plenario"][data-paleta="pantanal"]:not([data-theme="dark"]) {
+  --bg: #F2EFE8; --surface: #FFFFFF; --surface-2: #EEEAE1; --border: #DED7C9; --text: #1F1A12;
+  --text-muted: #5E5648; --accent: #2A4BA0; --accent-soft: #DCE4F7; --accent-text: #FFFFFF; --verde: #2E2418;
+  --verde-texto: #F1EBDF; --latao: #F5C400; --sobre-latao: #2E2418; --chart-grid: #E3DDD1; --chart-axis: #6B6355;
+}
+:root[data-visual="plenario"][data-paleta="pantanal"][data-theme="dark"] {
+  --bg: #0F0C08; --surface: #19140E; --surface-2: #231C14; --border: #362B1F; --text: #F1EBDF;
+  --text-muted: #BDB2A0; --accent: #7E9BEA; --accent-soft: #1E2747; --accent-text: #0F0C08; --verde: #080604;
+  --verde-texto: #F1EBDF; --latao: #F5C400; --sobre-latao: #2E2418; --chart-grid: #362B1F; --chart-axis: #A0968A;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-visual="plenario"][data-paleta="pantanal"]:not([data-theme="light"]) {
+    --bg: #0F0C08; --surface: #19140E; --surface-2: #231C14; --border: #362B1F; --text: #F1EBDF;
+    --text-muted: #BDB2A0; --accent: #7E9BEA; --accent-soft: #1E2747; --accent-text: #0F0C08; --verde: #080604;
+    --verde-texto: #F1EBDF; --latao: #F5C400; --sobre-latao: #2E2418; --chart-grid: #362B1F; --chart-axis: #A0968A;
+  }
+}
+
+/* Café — grão torrado e o creme do espresso */
+:root[data-visual="plenario"][data-paleta="cafe"]:not([data-theme="dark"]) {
+  --bg: #F5F0EA; --surface: #FFFFFF; --surface-2: #F1EAE1; --border: #E3D7C9; --text: #24160F;
+  --text-muted: #66564A; --accent: #6F4026; --accent-soft: #F3DFC8; --accent-text: #FFFFFF; --verde: #2B1A12;
+  --verde-texto: #F3E9DF; --latao: #D9A066; --sobre-latao: #2B1A12; --chart-grid: #E7DDD1; --chart-axis: #725F52;
+}
+:root[data-visual="plenario"][data-paleta="cafe"][data-theme="dark"] {
+  --bg: #110A07; --surface: #1B120D; --surface-2: #251912; --border: #3A281D; --text: #F3E9DF;
+  --text-muted: #C3B3A4; --accent: #E3B07C; --accent-soft: #3A2716; --accent-text: #110A07; --verde: #0A0503;
+  --verde-texto: #F3E9DF; --latao: #D9A066; --sobre-latao: #2B1A12; --chart-grid: #3A281D; --chart-axis: #A8968A;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-visual="plenario"][data-paleta="cafe"]:not([data-theme="light"]) {
+    --bg: #110A07; --surface: #1B120D; --surface-2: #251912; --border: #3A281D; --text: #F3E9DF;
+    --text-muted: #C3B3A4; --accent: #E3B07C; --accent-soft: #3A2716; --accent-text: #110A07; --verde: #0A0503;
+    --verde-texto: #F3E9DF; --latao: #D9A066; --sobre-latao: #2B1A12; --chart-grid: #3A281D; --chart-axis: #A8968A;
+  }
+}
+
+/* Ouro Preto — azul-colonial das janelas, ouro das igrejas e branco caiado */
+:root[data-visual="plenario"][data-paleta="ouro-preto"]:not([data-theme="dark"]) {
+  --bg: #F7F5F0; --surface: #FFFFFF; --surface-2: #F1EEE6; --border: #E2DDD0; --text: #14202C;
+  --text-muted: #56606B; --accent: #1F4F7A; --accent-soft: #F3E6C2; --accent-text: #FFFFFF; --verde: #123A5C;
+  --verde-texto: #EEF1F4; --latao: #C99A2E; --sobre-latao: #123A5C; --chart-grid: #E6E2D8; --chart-axis: #5F6873;
+}
+:root[data-visual="plenario"][data-paleta="ouro-preto"][data-theme="dark"] {
+  --bg: #060D14; --surface: #0C1722; --surface-2: #12202E; --border: #1E3144; --text: #ECE8DE;
+  --text-muted: #A9B3BD; --accent: #E2B84F; --accent-soft: #2E2A18; --accent-text: #060D14; --verde: #03080D;
+  --verde-texto: #ECE8DE; --latao: #E2B84F; --sobre-latao: #123A5C; --chart-grid: #1E3144; --chart-axis: #8D99A5;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-visual="plenario"][data-paleta="ouro-preto"]:not([data-theme="light"]) {
+    --bg: #060D14; --surface: #0C1722; --surface-2: #12202E; --border: #1E3144; --text: #ECE8DE;
+    --text-muted: #A9B3BD; --accent: #E2B84F; --accent-soft: #2E2A18; --accent-text: #060D14; --verde: #03080D;
+    --verde-texto: #ECE8DE; --latao: #E2B84F; --sobre-latao: #123A5C; --chart-grid: #1E3144; --chart-axis: #8D99A5;
+  }
+}
+
+/* Cordel: o vermelho-urucum sobre a barra lateral preta não dá contraste para texto pequeno — os rótulos do
+   Stack usam a cor do texto da barra; o vermelho fica no menu ativo e nos detalhes */
+[data-visual="plenario"][data-paleta="cordel"] .stack__titulo, [data-visual="plenario"][data-paleta="cordel"] .stack__lista strong { color: var(--verde-texto); }

@@ -42,6 +42,28 @@ export function iniciarShell() {
       location.reload();
     });
   }
+  // visual do site: Original (padrão) ou o Plenário em 8 paletas; menu no botão de paleta. Salva e recarrega
+  // (fontes e cores dos gráficos são relidas)
+  const botaoVisual = document.querySelector('[data-action="visual"]');
+  const menuVisual = document.querySelector('.visual-menu');
+  if (botaoVisual && menuVisual) {
+    let escolhido = 'original';
+    try { escolhido = localStorage.getItem('radar-visual') || 'original'; } catch { /* modo privado */ }
+    if (!document.documentElement.dataset.visual) escolhido = 'original';
+    const itens = [...menuVisual.querySelectorAll('[data-visual]')];
+    itens.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.visual === escolhido)));
+    const nome = itens.find((b) => b.dataset.visual === escolhido)?.querySelector('strong')?.textContent || 'Original';
+    botaoVisual.title = `Visual do site: ${nome}`;
+    botaoVisual.setAttribute('aria-pressed', String(escolhido !== 'original'));
+    const abrir = (sim) => { menuVisual.hidden = !sim; botaoVisual.setAttribute('aria-expanded', String(sim)); if (sim) (itens.find((b) => b.getAttribute('aria-checked') === 'true') || itens[0]).focus(); };
+    botaoVisual.addEventListener('click', (e) => { e.stopPropagation(); abrir(menuVisual.hidden); });
+    document.addEventListener('click', (e) => { if (!menuVisual.hidden && !menuVisual.contains(e.target)) abrir(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menuVisual.hidden) { abrir(false); botaoVisual.focus(); } });
+    itens.forEach((b) => b.addEventListener('click', () => {
+      try { if (b.dataset.visual === 'original') localStorage.removeItem('radar-visual'); else localStorage.setItem('radar-visual', b.dataset.visual); } catch { /* modo privado */ }
+      location.reload();
+    }));
+  }
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     if (!lerPreferencia()) { aplicarTema(temaEfetivo()); redesenharTodos(); }
   });

@@ -1,22 +1,31 @@
 {% from "partials/icones.html.j2" import icone %}
 <!doctype html>
-<html lang="pt-BR" data-visual="plenario">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ pagina.titulo }} · {{ cfg.titulo }}</title>
   <meta name="description" content="{{ pagina.descricao }}">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#0C3B2E">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%230C3B2E'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23E2B650' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23E2B650'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#334155">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23334155'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='white' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='white'/%3E%3C/svg%3E">
   <script>
     /* aplica o tema salvo antes de pintar (evita piscar) */
     try { const t = localStorage.getItem('radar-tema'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
     try { if (localStorage.getItem('radar-cores') === 'daltonico') document.documentElement.dataset.cores = 'daltonico'; } catch (e) {}
+    /* visual escolhido no menu de paleta do cabeçalho: Original (padrão) ou o Plenário em 8 paletas brasileiras;
+       a fonte do Plenário só carrega para quem o escolheu */
+    try {
+      const v = localStorage.getItem('radar-visual');
+      if (['plenario', 'bandeira', 'cerrado', 'amazonia', 'cordel', 'pantanal', 'cafe', 'ouro-preto'].includes(v)) {
+        document.documentElement.dataset.visual = 'plenario';
+        if (v !== 'plenario') document.documentElement.dataset.paleta = v;
+        const f = document.createElement('link'); f.rel = 'stylesheet';
+        f.href = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap';
+        document.head.appendChild(f);
+      }
+    } catch (e) {}
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
   <link rel="stylesheet" href="{{ asset('css/layout.css') }}">
@@ -62,6 +71,22 @@
       </div>
       <div class="header__actions">
         <span class="update-badge" data-update><span class="update-badge__dot" aria-hidden="true"></span><span data-update-text>Carregando…</span></span>
+        <div class="visual-escolha">
+          <button class="icon-btn" type="button" data-action="visual" aria-label="Escolher o visual do site" aria-haspopup="true" aria-expanded="false" title="Visual do site">{{ icone("palette") }}</button>
+          <div class="visual-menu" role="menu" aria-label="Visual do site" hidden>
+            <p class="visual-menu__titulo">Visual do site</p>
+            <button type="button" role="menuitemradio" data-visual="original"><span class="visual-menu__cores" style="--c1:#334155;--c2:#E2E8F0"></span><span><strong>Original</strong><small>Grafite neutro</small></span></button>
+            <p class="visual-menu__titulo">Plenário</p>
+            <button type="button" role="menuitemradio" data-visual="amazonia"><span class="visual-menu__cores" style="--c1:#082B24;--c2:#3CC6B8"></span><span><strong>Amazônia</strong><small>Floresta fechada e o verde-água dos rios</small></span></button>
+            <button type="button" role="menuitemradio" data-visual="bandeira"><span class="visual-menu__cores" style="--c1:#0E2140;--c2:#F2C230;--c3:#00843D"></span><span><strong>Bandeira</strong><small>Azul-anil, ouro e verde</small></span></button>
+            <button type="button" role="menuitemradio" data-visual="cafe"><span class="visual-menu__cores" style="--c1:#2B1A12;--c2:#D9A066"></span><span><strong>Café</strong><small>Grão torrado e creme do espresso</small></span></button>
+            <button type="button" role="menuitemradio" data-visual="plenario"><span class="visual-menu__cores" style="--c1:#0C3B2E;--c2:#C2912F"></span><span><strong>Câmara</strong><small>Verde do carpete e latão</small></span></button>
+            <button type="button" role="menuitemradio" data-visual="cerrado"><span class="visual-menu__cores" style="--c1:#4A1F14;--c2:#F2C230"></span><span><strong>Cerrado</strong><small>Terra roxa e ipê-amarelo</small></span></button>
+            <button type="button" role="menuitemradio" data-visual="cordel"><span class="visual-menu__cores" style="--c1:#141210;--c2:#F1E6CF;--c3:#B5442A"></span><span><strong>Cordel</strong><small>Xilogravura, papel e urucum</small></span></button>
+            <button type="button" role="menuitemradio" data-visual="ouro-preto"><span class="visual-menu__cores" style="--c1:#123A5C;--c2:#C99A2E"></span><span><strong>Ouro Preto</strong><small>Azul-colonial e ouro barroco</small></span></button>
+            <button type="button" role="menuitemradio" data-visual="pantanal"><span class="visual-menu__cores" style="--c1:#2E2418;--c2:#F5C400;--c3:#2A4BA0"></span><span><strong>Pantanal</strong><small>Terra molhada e arara-azul</small></span></button>
+          </div>
+        </div>
         <button class="icon-btn" type="button" data-action="cores" aria-label="Ativar cores para daltônicos" title="Cores para daltônicos" aria-pressed="false">{{ icone("eye") }}</button>
         <button class="icon-btn" type="button" data-action="tema" aria-label="Alternar tema" aria-pressed="false">
           <span class="ico-sun">{{ icone("sun") }}</span>

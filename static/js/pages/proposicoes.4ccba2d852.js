@@ -1,5 +1,5 @@
 // Proposições e Temas: área por tema/semana, acurácia da IA, treemap, tramitação, setores e tabela.
-import { iniciar, seguro } from '../app.840ccc8ea9.js';
+import { iniciar, seguro } from '../app.c118b3c754.js';
 import { dados } from '../data.4fb3031e8e.js';
 import { barras, corGradiente, corTema, gauge, linhaMedia, mediaDe, montar, celula, posicao } from '../charts.13461b0566.js';
 import { abrirDrawer, badgeImpacto, chipTema, notaDivergencia, Tabela, textoLotes, vazio } from '../ui.26d9e7f076.js';

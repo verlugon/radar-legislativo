@@ -1,5 +1,5 @@
 // Despesas da Cota: série mensal, tipos, fornecedores, partido, UF, outliers e quarentena.
-import { iniciar, seguro } from '../app.840ccc8ea9.js';
+import { iniciar, seguro } from '../app.c118b3c754.js';
 import { dados } from '../data.4fb3031e8e.js';
 import { barras, montar, linhaMedia, mediaDe, celula, posicao, rotuloSobreLinha } from '../charts.13461b0566.js';
 import { notaDivergencia, Tabela } from '../ui.26d9e7f076.js';

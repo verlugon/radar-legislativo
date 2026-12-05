@@ -20,9 +20,22 @@ function primeiraPintura() {
   });
 }
 
+/** Carrega o ECharts do CDN (com verificação de integridade) quando a página tem gráficos. */
+function carregarEcharts() {
+  const cfg = document.querySelector('meta[name="radar-echarts"]');
+  if (!cfg || window.echarts) return Promise.resolve();
+  return new Promise((pronto, falha) => {
+    const s = document.createElement('script');
+    s.src = cfg.content; s.integrity = cfg.dataset.integrity; s.crossOrigin = 'anonymous';
+    s.onload = pronto; s.onerror = () => falha(new Error('não foi possível carregar a biblioteca de gráficos'));
+    document.head.appendChild(s);
+  });
+}
+
 export async function iniciar() {
   iniciarShell();
   await primeiraPintura();
+  const graficos = carregarEcharts();  // em paralelo com os metadados; a página só segue com os dois prontos
   try {
     const m = await meta();
     definirCoresTemas(m.temas);
@@ -33,10 +46,12 @@ export async function iniciar() {
     if (m.atualizado_em && Date.now() - new Date(m.atualizado_em).getTime() > 3 * 86400e3) {
       toast(`Dados de ${fmt.dataHora(m.atualizado_em)}`);
     }
+    await graficos.catch((e) => { console.error(e); toast(e.message); });
     return m;
   } catch (e) {
     console.error(e);
     toast('Não foi possível carregar os metadados do painel.');
+    await graficos.catch(() => {});
     return { temas: [], periodo: {} };
   }
 }

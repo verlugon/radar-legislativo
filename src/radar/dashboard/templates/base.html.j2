@@ -103,7 +103,9 @@
     </footer>
   </div>
 </div>
-{% if not pagina.sem_graficos %}<script src="{{ echarts.src }}" integrity="{{ echarts.integrity }}" crossorigin="anonymous" defer></script>{% endif %}
+{# ECharts (~1 MB do CDN) é carregado pelo app.js depois da primeira pintura: com <script defer>, às vezes ele
+   executava antes de a página pintar e o Lighthouse no celular contava o download na primeira tela (FCP 2,9 s) #}
+{% if not pagina.sem_graficos %}<meta name="radar-echarts" content="{{ echarts.src }}" data-integrity="{{ echarts.integrity }}">{% endif %}
 <script type="module" src="{{ asset('js/pages/' ~ pagina.slug ~ '.js') }}"></script>
 </body>
 </html>

@@ -21,16 +21,15 @@ img { max-width: 100%; }
   position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--surface);
   border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: var(--space-4) var(--space-3);
 }
-/* as duas cúpulas do Congresso no pé da barra lateral (mesmo desenho dos visuais Plenário), na cor de destaque do
-   tema; o Plenário troca pela sua própria cor (latão) em plenario.css */
-.sidebar {
-  background-image:
-    radial-gradient(circle at 28% calc(100% + 6px), transparent 52px, color-mix(in srgb, var(--accent) 32%, transparent) 53px, color-mix(in srgb, var(--accent) 32%, transparent) 55px, transparent 56px),
-    radial-gradient(circle at 74% calc(100% + 6px), transparent 30px, color-mix(in srgb, var(--accent) 32%, transparent) 31px, color-mix(in srgb, var(--accent) 32%, transparent) 33px, transparent 34px);
-  background-repeat: no-repeat;
+/* silhueta do Congresso Nacional (cúpula do Senado, torres e prato da Câmara) no fim do rodapé da barra lateral:
+   desenho próprio em SVG, usado como máscara para assumir a cor de cada tema (--cupula-cor; o Plenário usa o
+   latão). Fica no fluxo, logo abaixo do "Código no GitHub": nunca encosta no texto, mesmo com rolagem. */
+.sidebar__foot::after {
+  content: ""; display: block; height: 46px; margin: var(--space-6) var(--space-2) var(--space-1); pointer-events: none;
+  background: var(--cupula-cor, color-mix(in srgb, var(--accent) 30%, transparent));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 240 72%22%3E%3Cpath d=%22M0 64h240v3H0z%22/%3E%3Cpath d=%22M30 64a30 19 0 0 1 60 0z%22/%3E%3Cpath d=%22M104 10h11v54h-11zM119 10h11v54h-11zM115 34h4v3h-4z%22/%3E%3Cpath d=%22M148 45h70c-6 12-19 17-35 17s-29-5-35-17z%22/%3E%3Cpath d=%22M181 62h4v2h-4z%22/%3E%3C/svg%3E") center bottom / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 240 72%22%3E%3Cpath d=%22M0 64h240v3H0z%22/%3E%3Cpath d=%22M30 64a30 19 0 0 1 60 0z%22/%3E%3Cpath d=%22M104 10h11v54h-11zM119 10h11v54h-11zM115 34h4v3h-4z%22/%3E%3Cpath d=%22M148 45h70c-6 12-19 17-35 17s-29-5-35-17z%22/%3E%3Cpath d=%22M181 62h4v2h-4z%22/%3E%3C/svg%3E") center bottom / contain no-repeat;
 }
-.sidebar .sidebar__foot { padding-bottom: 64px; }  /* espaço para as cúpulas (a regra .sidebar__foot abaixo zera o padding de baixo) */
-.app.is-collapsed .sidebar { background-image: none; }
 .brand { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-6); text-decoration: none; color: var(--text); }
 .brand__logo { width: 36px; height: 36px; flex: none; border-radius: var(--radius-md); background: var(--accent); color: var(--accent-text); display: grid; place-items: center; }
 .brand__name { font-weight: 700; line-height: 1.2; }

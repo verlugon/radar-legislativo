@@ -27,15 +27,11 @@
     --shadow-sm: 0 14px 34px -16px rgb(0 0 0 / .6);
   }
 }
-/* barra lateral verde-carpete com duas cúpulas do Congresso em latão, no pé */
+/* barra lateral verde-carpete, com a silhueta do Congresso em latão no pé */
 [data-visual="plenario"] .sidebar {
   background-color: var(--verde); color: var(--verde-texto); border-right: 0;
-  background-image:
-    radial-gradient(circle at 28% calc(100% + 6px), transparent 52px, color-mix(in srgb, var(--latao) 24%, transparent) 53px, color-mix(in srgb, var(--latao) 24%, transparent) 55px, transparent 56px),
-    radial-gradient(circle at 74% calc(100% + 6px), transparent 30px, color-mix(in srgb, var(--latao) 24%, transparent) 31px, color-mix(in srgb, var(--latao) 24%, transparent) 33px, transparent 34px);
-  background-repeat: no-repeat;
+  --cupula-cor: color-mix(in srgb, var(--latao) 38%, transparent);  /* silhueta do Congresso (layout.css) em latão */
 }
-[data-visual="plenario"] .sidebar__foot { padding-bottom: 64px; }
 [data-visual="plenario"] .brand { color: var(--verde-texto); }
 [data-visual="plenario"] .brand__logo { background: var(--latao); color: var(--sobre-latao, #0C3B2E); border-radius: 50%; }
 [data-visual="plenario"] .brand__name { font-stretch: 118%; font-weight: 800; letter-spacing: -.01em; }

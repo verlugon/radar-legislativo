@@ -40,7 +40,7 @@ def test_gera_as_9_paginas_com_titulo_idioma_e_navegacao(site):
     assert r["paginas"] == 9 and len(PAGINAS) == 9  # 8 painéis + glossário
     for slug in PAGINAS:
         html = (out / f"{slug}.html").read_text(encoding="utf-8")
-        assert '<html lang="pt-BR">' in html and re.search(r"<title>[^<]+</title>", html)
+        assert '<html lang="pt-BR"' in html and re.search(r"<title>[^<]+</title>", html)
         assert '<meta name="viewport"' in html and '<meta name="description"' in html
         assert len(re.findall(r'<nav class="nav">.*?</nav>', html, re.S)) == 1
         assert all(f'href="{p}.html"' in html for p in PAGINAS)  # navegação com os 9 links

@@ -1,0 +1,71 @@
+/* Identidade visual "Plenário" (escolhida pelo autor em 05/12/2026): o verde do carpete da Câmara e o latão de
+   Brasília, com as cúpulas do Congresso no pé da barra lateral; fonte Archivo (larga nos títulos).
+   Vale com <html data-visual="plenario"> (fixo no base.html.j2) e fica por cima de tokens.css: as cores
+   semânticas (positivo/negativo, modo daltônico) continuam as de lá. A versão anterior está na tag
+   visual-original-2026-12-05. Ordem dos blocos: claro, escuro explícito, escuro do sistema. */
+
+:root[data-visual="plenario"]:not([data-theme="dark"]) {
+  --font-sans: "Archivo", system-ui, sans-serif; --font-display: "Archivo", system-ui, sans-serif;
+  --bg: #F1EFE7; --surface: #FFFFFF; --surface-2: #F2EFE5; --border: #E3DECF;
+  --text: #0F241D; --text-muted: #55655E; --accent: #0F5C45; --accent-soft: #EBDDB5; --accent-text: #FFFFFF;
+  --verde: #0C3B2E; --verde-texto: #EDE8DA; --latao: #C2912F; --chart-grid: #E6E1D3; --chart-axis: #5F6E67;
+  --radius-sm: 10px; --radius-md: 14px; --radius-lg: 22px;
+  --shadow-sm: 0 1px 0 rgb(15 36 29 / .04), 0 14px 34px -16px rgb(15 36 29 / .22);
+}
+:root[data-visual="plenario"][data-theme="dark"] {
+  --font-sans: "Archivo", system-ui, sans-serif; --font-display: "Archivo", system-ui, sans-serif;
+  --bg: #071711; --surface: #0D231B; --surface-2: #132F25; --border: #1D3D31;
+  --text: #ECE8DC; --text-muted: #A6B6AD; --accent: #E2B650; --accent-soft: #2B3A22; --accent-text: #071711;
+  --verde: #04100C; --verde-texto: #ECE8DC; --latao: #E2B650; --chart-grid: #1D3D31; --chart-axis: #93A79C;
+  --radius-sm: 10px; --radius-md: 14px; --radius-lg: 22px; --shadow-sm: 0 14px 34px -16px rgb(0 0 0 / .6);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-visual="plenario"]:not([data-theme="light"]) {
+    --bg: #071711; --surface: #0D231B; --surface-2: #132F25; --border: #1D3D31;
+    --text: #ECE8DC; --text-muted: #A6B6AD; --accent: #E2B650; --accent-soft: #2B3A22; --accent-text: #071711;
+    --verde: #04100C; --verde-texto: #ECE8DC; --latao: #E2B650; --chart-grid: #1D3D31; --chart-axis: #93A79C;
+    --shadow-sm: 0 14px 34px -16px rgb(0 0 0 / .6);
+  }
+}
+/* barra lateral verde-carpete com duas cúpulas do Congresso em latão, no pé */
+[data-visual="plenario"] .sidebar {
+  background-color: var(--verde); color: var(--verde-texto); border-right: 0;
+  background-image:
+    radial-gradient(circle at 28% calc(100% + 6px), transparent 52px, rgb(226 182 80 / .2) 53px, rgb(226 182 80 / .2) 55px, transparent 56px),
+    radial-gradient(circle at 74% calc(100% + 6px), transparent 30px, rgb(226 182 80 / .2) 31px, rgb(226 182 80 / .2) 33px, transparent 34px);
+  background-repeat: no-repeat;
+}
+[data-visual="plenario"] .sidebar__foot { padding-bottom: 64px; }
+[data-visual="plenario"] .brand { color: var(--verde-texto); }
+[data-visual="plenario"] .brand__logo { background: var(--latao); color: #0C3B2E; border-radius: 50%; }
+[data-visual="plenario"] .brand__name { font-stretch: 118%; font-weight: 800; letter-spacing: -.01em; }
+[data-visual="plenario"] .brand__sub, [data-visual="plenario"] .sidebar__foot,
+[data-visual="plenario"] .sidebar__foot a { color: rgb(237 232 218 / .7); }
+[data-visual="plenario"] .stack__titulo, [data-visual="plenario"] .stack__lista strong { color: var(--latao); }
+[data-visual="plenario"] .stack { border-bottom-color: rgb(237 232 218 / .15); }
+[data-visual="plenario"] .nav a { color: rgb(237 232 218 / .78); border-radius: var(--radius-full); font-weight: 600; }
+[data-visual="plenario"] .nav a:hover { background: rgb(237 232 218 / .08); color: #fff; }
+[data-visual="plenario"] .nav a[aria-current="page"] { background: var(--latao); color: #0C3B2E; font-weight: 800; }
+[data-visual="plenario"] .header { background: color-mix(in srgb, var(--bg) 90%, transparent); border-bottom: 1px solid var(--border); height: 72px; }
+[data-visual="plenario"] .header__title { font-stretch: 125%; font-weight: 800; font-size: 1.55rem; letter-spacing: -.02em; }
+[data-visual="plenario"] .header__title::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 8px;
+  border-radius: 50%; background: var(--latao); vertical-align: middle; }
+[data-visual="plenario"] .icon-btn, [data-visual="plenario"] .update-badge { border-radius: var(--radius-full); }
+[data-visual="plenario"] .card { border: 0; box-shadow: var(--shadow-sm); padding: var(--space-6); }
+[data-visual="plenario"] .card__title { font-stretch: 112%; font-weight: 750; font-size: 1.08rem; letter-spacing: -.01em; }
+[data-visual="plenario"] .kpi { position: relative; overflow: hidden; }
+[data-visual="plenario"] .kpi::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--latao); }
+[data-visual="plenario"] .kpi__label { text-transform: uppercase; letter-spacing: .03em; font-size: .64rem; font-weight: 700; }
+[data-visual="plenario"] .kpi__value { font-stretch: 112%; font-weight: 800; font-size: min(2.7rem, 17cqi); color: var(--accent); }
+[data-visual="plenario"] .btn, [data-visual="plenario"] .chip { border-radius: var(--radius-full); }
+[data-visual="plenario"] .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+[data-visual="plenario"] .seg { border-radius: var(--radius-full); }
+[data-visual="plenario"] table.data th { background: var(--surface-2); color: var(--text); }
+[data-visual="plenario"] .footer { border-top: 0; }
+@media (max-width: 1024px) { [data-visual="plenario"] .header { height: var(--header); } [data-visual="plenario"] .header__title { font-size: 1.3rem; } }
+@media (max-width: 768px) { [data-visual="plenario"] .header__title { font-size: 1.1rem; font-stretch: 110%; } [data-visual="plenario"] .header__title::after { display: none; } }
+
+/* KPI como contêiner: o número se mede pela largura do card e nunca estoura ("R$ 7,4 mi") */
+[data-visual] .kpi { container-type: inline-size; }
+[data-visual] .kpi__value { overflow: hidden; text-overflow: clip; }
+[data-visual] .badge { border-radius: var(--radius-sm); }

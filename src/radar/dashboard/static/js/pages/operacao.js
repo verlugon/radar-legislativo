@@ -1,7 +1,7 @@
 // Operação e Qualidade: execuções, banco, cobertura, funil, rejeições e custos de IA.
 import { iniciar, seguro } from '../app.js';
 import { dados } from '../data.js';
-import { barras, montar, rosca, linhaMedia, mediaDe, celula, posicao } from '../charts.js';
+import { barras, corGradiente, GRADIENTE, montar, rosca, linhaMedia, mediaDe, celula, posicao } from '../charts.js';
 import { badgeStatus, Tabela } from '../ui.js';
 import * as fmt from '../format.js';
 
@@ -47,7 +47,23 @@ await seguro(document.getElementById('graf-execucoes'), async () => {
  * cada item ('TL', 'TR', 'BL', 'BR'): os rótulos do mesmo canto ficam empilhados (o da fatia mais central
  * mais longe do anel) e a linha-guia sai do ponto da fatia mais perto daquele canto, sem cruzar o anel.
  */
-function roscaRotulada(id, { itens, rotuloValor, centro, legenda = itens.map((x) => x.nome), larguraNome = 64, tooltip, tabela, cantos }) {
+/** Legenda do degradê ("menor ▬ maior", igual à dos rankings) desenhada sobre a rosca: no modo largo fica
+ *  embaixo, no meio, entre os rótulos dos cantos de baixo. No estreito (celular) não aparece: a lista de faixas
+ *  embaixo já traz a cor e o número de cada uma, e não sobra lugar fora do anel. */
+function legendaEscala(t, largo, w, h) {
+  const cores = [...GRADIENTE].reverse();  // menor → maior (maior em verde, como nos rankings)
+  const barra = 90; const total = 34 + 6 + barra + 6 + 32;
+  const x0 = Math.round(w / 2 - total / 2); const y = h - 14;
+  const texto = (x, s, align) => ({ type: 'text', silent: true, x, y, style: { text: s, fill: t.muted, fontSize: 11, align, verticalAlign: 'middle' } });
+  return { graphic: [{ id: 'escala', type: 'group', silent: true, children: [
+    texto(x0 + 34, 'menor', 'right'),
+    { type: 'rect', silent: true, shape: { x: x0 + 40, y: y - 5, width: barra, height: 10, r: 2 },
+      style: { fill: new echarts.graphic.LinearGradient(0, 0, 1, 0, cores.map((c, i) => ({ offset: i / (cores.length - 1), color: c }))) } },
+    texto(x0 + 40 + barra + 6, 'maior', 'left'),
+  ] }] };
+}
+
+function roscaRotulada(id, { itens, rotuloValor, centro, legenda = itens.map((x) => x.nome), larguraNome = 64, tooltip, tabela, cantos, escala = false }) {
   const total = itens.reduce((a, x) => a + x.valor, 0);
   const pcts = fmt.pctsExatos(itens.map((x) => x.valor));
   const porNome = Object.fromEntries(itens.map((x, i) => [x.nome, i]));
@@ -152,9 +168,9 @@ function roscaRotulada(id, { itens, rotuloValor, centro, legenda = itens.map((x)
       }],
     };
   };
-  let largoAtual = null;
+  let largoAtual = null; let comEscala = false;  // a legenda do degradê está desenhada?
   montar(limpa(id), (t) => {
-    largoAtual = null;
+    largoAtual = null; comEscala = false;
     const op = rosca({ itens: itens.map((x) => ({ name: x.nome, value: x.valor, itemStyle: x.cor ? { color: x.cor } : undefined })),
                        formatter: rotuloValor })(t);
     op.series[0].avoidLabelOverlap = false;  // a posição dos rótulos é a das linhas acima
@@ -170,6 +186,8 @@ function roscaRotulada(id, { itens, rotuloValor, centro, legenda = itens.map((x)
     depois: (inst, t) => {
       const largo = inst.getWidth() >= 320;
       if (largo || largo !== largoAtual) { largoAtual = largo; inst.setOption(arranjo(t, largo, inst.getWidth(), inst.getHeight())); }
+      if (escala && largo) { inst.setOption(legendaEscala(t, largo, inst.getWidth(), inst.getHeight())); comEscala = true; }
+      if (escala && !largo && comEscala) { inst.setOption({ graphic: [{ id: 'escala', $action: 'remove' }] }); comEscala = false; }
     },
   });
 }
@@ -191,15 +209,17 @@ await seguro(document.getElementById('graf-banco'), async () => {
   });
 });
 
-// Confiança semântica: faixas da similaridade de cosseno entre a proposição e o tema que a IA escolheu
-// (vermelho = baixa, verde = alta); abaixo de 30% (limiar) a proposição vai para "Outros"
-const COR_FAIXA = ['#DC2626', '#F97316', '#EAB308', '#84CC16', '#16A34A'];
+// Confiança semântica: faixas da similaridade de cosseno entre a proposição e o tema que a IA escolheu;
+// abaixo de 30% (limiar) a proposição vai para "Outros"
 await seguro(document.getElementById('graf-confianca'), async () => {
   const fx = (await dados('confianca_ia')).sort((a, b) => a.ordem - b.ordem);
   const total = fx.reduce((a, d) => a + d.qtd, 0);
   const nota = { '< 30%': 'abaixo do limiar: vai para "Outros"', '≥ 60%': 'muito parecida com o tema' };
+  const [menor, maior] = [Math.min(...fx.map((d) => d.qtd)), Math.max(...fx.map((d) => d.qtd))];
   roscaRotulada('graf-confianca', {
-    itens: fx.map((d) => ({ nome: d.faixa, valor: d.qtd, cor: COR_FAIXA[d.ordem - 1] })),
+    // cor pela quantidade, com o mesmo degradê dos rankings (maior = verde, menor = vermelho; azul→laranja no
+    // modo daltônico) e a legenda "menor ▬ maior"
+    itens: fx.map((d) => ({ nome: d.faixa, valor: d.qtd, cor: corGradiente(d.qtd, menor, maior, true) })), escala: true,
     // os 4 cantos do card ocupados, como no Uso do banco: < 30% e 30–40% em cima à direita, 40–50% embaixo à
     // direita, 50–60% embaixo à esquerda (alinhada com a 40–50%) e ≥ 60% em cima à esquerda
     cantos: fx.map((d) => ({ 1: 'TR', 2: 'TR', 3: 'BR', 4: 'BL', 5: 'TL' })[d.ordem]),

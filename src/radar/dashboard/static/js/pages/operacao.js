@@ -47,20 +47,16 @@ await seguro(document.getElementById('graf-execucoes'), async () => {
  * cada item ('TL', 'TR', 'BL', 'BR'): os rótulos do mesmo canto ficam empilhados (o da fatia mais central
  * mais longe do anel) e a linha-guia sai do ponto da fatia mais perto daquele canto, sem cruzar o anel.
  */
-/** Legenda do degradê ("menor ▬ maior", igual à dos rankings) desenhada sobre a rosca: no modo largo fica
- *  embaixo, no meio, entre os rótulos dos cantos de baixo. No estreito (celular) não aparece: a lista de faixas
- *  embaixo já traz a cor e o número de cada uma, e não sobra lugar fora do anel. */
-function legendaEscala(t, largo, w, h) {
-  const cores = [...GRADIENTE].reverse();  // menor → maior (maior em verde, como nos rankings)
-  const barra = 90; const total = 34 + 6 + barra + 6 + 32;
-  const x0 = Math.round(w / 2 - total / 2); const y = h - 14;
-  const texto = (x, s, align) => ({ type: 'text', silent: true, x, y, style: { text: s, fill: t.muted, fontSize: 11, align, verticalAlign: 'middle' } });
-  return { graphic: [{ id: 'escala', type: 'group', silent: true, children: [
-    texto(x0 + 34, 'menor', 'right'),
-    { type: 'rect', silent: true, shape: { x: x0 + 40, y: y - 5, width: barra, height: 10, r: 2 },
-      style: { fill: new echarts.graphic.LinearGradient(0, 0, 1, 0, cores.map((c, i) => ({ offset: i / (cores.length - 1), color: c }))) } },
-    texto(x0 + 40 + barra + 6, 'maior', 'left'),
-  ] }] };
+/** Legenda do degradê ("menor ▬ maior") igual à dos rankings: o visualMap do ECharts, que também pinta as
+ *  fatias pela quantidade e mostra o marcador (a "bolinha") que corre pela escala ao passar o mouse numa fatia.
+ *  No modo largo fica embaixo, no meio, entre os rótulos dos cantos de baixo; no estreito (celular) fica
+ *  escondido: a lista de faixas embaixo já traz a cor e o número de cada uma. */
+function legendaEscala(t, largo, valores) {
+  const min = Math.min(...valores); const max = Math.max(...valores);
+  return { visualMap: [{ id: 'escala', type: 'continuous', show: largo, seriesIndex: 0, dimension: 'value',
+    min: max > min ? min : max - 1, max, calculable: false, hoverLink: true, orient: 'horizontal', left: 'center', bottom: 4,
+    itemWidth: 10, itemHeight: 90, text: ['maior', 'menor'], textGap: 6, textStyle: { color: t.muted, fontSize: 11 },
+    inRange: { color: [...GRADIENTE].reverse() } }] };  // maior = verde, como nos rankings
 }
 
 function roscaRotulada(id, { itens, rotuloValor, centro, legenda = itens.map((x) => x.nome), larguraNome = 64, tooltip, tabela, cantos, escala = false }) {
@@ -168,9 +164,9 @@ function roscaRotulada(id, { itens, rotuloValor, centro, legenda = itens.map((x)
       }],
     };
   };
-  let largoAtual = null; let comEscala = false;  // a legenda do degradê está desenhada?
+  let largoAtual = null;
   montar(limpa(id), (t) => {
-    largoAtual = null; comEscala = false;
+    largoAtual = null;
     const op = rosca({ itens: itens.map((x) => ({ name: x.nome, value: x.valor, itemStyle: x.cor ? { color: x.cor } : undefined })),
                        formatter: rotuloValor })(t);
     op.series[0].avoidLabelOverlap = false;  // a posição dos rótulos é a das linhas acima
@@ -179,15 +175,18 @@ function roscaRotulada(id, { itens, rotuloValor, centro, legenda = itens.map((x)
     if (tooltip) op.tooltip = { trigger: 'item', formatter: (p) => tooltip(p, pcts[p.dataIndex]) };
     const a = arranjo(t, false);
     op.legend = a.legend; op.series[0] = { ...op.series[0], ...a.series[0] };
+    if (escala) Object.assign(op, legendaEscala(t, false, itens.map((x) => x.valor)));  // o modo largo liga a legenda depois
     return op;
   }, {
     tabela,
     // depois do desenho e a cada redimensionamento: no modo largo o raio acompanha a largura
     depois: (inst, t) => {
       const largo = inst.getWidth() >= 320;
-      if (largo || largo !== largoAtual) { largoAtual = largo; inst.setOption(arranjo(t, largo, inst.getWidth(), inst.getHeight())); }
-      if (escala && largo) { inst.setOption(legendaEscala(t, largo, inst.getWidth(), inst.getHeight())); comEscala = true; }
-      if (escala && !largo && comEscala) { inst.setOption({ graphic: [{ id: 'escala', $action: 'remove' }] }); comEscala = false; }
+      // uma atualização só: dentro do evento 'finished' o ECharts ignora um segundo setOption seguido
+      const op = {};
+      if (largo || largo !== largoAtual) { largoAtual = largo; Object.assign(op, arranjo(t, largo, inst.getWidth(), inst.getHeight())); }
+      if (escala) Object.assign(op, legendaEscala(t, largo, itens.map((x) => x.valor)));
+      if (Object.keys(op).length) inst.setOption(op);
     },
   });
 }

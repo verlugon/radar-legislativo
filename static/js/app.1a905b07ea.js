@@ -6,6 +6,10 @@ import * as fmt from './format.8856358c75.js';
 
 export async function iniciar() {
   iniciarShell();
+  // deixa o navegador pintar a página (texto, cards, notas) antes de baixar e processar os dados: em
+  // Proposições (~500 KB de dados) a primeira pintura esperava os JSON e o Lighthouse no celular caía para
+  // ~80 (FCP 2,9 s). O setTimeout cobre aba em segundo plano, onde requestAnimationFrame não dispara.
+  await new Promise((pronto) => { requestAnimationFrame(() => setTimeout(pronto, 0)); setTimeout(pronto, 100); });
   try {
     const m = await meta();
     definirCoresTemas(m.temas);

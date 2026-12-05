@@ -1,5 +1,5 @@
 // Deputados: mapa por UF, ranking de atividade, tabela e perfil em drawer.
-import { iniciar, seguro } from '../app.3b9094f3e7.js';
+import { iniciar, seguro } from '../app.1a905b07ea.js';
 import { dados } from '../data.4fb3031e8e.js';
 import { GRADIENTE, barras, eixoAte, limitesCor, linhaMedia, mediaDe, montar } from '../charts.13461b0566.js';
 import { abrirDrawer, notaDivergencia, Tabela, textoLotes, vazio } from '../ui.26d9e7f076.js';

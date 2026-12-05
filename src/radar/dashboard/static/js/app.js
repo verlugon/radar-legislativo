@@ -4,12 +4,25 @@ import { definirCoresTemas } from './charts.js';
 import { badgeAtualizacao, iniciarShell, toast } from './ui.js';
 import * as fmt from './format.js';
 
+/** Espera o navegador registrar a primeira pintura de conteúdo (FCP) antes de baixar e processar os dados.
+ *  Sem isso, em Proposições (~500 KB) e às vezes na Agenda a primeira pintura esperava os JSON e o Lighthouse
+ *  no celular caía para ~80 (FCP 2,9–3,0 s, contra 0,9 s). Limite de 300 ms: aba em segundo plano não pinta. */
+function primeiraPintura() {
+  return new Promise((pronto) => {
+    const fcp = () => performance.getEntriesByName('first-contentful-paint').length > 0;
+    if (fcp()) { pronto(); return; }
+    try {
+      new PerformanceObserver((lista, obs) => {
+        if (lista.getEntries().some((e) => e.name === 'first-contentful-paint')) { obs.disconnect(); pronto(); }
+      }).observe({ type: 'paint', buffered: true });
+    } catch { /* navegador sem PerformanceObserver de pintura: fica o limite */ }
+    setTimeout(pronto, 300);
+  });
+}
+
 export async function iniciar() {
   iniciarShell();
-  // deixa o navegador pintar a página (texto, cards, notas) antes de baixar e processar os dados: em
-  // Proposições (~500 KB de dados) a primeira pintura esperava os JSON e o Lighthouse no celular caía para
-  // ~80 (FCP 2,9 s). O setTimeout cobre aba em segundo plano, onde requestAnimationFrame não dispara.
-  await new Promise((pronto) => { requestAnimationFrame(() => setTimeout(pronto, 0)); setTimeout(pronto, 100); });
+  await primeiraPintura();
   try {
     const m = await meta();
     definirCoresTemas(m.temas);

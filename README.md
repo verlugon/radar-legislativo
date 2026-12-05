@@ -12,6 +12,12 @@ Telegram, e-mail semanal com o Top 5 e painéis públicos atualizados todo dia �
 
 ![Visão Executiva dos painéis](docs/imagens/painel_visao_executiva.png)
 
+No cabeçalho de cada painel, três botões ajustam a leitura, e a escolha fica salva no navegador:
+**tema claro ou escuro**; **cores para daltônicos**, que troca o verde→vermelho dos gráficos e do mapa pelo
+azul→laranja da paleta Okabe-Ito; e o **visual do site**: o Original ou o *Plenário*, inspirado no carpete
+verde da Câmara e nas cúpulas do Congresso, em 8 paletas brasileiras (Amazônia, Bandeira, Café, Câmara,
+Cerrado, Cordel, Ouro Preto e Pantanal).
+
 ## O problema
 
 A **Bússola Pública** vende inteligência legislativa a escritórios de advocacia e áreas de Relações

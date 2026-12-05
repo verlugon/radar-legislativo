@@ -107,6 +107,15 @@ acessível em cada gráfico e modo para daltônicos. Os rankings mostram as 15 p
 continua legível); a tabela do gráfico traz a lista completa, com rolagem e ordenação por coluna. Arquivos de dados acima de 1 MB são divididos em partes,
 sem cortar linhas. → Qualquer pessoa vê o resultado sem login.
 
+**Leitura acessível e identidade brasileira, à escolha de quem lê.**
+Três botões no cabeçalho, com a escolha salva no navegador: tema claro ou escuro; cores para daltônicos (o
+verde→âmbar→vermelho vira azul→areia→laranja, extremos da paleta Okabe-Ito, legível para quem não distingue
+verde de vermelho); e o visual do site, o Original (grafite neutro, padrão) ou o *Plenário* em 8 paletas
+inspiradas no Brasil (Amazônia, Bandeira, Café, Câmara, Cerrado, Cordel, Ouro Preto e Pantanal). Nas
+paletas, o vermelho nunca colore números nem barras, porque no painel ele significa queda; e a fonte do
+Plenário só é baixada por quem o escolhe. → O visual padrão segue leve (Lighthouse ≥ 92 no celular) e
+cada pessoa lê do jeito que enxerga melhor.
+
 **Testado em vários aparelhos.**
 No tablet, um toque chegava ao mapa como dois cliques (o segundo desfazia o filtro). O mapa passou a ignorar
 um clique a menos de 0,7 s do anterior. → Controles que ligam/desligam algo precisam ser testados em telas de

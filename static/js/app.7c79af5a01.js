@@ -30,6 +30,9 @@ export async function iniciar() {
 
 /** Executa `fn` e mostra estado de erro no elemento se falhar (um card nunca derruba a página). */
 export async function seguro(el, fn) {
+  // cede a vez ao navegador antes de cada card: os gráficos da página saem em tarefas curtas, não numa longa
+  // (Deputados no celular chegou a 1,5 s de bloqueio — TBT — com tudo desenhado de uma vez)
+  await new Promise((pronto) => setTimeout(pronto, 0));
   try { await fn(); } catch (e) {
     console.error(e);
     if (el) el.innerHTML = `<div class="empty">Não foi possível montar este painel (${fmt.escapar(e.message)}).</div>`;

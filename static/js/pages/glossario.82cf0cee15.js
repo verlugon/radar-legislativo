@@ -1,5 +1,5 @@
 // Glossário: busca instantânea pelos termos e destaque do termo aberto por link (#id).
-import { iniciar } from '../app.7c79af5a01.js';
+import { iniciar } from '../app.840ccc8ea9.js';
 
 await iniciar();
 const campo = document.getElementById('busca-glossario');

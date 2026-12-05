@@ -1,5 +1,5 @@
 // Visão Executiva: KPIs da semana, série diária, temas, Top 5 e pautas críticas.
-import { iniciar, seguro } from '../app.7c79af5a01.js';
+import { iniciar, seguro } from '../app.840ccc8ea9.js';
 import { dados } from '../data.4fb3031e8e.js';
 import { barras, corTema, linhaMedia, mediaDe, montar, PALETA, celula, posicao } from '../charts.13461b0566.js';
 import { badgeImpacto, chipTema, kpi, vazio } from '../ui.26d9e7f076.js';

@@ -10,6 +10,8 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
+import re
 import shutil
 import time
 from datetime import UTC, date, datetime
@@ -176,35 +178,66 @@ def montar_meta(conn) -> dict:
 
 
 # ------------------------------------------------------------------ estáticos e páginas
+_IMPORT_JS = re.compile(r"""(['"])(\.{1,2}/[^'"]+\.js)\1""")
+
+
 def copiar_static(out_dir: Path) -> dict[str, str]:
-    """Copia `static/` acrescentando hash de conteúdo aos CSS/JS (cache busting). Devolve o mapa."""
+    """Copia `static/` acrescentando hash de conteúdo aos CSS/JS (cache busting). Devolve o mapa.
+
+    Nos módulos ES o hash é calculado DEPOIS de os imports apontarem para os nomes com hash das dependências:
+    se `ui.js` muda, mudam também os nomes de `app.js` e das páginas que o importam. Antes o hash vinha do
+    arquivo original, e uma página com o mesmo nome em cache seguia pedindo o `ui.js` antigo."""
     destino = out_dir / "static"
     if destino.exists():
         shutil.rmtree(destino)
     mapa: dict[str, str] = {}
+    fontes_js: dict[str, str] = {}
     for origem in sorted(STATIC.rglob("*")):
         if origem.is_dir():
             continue
         rel = origem.relative_to(STATIC).as_posix()
+        if origem.suffix == ".js":
+            fontes_js[rel] = origem.read_text(encoding="utf-8")
+            continue
         nome = rel
-        if origem.suffix in (".css", ".js"):
+        if origem.suffix == ".css":
             h = hashlib.sha256(origem.read_bytes()).hexdigest()[:10]
             nome = f"{rel[: -len(origem.suffix)]}.{h}{origem.suffix}"
         alvo = destino / nome
         alvo.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(origem, alvo)
         mapa[rel] = f"static/{nome}"
-    # módulos ES importam uns aos outros pelo nome original: reescreve os imports com o hash
-    for rel, publicado in mapa.items():
-        if rel.endswith(".js"):
-            arq = out_dir / publicado
-            conteudo = arq.read_text(encoding="utf-8")
-            for outro, pub_outro in mapa.items():
-                if outro.endswith(".js"):
-                    base_outro = Path(outro).name
-                    conteudo = conteudo.replace(f"/{base_outro}'", f"/{Path(pub_outro).name}'")
-                    conteudo = conteudo.replace(f"./{base_outro}'", f"./{Path(pub_outro).name}'")
-            arq.write_text(conteudo, encoding="utf-8")
+
+    finais: dict[
+        str, tuple[str, str]
+    ] = {}  # rel -> (nome com hash, conteúdo com imports reescritos)
+
+    def resolver(rel: str, pilha: tuple[str, ...] = ()) -> tuple[str, str]:
+        if rel in finais:
+            return finais[rel]
+        if rel in pilha:
+            raise ValueError(f"import circular entre módulos: {' -> '.join((*pilha, rel))}")
+        base = Path(rel).parent
+
+        def trocar(m: re.Match) -> str:
+            alvo_rel = (base / m.group(2)).as_posix()
+            alvo_rel = Path(os.path.normpath(alvo_rel)).as_posix()
+            if alvo_rel not in fontes_js:
+                return m.group(0)
+            nome_dep = Path(resolver(alvo_rel, (*pilha, rel))[0]).name
+            return f"{m.group(1)}{Path(m.group(2)).parent.as_posix()}/{nome_dep}{m.group(1)}"
+
+        conteudo = _IMPORT_JS.sub(trocar, fontes_js[rel])
+        h = hashlib.sha256(conteudo.encode("utf-8")).hexdigest()[:10]
+        finais[rel] = (f"{rel[:-3]}.{h}.js", conteudo)
+        return finais[rel]
+
+    for rel in fontes_js:
+        nome, conteudo = resolver(rel)
+        alvo = destino / nome
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        alvo.write_text(conteudo, encoding="utf-8")
+        mapa[rel] = f"static/{nome}"
     return mapa
 
 

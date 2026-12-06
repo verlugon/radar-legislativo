@@ -196,3 +196,26 @@ def test_nota_mensal_de_despesas_gerada_no_build():
         str(b.texto_mensal([{"ano": 2020, "mes": 1, "divulgacao": 1}], hoje=datetime(2026, 11, 29)))
         == ""
     )
+
+
+def test_hash_do_modulo_muda_quando_a_dependencia_muda(tmp_path, monkeypatch):
+    """Cache busting em cascata: se `ui.js` muda, a página que o importa também ganha nome novo (antes o hash
+    vinha do arquivo original e a página em cache seguia pedindo o `ui.js` antigo)."""
+    from radar.dashboard import build
+
+    fonte = tmp_path / "static"
+    (fonte / "js" / "pages").mkdir(parents=True)
+    (fonte / "js" / "ui.js").write_text("export const versao = 1;\n", encoding="utf-8")
+    (fonte / "js" / "pages" / "index.js").write_text(
+        "import { versao } from '../ui.js';\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(build, "STATIC", fonte)
+
+    antes = build.copiar_static(tmp_path / "site1")
+    (fonte / "js" / "ui.js").write_text("export const versao = 2;\n", encoding="utf-8")
+    depois = build.copiar_static(tmp_path / "site2")
+
+    assert antes["js/ui.js"] != depois["js/ui.js"]
+    assert antes["js/pages/index.js"] != depois["js/pages/index.js"]  # a página muda junto
+    pagina = (tmp_path / "site2" / depois["js/pages/index.js"]).read_text(encoding="utf-8")
+    assert f"'../{depois['js/ui.js'].split('/')[-1]}'" in pagina  # e importa o ui.js novo

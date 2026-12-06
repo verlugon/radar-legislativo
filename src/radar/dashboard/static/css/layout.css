@@ -16,16 +16,17 @@ img { max-width: 100%; }
 .app.is-collapsed { grid-template-columns: var(--sidebar-mini) 1fr; }
 .scrim { display: none; }
 
-/* barra lateral */
+/* barra lateral: altura = parte visível da tela (100dvh). No tablet/celular, 100vh inclui a área atrás da barra de
+   endereço do navegador e o pé da barra lateral (Stack, silhueta do Congresso) só aparecia rolando a página */
 .sidebar {
-  position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--surface);
+  position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto; background: var(--surface);
   border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: var(--space-4) var(--space-3);
 }
-/* silhueta do Congresso Nacional (cúpula do Senado, torres e prato da Câmara) no fim do rodapé da barra lateral:
-   desenho próprio em SVG, usado como máscara para assumir a cor de cada tema (--cupula-cor; o Plenário usa o
-   latão). Fica no fluxo, logo abaixo do "Código no GitHub": nunca encosta no texto, mesmo com rolagem. */
-.sidebar__foot::after {
-  content: ""; display: block; height: 46px; margin: var(--space-6) var(--space-2) var(--space-1); pointer-events: none;
+/* silhueta do Congresso Nacional (cúpula do Senado, torres e prato da Câmara) no alto do rodapé da barra lateral,
+   entre o menu e o Stack (o espaço livre abaixo de "Glossário"): aparece sem rolar, mesmo no tablet. Desenho
+   próprio em SVG, usado como máscara para assumir a cor de cada tema (--cupula-cor; o Plenário usa o latão). */
+.sidebar__foot::before {
+  content: ""; display: block; height: 46px; margin: 0 var(--space-2) var(--space-5); pointer-events: none;
   background: var(--cupula-cor, color-mix(in srgb, var(--accent) 30%, transparent));
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 240 72%22%3E%3Cpath d=%22M0 64h240v3H0z%22/%3E%3Cpath d=%22M30 64a30 19 0 0 1 60 0z%22/%3E%3Cpath d=%22M104 10h11v54h-11zM119 10h11v54h-11zM115 34h4v3h-4z%22/%3E%3Cpath d=%22M148 45h70c-6 12-19 17-35 17s-29-5-35-17z%22/%3E%3Cpath d=%22M181 62h4v2h-4z%22/%3E%3C/svg%3E") center bottom / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 240 72%22%3E%3Cpath d=%22M0 64h240v3H0z%22/%3E%3Cpath d=%22M30 64a30 19 0 0 1 60 0z%22/%3E%3Cpath d=%22M104 10h11v54h-11zM119 10h11v54h-11zM115 34h4v3h-4z%22/%3E%3Cpath d=%22M148 45h70c-6 12-19 17-35 17s-29-5-35-17z%22/%3E%3Cpath d=%22M181 62h4v2h-4z%22/%3E%3C/svg%3E") center bottom / contain no-repeat;
@@ -46,7 +47,8 @@ img { max-width: 100%; }
 .sidebar__foot { margin-top: auto; padding: var(--space-4) var(--space-2) 0; font-size: var(--fs-xs); color: var(--text-muted); }
 .sidebar__foot a { color: var(--text-muted); }
 /* resumo do stack no rodapé da barra lateral (acima da cobertura da API) */
-.stack { padding-bottom: var(--space-3); margin-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
+/* fio acima do STACK: separa a silhueta (ilustração) da parte de informação; o "Código no GitHub" fecha o rodapé */
+.stack { padding-top: var(--space-4); margin-bottom: var(--space-4); border-top: 1px solid var(--border); }
 .stack__titulo { margin: 0 0 var(--space-2); font-size: var(--fs-xs); font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: .04em; }
 .stack__lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; line-height: 1.4; }
 .stack__lista strong { color: var(--text); font-weight: 600; }

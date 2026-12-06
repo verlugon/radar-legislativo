@@ -38,7 +38,7 @@
 [data-visual="plenario"] .brand__sub, [data-visual="plenario"] .sidebar__foot,
 [data-visual="plenario"] .sidebar__foot a { color: color-mix(in srgb, var(--verde-texto) 72%, transparent); }
 [data-visual="plenario"] .stack__titulo, [data-visual="plenario"] .stack__lista strong { color: var(--latao); }
-[data-visual="plenario"] .stack { border-bottom-color: color-mix(in srgb, var(--verde-texto) 15%, transparent); }
+[data-visual="plenario"] .stack { border-top-color: color-mix(in srgb, var(--verde-texto) 18%, transparent); }
 [data-visual="plenario"] .nav a { color: color-mix(in srgb, var(--verde-texto) 80%, transparent); border-radius: var(--radius-full); font-weight: 600; }
 [data-visual="plenario"] .nav a:hover { background: color-mix(in srgb, var(--verde-texto) 9%, transparent); color: #fff; }
 [data-visual="plenario"] .nav a[aria-current="page"] { background: var(--latao); color: var(--sobre-latao, #0C3B2E); font-weight: 800; }

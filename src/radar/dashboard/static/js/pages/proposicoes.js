@@ -107,14 +107,16 @@ function desenharTabela() {
   graficos.tabela = new Tabela(document.getElementById('tabela-proposicoes'), {
     linhas: props, nomeCsv: 'proposicoes_recentes', filtroExtra: (p) => passa(p.tema_ia),
     colunas: [
-      { chave: 'rotulo', titulo: 'Proposição', valor: (p) => fmt.proposicao(p), render: (p) => `<strong>${fmt.escapar(fmt.proposicao(p))}</strong>` },
-      { chave: 'data_apresentacao', titulo: 'Apresentação', render: (p) => fmt.data(p.data_apresentacao) },
-      { chave: 'tema_ia', titulo: 'Tema (IA)', render: (p) => chipTema(p.tema_ia) },
+      // colunas curtas só com a largura do conteúdo (ajustar): o resumo da IA fica com o espaço que sobra
+      { chave: 'rotulo', ajustar: true, titulo: 'Proposição', valor: (p) => fmt.proposicao(p), render: (p) => `<strong>${fmt.escapar(fmt.proposicao(p))}</strong>` },
+      { chave: 'data_apresentacao', ajustar: true, titulo: 'Data', render: (p) => fmt.data(p.data_apresentacao) },
+      { chave: 'tema_ia', ajustar: true, titulo: 'Tema (IA)', render: (p) => chipTema(p.tema_ia) },
       // por nível (alto > médio > baixo), não em ordem alfabética
-      { chave: 'nivel_impacto', titulo: 'Impacto', ordenar: (p) => ({ alto: 3, medio: 2, médio: 2, baixo: 1 })[String(p.nivel_impacto || '').toLowerCase()] ?? null,
+      { chave: 'nivel_impacto', ajustar: true, titulo: 'Impacto', ordenar: (p) => ({ alto: 3, medio: 2, médio: 2, baixo: 1 })[String(p.nivel_impacto || '').toLowerCase()] ?? null,
         render: (p) => badgeImpacto(p.nivel_impacto) },
+      // relevância ao lado do impacto: os dois resumem o peso da proposição; o resumo (texto longo) fecha a linha
+      { chave: 'relevancia_score', ajustar: true, titulo: 'Relevância', num: true, render: (p) => fmt.num1((p.relevancia_score || 0) * 100) },
       { chave: 'resumo_executivo', titulo: 'Resumo da IA', clip: true, valor: (p) => p.resumo_executivo || p.ementa },
-      { chave: 'relevancia_score', titulo: 'Relevância', num: true, render: (p) => fmt.num1((p.relevancia_score || 0) * 100) },
     ],
     aoClicar: detalhe,
   });

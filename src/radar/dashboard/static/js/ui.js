@@ -42,25 +42,26 @@ export function iniciarShell() {
       location.reload();
     });
   }
-  // visual do site: Original (padrão) ou o Plenário em 8 paletas; menu no botão de paleta. Salva e recarrega
+  // visual do site: o Plenário em 8 paletas (Câmara é o padrão) ou o Original; menu no botão de paleta. Salva e recarrega
   // (fontes e cores dos gráficos são relidas)
   const botaoVisual = document.querySelector('[data-action="visual"]');
   const menuVisual = document.querySelector('.visual-menu');
   if (botaoVisual && menuVisual) {
-    let escolhido = 'original';
-    try { escolhido = localStorage.getItem('radar-visual') || 'original'; } catch { /* modo privado */ }
+    let escolhido = 'plenario';
+    try { escolhido = localStorage.getItem('radar-visual') || 'plenario'; } catch { /* modo privado */ }
     if (!document.documentElement.dataset.visual) escolhido = 'original';
     const itens = [...menuVisual.querySelectorAll('[data-visual]')];
     itens.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.visual === escolhido)));
     const nome = itens.find((b) => b.dataset.visual === escolhido)?.querySelector('strong')?.textContent || 'Original';
     botaoVisual.title = `Visual do site: ${nome}`;
-    botaoVisual.setAttribute('aria-pressed', String(escolhido !== 'original'));
+    // sem destaque fixo no botão: com a Câmara como padrão ele ficaria sempre aceso; a escolha aparece no menu
     const abrir = (sim) => { menuVisual.hidden = !sim; botaoVisual.setAttribute('aria-expanded', String(sim)); if (sim) (itens.find((b) => b.getAttribute('aria-checked') === 'true') || itens[0]).focus(); };
     botaoVisual.addEventListener('click', (e) => { e.stopPropagation(); abrir(menuVisual.hidden); });
     document.addEventListener('click', (e) => { if (!menuVisual.hidden && !menuVisual.contains(e.target)) abrir(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menuVisual.hidden) { abrir(false); botaoVisual.focus(); } });
     itens.forEach((b) => b.addEventListener('click', () => {
-      try { if (b.dataset.visual === 'original') localStorage.removeItem('radar-visual'); else localStorage.setItem('radar-visual', b.dataset.visual); } catch { /* modo privado */ }
+      // o Original também fica salvo: sem escolha, o site abre na Câmara
+      try { localStorage.setItem('radar-visual', b.dataset.visual); } catch { /* modo privado */ }
       location.reload();
     }));
   }
@@ -184,7 +185,7 @@ export class Tabela {
   valor(c, l) { return c.valor ? c.valor(l) : l[c.chave]; }
   valorOrdem(c, l) { return c.ordenar ? c.ordenar(l) : this.valor(c, l); }
   cabecalho() {
-    const th = this.colunas.map((c, i) => `<th scope="col" class="${c.num ? 'num' : ''}" aria-sort="${this.ordem === i ? (this.dir > 0 ? 'ascending' : 'descending') : 'none'}">
+    const th = this.colunas.map((c, i) => `<th scope="col" class="${c.num ? 'num' : ''}${c.ajustar ? ' col-ajustada' : ''}" aria-sort="${this.ordem === i ? (this.dir > 0 ? 'ascending' : 'descending') : 'none'}">
       <button type="button" data-col="${i}" title="Ordenar por ${fmt.escapar(c.titulo)}">${fmt.escapar(c.titulo)}<span aria-hidden="true">${this.ordem === i ? (this.dir > 0 ? '▲' : '▼') : SETAS_ORDEM}</span></button></th>`).join('');
     this.el.querySelector('thead').innerHTML = `<tr>${th}</tr>`;
     this.el.querySelectorAll('thead button').forEach((b) => b.addEventListener('click', () => {
@@ -210,6 +211,13 @@ export class Tabela {
     return ls;
   }
   atualizar(linhas) { if (linhas) this.todas = linhas; this.pagina = 0; this.render(); }
+  /** Ordena pela coluna `chave` a partir do código (ex.: a métrica escolhida num filtro); dir -1 = maior primeiro.
+   *  Depois disso a pessoa continua podendo clicar em qualquer cabeçalho. */
+  ordenarPor(chave, dir = -1) {
+    const i = this.colunas.findIndex((c) => c.chave === chave);
+    if (i < 0) return;
+    this.ordem = i; this.dir = dir; this.pagina = 0; this.cabecalho(); this.render();
+  }
   render() {
     const ls = this.filtradas();
     const paginas = Math.max(1, Math.ceil(ls.length / this.porPagina));
@@ -220,7 +228,7 @@ export class Tabela {
       const conteudo = c.render ? c.render(l) : fmt.escapar(c.num ? fmt.num(this.valor(c, l)) : this.valor(c, l) ?? '—');
       // texto longo: até 3 linhas na tabela, completo no tooltip (title)
       const corpo = c.clip ? `<div class="clip3" title="${fmt.escapar(this.valor(c, l) ?? '')}">${conteudo}</div>` : conteudo;
-      return `<td class="${c.num ? 'num' : ''} ${c.clip ? 'cell-clip' : ''}">${corpo}</td>`;
+      return `<td class="${c.num ? 'num' : ''} ${c.clip ? 'cell-clip' : ''}${c.ajustar ? ' col-ajustada' : ''}">${corpo}</td>`;
     }).join('')}</tr>`).join('') : `<tr><td colspan="${this.colunas.length}">${vazio()}</td></tr>`;
     if (this.aoClicar) {
       tbody.querySelectorAll('tr[data-i]').forEach((tr) => {

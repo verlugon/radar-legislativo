@@ -110,11 +110,11 @@ sem cortar linhas. → Qualquer pessoa vê o resultado sem login.
 **Leitura acessível e identidade brasileira, à escolha de quem lê.**
 Três botões no cabeçalho, com a escolha salva no navegador: tema claro ou escuro; cores para daltônicos (o
 verde→âmbar→vermelho vira azul→areia→laranja, extremos da paleta Okabe-Ito, legível para quem não distingue
-verde de vermelho); e o visual do site, o Original (grafite neutro, padrão) ou o *Plenário* em 8 paletas
-inspiradas no Brasil (Amazônia, Bandeira, Café, Câmara, Cerrado, Cordel, Ouro Preto e Pantanal). Nas
-paletas, o vermelho nunca colore números nem barras, porque no painel ele significa queda; e a fonte do
-Plenário só é baixada por quem o escolhe. → O visual padrão segue leve (Lighthouse ≥ 92 no celular) e
-cada pessoa lê do jeito que enxerga melhor.
+verde de vermelho); e o visual do site, o *Plenário* em 8 paletas inspiradas no Brasil (Amazônia, Bandeira,
+Café, Câmara, Cerrado, Cordel, Ouro Preto e Pantanal), com a Câmara como padrão, ou o Original (grafite
+neutro). Nas paletas, o vermelho nunca colore números nem barras, porque no painel ele significa queda. A
+barra lateral traz a silhueta do Congresso Nacional (desenho próprio em SVG) na cor de cada tema. → Uma
+identidade ligada ao tema do projeto, e cada pessoa lê do jeito que enxerga melhor.
 
 **Testado em vários aparelhos.**
 No tablet, um toque chegava ao mapa como dois cliques (o segundo desfazia o filtro). O mapa passou a ignorar

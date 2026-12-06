@@ -515,6 +515,21 @@ function perfil(d) {
     <p><a href="https://www.camara.leg.br/deputados/${d.id_deputado}" target="_blank" rel="noopener">Perfil na Câmara<span class="sr-only"> (abre em nova aba)</span></a></p>`, d.nome);
 }
 
+// grade ordenada pela métrica do mapa (maior primeiro); "Deputados" (contagem por UF) não existe por deputado:
+// vira a coluna "Deputados na UF" = quantos deputados da seleção (filtro de partido) a UF dele tem, como no mapa
+const COLUNA_DA_METRICA = { score_atividade_medio: 'score_atividade', gasto_por_deputado: 'gasto_total',
+  presenca_votacoes_media: 'presenca_votacoes_pct', deputados: 'deputados_uf' };
+let bancadaCache = { chave: null, porUf: {} };
+const deputadosNaUf = (uf) => {
+  if (bancadaCache.chave !== selPartido.value) {
+    const porUf = {};
+    for (const d of doPartido()) porUf[d.sigla_uf] = (porUf[d.sigla_uf] || 0) + 1;
+    bancadaCache = { chave: selPartido.value, porUf };
+  }
+  return bancadaCache.porUf[uf] || 0;
+};
+const ordenarPelaMetrica = () => tabela?.ordenarPor(COLUNA_DA_METRICA[selMetrica.value]);
+
 function desenharTabela() {
   if (tabela) { tabela.atualizar(); return; }
   tabela = new Tabela(document.getElementById('tabela-deputados'), {
@@ -523,6 +538,7 @@ function desenharTabela() {
       { chave: 'nome', titulo: 'Deputado', render: (d) => `<span class="person"><img class="avatar" src="${fmt.escapar(d.url_foto)}" alt="" loading="lazy" width="36" height="36">${fmt.escapar(d.nome)}</span>` },
       { chave: 'sigla_partido', titulo: 'Partido' },
       { chave: 'sigla_uf', titulo: 'UF' },
+      { chave: 'deputados_uf', titulo: 'Deputados na UF', num: true, valor: (d) => deputadosNaUf(d.sigla_uf) },
       { chave: 'score_atividade', titulo: 'Score', num: true, render: (d) => fmt.num1(d.score_atividade) },
       { chave: 'autorias', titulo: 'Autorias', num: true },
       { chave: 'presenca_votacoes_pct', titulo: 'Presença', num: true, render: (d) => fmt.pct(d.presenca_votacoes_pct) },
@@ -530,6 +546,7 @@ function desenharTabela() {
       { chave: 'gasto_total', titulo: 'Cota (R$)', num: true, render: (d) => fmt.brl(d.gasto_total) },
     ],
   });
+  ordenarPelaMetrica();
 }
 
 function aplicar() {
@@ -546,7 +563,7 @@ selRegiao.addEventListener('change', () => {
   if (selRegiao.value && selUf.value && regiaoDe[selUf.value] !== selRegiao.value) selUf.value = '';
   aplicar();
 });
-selMetrica.addEventListener('change', desenharMapa);
+selMetrica.addEventListener('change', () => { desenharMapa(); ordenarPelaMetrica(); });
 
 await seguro(document.getElementById('graf-mapa'), desenharMapa);
 await seguro(document.getElementById('graf-bancada-partido'), desenharBancadas);

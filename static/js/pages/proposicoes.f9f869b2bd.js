@@ -1,8 +1,8 @@
 // Proposições e Temas: área por tema/semana, acurácia da IA, treemap, tramitação, setores e tabela.
-import { iniciar, seguro } from '../app.c118b3c754.js';
+import { iniciar, seguro } from '../app.975031d793.js';
 import { dados } from '../data.4fb3031e8e.js';
-import { barras, corGradiente, corTema, gauge, linhaMedia, mediaDe, montar, celula, posicao } from '../charts.8baecc0bcf.js';
-import { abrirDrawer, badgeImpacto, chipTema, notaDivergencia, Tabela, textoLotes, vazio } from '../ui.26d9e7f076.js';
+import { barras, corGradiente, corTema, gauge, linhaMedia, mediaDe, montar, celula, posicao } from '../charts.935a32577f.js';
+import { abrirDrawer, badgeImpacto, chipTema, notaDivergencia, Tabela, textoLotes, vazio } from '../ui.302574e7f4.js';
 import * as estado from '../state.5a8b15fdf7.js';
 import * as fmt from '../format.8856358c75.js';
 
@@ -107,14 +107,16 @@ function desenharTabela() {
   graficos.tabela = new Tabela(document.getElementById('tabela-proposicoes'), {
     linhas: props, nomeCsv: 'proposicoes_recentes', filtroExtra: (p) => passa(p.tema_ia),
     colunas: [
-      { chave: 'rotulo', titulo: 'Proposição', valor: (p) => fmt.proposicao(p), render: (p) => `<strong>${fmt.escapar(fmt.proposicao(p))}</strong>` },
-      { chave: 'data_apresentacao', titulo: 'Apresentação', render: (p) => fmt.data(p.data_apresentacao) },
-      { chave: 'tema_ia', titulo: 'Tema (IA)', render: (p) => chipTema(p.tema_ia) },
+      // colunas curtas só com a largura do conteúdo (ajustar): o resumo da IA fica com o espaço que sobra
+      { chave: 'rotulo', ajustar: true, titulo: 'Proposição', valor: (p) => fmt.proposicao(p), render: (p) => `<strong>${fmt.escapar(fmt.proposicao(p))}</strong>` },
+      { chave: 'data_apresentacao', ajustar: true, titulo: 'Data', render: (p) => fmt.data(p.data_apresentacao) },
+      { chave: 'tema_ia', ajustar: true, titulo: 'Tema (IA)', render: (p) => chipTema(p.tema_ia) },
       // por nível (alto > médio > baixo), não em ordem alfabética
-      { chave: 'nivel_impacto', titulo: 'Impacto', ordenar: (p) => ({ alto: 3, medio: 2, médio: 2, baixo: 1 })[String(p.nivel_impacto || '').toLowerCase()] ?? null,
+      { chave: 'nivel_impacto', ajustar: true, titulo: 'Impacto', ordenar: (p) => ({ alto: 3, medio: 2, médio: 2, baixo: 1 })[String(p.nivel_impacto || '').toLowerCase()] ?? null,
         render: (p) => badgeImpacto(p.nivel_impacto) },
+      // relevância ao lado do impacto: os dois resumem o peso da proposição; o resumo (texto longo) fecha a linha
+      { chave: 'relevancia_score', ajustar: true, titulo: 'Relevância', num: true, render: (p) => fmt.num1((p.relevancia_score || 0) * 100) },
       { chave: 'resumo_executivo', titulo: 'Resumo da IA', clip: true, valor: (p) => p.resumo_executivo || p.ementa },
-      { chave: 'relevancia_score', titulo: 'Relevância', num: true, render: (p) => fmt.num1((p.relevancia_score || 0) * 100) },
     ],
     aoClicar: detalhe,
   });

@@ -12,10 +12,10 @@
     /* aplica o tema salvo antes de pintar (evita piscar) */
     try { const t = localStorage.getItem('radar-tema'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
     try { if (localStorage.getItem('radar-cores') === 'daltonico') document.documentElement.dataset.cores = 'daltonico'; } catch (e) {}
-    /* visual escolhido no menu de paleta do cabeçalho: Original (padrão) ou o Plenário em 8 paletas brasileiras;
-       a fonte do Plenário só carrega para quem o escolheu */
+    /* visual escolhido no menu de paleta do cabeçalho: o Plenário em 8 paletas brasileiras (Câmara é o padrão, para
+       quem ainda não escolheu) ou o Original; a fonte do Plenário (Archivo) carrega junto */
     try {
-      const v = localStorage.getItem('radar-visual');
+      const v = localStorage.getItem('radar-visual') || 'plenario';
       if (['plenario', 'bandeira', 'cerrado', 'amazonia', 'cordel', 'pantanal', 'cafe', 'ouro-preto'].includes(v)) {
         document.documentElement.dataset.visual = 'plenario';
         if (v !== 'plenario') document.documentElement.dataset.paleta = v;
@@ -27,9 +27,9 @@
   </script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="static/css/tokens.4cd30fe73f.css">
-  <link rel="stylesheet" href="static/css/layout.fc5a2fc37f.css">
-  <link rel="stylesheet" href="static/css/components.2cc21846f6.css">
-  <link rel="stylesheet" href="static/css/plenario.3c3cd1d868.css">
+  <link rel="stylesheet" href="static/css/layout.10c3097a54.css">
+  <link rel="stylesheet" href="static/css/components.6ae0932740.css">
+  <link rel="stylesheet" href="static/css/plenario.075d035552.css">
 </head>
 <body>
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -59,9 +59,9 @@
           <li><strong>IA:</strong> OpenAI gpt-4o-mini + embeddings</li>
           <li><strong>Automação:</strong> n8n · Docker Swarm (VPS)</li>
           <li><strong>Painéis:</strong> Jinja2 + ECharts · GitHub Pages</li>
+          <li><strong>Cobertura da API:</strong> <span data-meta="cobertura">78/78</span> endpoints</li>
         </ul>
       </section>
-      <p>Cobertura da API: <strong data-meta="cobertura">78/78</strong> endpoints</p>
       <p><a href="https://github.com/verlugon/radar-legislativo" rel="noopener">Código no GitHub</a></p>
     </div>
   </aside>
@@ -172,6 +172,6 @@
     </footer>
   </div>
 </div>
-<meta name="radar-echarts" content="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" data-integrity="sha384-Mx5lkUEQPM1pOJCwFtUICyX45KNojXbkWdYhkKUKsbv391mavbfoAmONbzkgYPzR"><script type="module" src="static/js/pages/index.c5fa5e82bb.js"></script>
+<meta name="radar-echarts" content="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" data-integrity="sha384-Mx5lkUEQPM1pOJCwFtUICyX45KNojXbkWdYhkKUKsbv391mavbfoAmONbzkgYPzR"><script type="module" src="static/js/pages/index.6abab36223.js"></script>
 </body>
 </html>

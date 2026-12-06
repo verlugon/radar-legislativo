@@ -1,8 +1,8 @@
 // Articulação Política: frentes, partidos nos blocos (sankey), Mesa Diretora e lideranças.
-import { iniciar, seguro } from '../app.c118b3c754.js';
+import { iniciar, seguro } from '../app.975031d793.js';
 import { dados } from '../data.4fb3031e8e.js';
-import { barras, montar, PALETA, linhaMedia, mediaDe, posicao } from '../charts.8baecc0bcf.js';
-import { Tabela, vazio } from '../ui.26d9e7f076.js';
+import { barras, montar, PALETA, linhaMedia, mediaDe, posicao } from '../charts.935a32577f.js';
+import { Tabela, vazio } from '../ui.302574e7f4.js';
 import * as fmt from '../format.8856358c75.js';
 
 await iniciar();

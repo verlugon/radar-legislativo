@@ -178,6 +178,7 @@ def montar_meta(conn) -> dict:
 
 
 # ------------------------------------------------------------------ estáticos e páginas
+CSS_PACOTE = ("css/tokens.css", "css/layout.css", "css/components.css", "css/plenario.css")
 _IMPORT_JS = re.compile(r"""(['"])(\.{1,2}/[^'"]+\.js)\1""")
 
 
@@ -207,6 +208,18 @@ def copiar_static(out_dir: Path) -> dict[str, str]:
         alvo.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(origem, alvo)
         mapa[rel] = f"static/{nome}"
+
+    # Um CSS só para as páginas (06/12/2026): eram 4 <link> bloqueando a primeira pintura (~450 ms no celular,
+    # segundo o PageSpeed). A ordem é a da cascata; os url() relativos continuam valendo (mesma pasta css/).
+    partes = [
+        (STATIC / rel).read_text(encoding="utf-8") for rel in CSS_PACOTE if (STATIC / rel).exists()
+    ]
+    if partes:
+        pacote = "\n".join(partes)
+        nome = f"css/site.{hashlib.sha256(pacote.encode('utf-8')).hexdigest()[:10]}.css"
+        (destino / nome).parent.mkdir(parents=True, exist_ok=True)
+        (destino / nome).write_text(pacote, encoding="utf-8")
+        mapa["css/site.css"] = f"static/{nome}"
 
     finais: dict[
         str, tuple[str, str]

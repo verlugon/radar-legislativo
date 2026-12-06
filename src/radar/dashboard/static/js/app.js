@@ -56,13 +56,58 @@ export async function iniciar() {
   }
 }
 
-/** Executa `fn` e mostra estado de erro no elemento se falhar (um card nunca derruba a página). */
-export async function seguro(el, fn) {
-  // cede a vez ao navegador antes de cada card: os gráficos da página saem em tarefas curtas, não numa longa
-  // (Deputados no celular chegou a 1,5 s de bloqueio — TBT — com tudo desenhado de uma vez)
-  await new Promise((pronto) => setTimeout(pronto, 0));
-  try { await fn(); } catch (e) {
-    console.error(e);
-    if (el) el.innerHTML = `<div class="empty">Não foi possível montar este painel (${fmt.escapar(e.message)}).</div>`;
+/* Cards desenhados sob demanda (06/12/2026). Cada página chama seguro() card a card, de cima para baixo; o card
+   só é desenhado quando ele, ou um card abaixo dele, chega perto da tela. Assim o celular desenha na carga só o
+   que aparece (no Lighthouse, Deputados gastava ~1,3 s de JavaScript desenhando 6 gráficos, a maioria fora da
+   tela). A ordem de chamada é sempre respeitada (um card pode usar o que o anterior calculou), e um card visível
+   desenha também os de cima (link com #âncora no meio da página). As capturas e a impressão desenham tudo. */
+const fila = [];        // { el, fn, feito } na ordem de chamada
+let alvo = -1;          // índice do card mais abaixo que já pediu desenho
+let rodando = null;
+const MARGEM = '0px 0px 400px 0px';  // começa a desenhar um pouco antes de o card entrar na tela
+const observador = 'IntersectionObserver' in window ? new IntersectionObserver((itens) => {
+  for (const it of itens) {
+    if (!it.isIntersecting) continue;
+    observador.unobserve(it.target);
+    pedir(fila.findLastIndex((c) => c.el === it.target));
   }
+}, { rootMargin: MARGEM }) : null;
+
+function pedir(i) {
+  if (i > alvo) alvo = i;
+  rodando ||= (async () => {
+    for (let k = 0; k < fila.length && k <= alvo; k++) {
+      const c = fila[k];
+      if (c.feito) continue;
+      c.feito = true;
+      // cede a vez ao navegador antes de cada card: os gráficos saem em tarefas curtas, não numa longa
+      await new Promise((pronto) => setTimeout(pronto, 0));
+      try { await c.fn(); } catch (e) {
+        console.error(e);
+        if (c.el) c.el.innerHTML = `<div class="empty">Não foi possível montar este painel (${fmt.escapar(e.message)}).</div>`;
+      }
+      c.resolver();
+    }
+    rodando = null;
+    if (fila.some((c, k) => k <= alvo && !c.feito)) pedir(alvo);  // chegou pedido novo durante o laço
+  })();
+}
+
+/** Desenha já todos os cards pendentes (capturas de tela, impressão). Devolve quando terminar. */
+export function desenharTudo() {
+  pedir(fila.length - 1);
+  return Promise.all(fila.map((c) => c.pronto));
+}
+window.radarDesenharTudo = desenharTudo;
+addEventListener('beforeprint', desenharTudo);
+
+/** Registra o card `fn` (desenhado quando `el` chegar perto da tela) e mostra estado de erro no elemento se
+ *  falhar: um card nunca derruba a página. Devolve logo, sem esperar o desenho. */
+export function seguro(el, fn) {
+  const c = { el, fn, feito: false };
+  c.pronto = new Promise((r) => { c.resolver = r; });
+  fila.push(c);
+  if (!el || !observador) pedir(fila.length - 1);
+  else observador.observe(el);
+  return Promise.resolve();
 }

@@ -105,7 +105,9 @@ vez; falhas avisadas no Telegram. Ver [automação](automacao.md).
 HTML gerado com Jinja2 + ECharts e publicado a cada carga: sem servidor para manter, rápido, com tabela
 acessível em cada gráfico e modo para daltônicos. Os rankings mostram as 15 primeiras barras (o gráfico
 continua legível); a tabela do gráfico traz a lista completa, com rolagem e ordenação por coluna. Arquivos de dados acima de 1 MB são divididos em partes,
-sem cortar linhas. → Qualquer pessoa vê o resultado sem login.
+sem cortar linhas. Para carregar rápido no celular, o CSS vai num arquivo só, a fonte é servida pelo próprio site
+(sem Google Fonts, e o IP de quem lê não sai para terceiros) e cada gráfico só é desenhado quando chega perto
+da tela. → Qualquer pessoa vê o resultado sem login.
 
 **Leitura acessível e identidade brasileira, à escolha de quem lê.**
 Três botões no cabeçalho, com a escolha salva no navegador: tema claro ou escuro; cores para daltônicos (o

@@ -219,3 +219,28 @@ def test_hash_do_modulo_muda_quando_a_dependencia_muda(tmp_path, monkeypatch):
     assert antes["js/pages/index.js"] != depois["js/pages/index.js"]  # a página muda junto
     pagina = (tmp_path / "site2" / depois["js/pages/index.js"]).read_text(encoding="utf-8")
     assert f"'../{depois['js/ui.js'].split('/')[-1]}'" in pagina  # e importa o ui.js novo
+
+
+def test_css_num_arquivo_so_e_fonte_servida_pelo_site(tmp_path):
+    """06/12/2026: um <link> de CSS (eram 4 bloqueando a pintura) e a Archivo do próprio site (sem Google Fonts)."""
+    mapa = b.copiar_static(tmp_path)
+    pacote = (tmp_path / mapa["css/site.css"]).read_text(encoding="utf-8")
+    partes = [(b.STATIC / rel).read_text(encoding="utf-8") for rel in b.CSS_PACOTE]
+    assert pacote == "\n".join(partes)  # ordem da cascata preservada
+    for fonte in ("fonts/archivo-latin.woff2", "fonts/archivo-latin-ext.woff2"):
+        assert (tmp_path / mapa[fonte]).read_bytes()[:4] == b"wOF2"
+        assert f'url("../{fonte}")' in pacote
+    base = (b.TEMPLATES / "base.html.j2").read_text(encoding="utf-8")
+    assert "fonts.googleapis" not in base and "gstatic" not in base
+    assert base.count('rel="stylesheet"') == 1
+
+
+def test_cards_fora_da_tela_sao_desenhados_sob_demanda():
+    """seguro() registra o card e devolve logo (a página não espera o desenho); um observador desenha os cards na
+    ordem de chamada quando chegam perto da tela; capturas e impressão desenham tudo."""
+    app = (b.STATIC / "js" / "app.js").read_text(encoding="utf-8")
+    assert "new IntersectionObserver(" in app
+    assert "window.radarDesenharTudo = desenharTudo" in app
+    assert "addEventListener('beforeprint', desenharTudo)" in app
+    corpo = app[app.index("export function seguro(") :]
+    assert "return Promise.resolve();" in corpo.split("\n}\n")[0]

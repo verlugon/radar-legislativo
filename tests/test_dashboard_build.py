@@ -244,3 +244,11 @@ def test_cards_fora_da_tela_sao_desenhados_sob_demanda():
     assert "addEventListener('beforeprint', desenharTudo)" in app
     corpo = app[app.index("export function seguro(") :]
     assert "return Promise.resolve();" in corpo.split("\n}\n")[0]
+
+
+def test_conteiner_do_grafico_tem_papel_antes_do_desenho():
+    """Com o desenho sob demanda, o Lighthouse audita cards ainda não desenhados: aria-label numa div sem papel é
+    'atributo ARIA proibido' (acessibilidade caiu para 96 em 06/12/2026). O papel img vem já no HTML."""
+    comp = (b.TEMPLATES / "partials" / "componentes.html.j2").read_text(encoding="utf-8")
+    for div in re.findall(r"<div [^>]*aria-label=[^>]*>", comp):
+        assert 'role="' in div, div

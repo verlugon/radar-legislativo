@@ -412,14 +412,6 @@ export function rosca({ itens, formatter = fmt.num }) {
   });
 }
 
-export function sparkline(valores, cor) {
-  return (t) => ({
-    grid: { left: 0, right: 0, top: 2, bottom: 2 }, xAxis: { type: 'category', show: false, data: valores.map((_, i) => i) },
-    yAxis: { type: 'value', show: false, min: 'dataMin' }, tooltip: { show: false },
-    series: [{ type: 'line', data: valores, smooth: true, showSymbol: false, lineStyle: { width: 2, color: cor || t.accent }, areaStyle: { opacity: 0.12, color: cor || t.accent } }],
-  });
-}
-
 // gradiente: true pinta o arco pelo valor (0 = vermelho, metade = âmbar, máximo = verde)
 export function gauge({ valor, max = 100, rotulo, formatter = fmt.pct, gradiente = false }) {
   return (t) => ({

@@ -1,7 +1,7 @@
 // Inicialização comum a todas as páginas: shell, tema, metadados e cores dos temas.
 import { meta } from './data.4fb3031e8e.js';
-import { definirCoresTemas } from './charts.935a32577f.js';
-import { badgeAtualizacao, iniciarShell, toast } from './ui.302574e7f4.js';
+import { definirCoresTemas } from './charts.e3c628b272.js';
+import { badgeAtualizacao, iniciarShell, toast } from './ui.5227528f54.js';
 import * as fmt from './format.8856358c75.js';
 
 /** Espera o navegador registrar a primeira pintura de conteúdo (FCP) antes de baixar e processar os dados.

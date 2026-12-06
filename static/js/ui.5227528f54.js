@@ -1,6 +1,6 @@
 // Componentes de interface: tema, navegação, toast, chips, KPI, tabela, drawer, estados vazios.
 import * as fmt from './format.8856358c75.js';
-import { corTema, montar, redesenharTodos, sparkline } from './charts.935a32577f.js';
+import { corTema, redesenharTodos } from './charts.e3c628b272.js';
 
 // ------------------------------------------------------------------ tema claro/escuro
 const CHAVE_TEMA = 'radar-tema';
@@ -107,7 +107,7 @@ export const badgeStatus = (s) => `<span class="badge badge--${fmt.escapar(s)}">
 export const vazio = (msg = 'Sem dados para os filtros selecionados') => `<div class="empty">${fmt.escapar(msg)}</div>`;
 export function erro(el, e) { if (el) el.innerHTML = vazio(`Não foi possível carregar os dados (${e.message}).`); console.error(e); }
 
-/** KPI com valor, variação (Δ%) e sparkline. */
+/** KPI com valor, variação (Δ%) e minigráfico (SVG). */
 export function kpi(el, { valor, anterior, serie, formatter = fmt.num, dica, comparacao = 'vs. 7 dias antes', rotuloSerie = 'Tendência diária' }) {
   if (!el) return;
   const delta = anterior ? ((valor - anterior) / anterior) * 100 : null;
@@ -119,7 +119,30 @@ export function kpi(el, { valor, anterior, serie, formatter = fmt.num, dica, com
     : `${seta} ${fmt.num1(Math.abs(delta))}% <small>${comparacao}</small>`;
   if (dica) el.querySelector('.kpi__hint').textContent = dica;
   const spark = el.querySelector('.kpi__spark');
-  if (spark && serie?.length) { spark.classList.remove('skeleton'); montar(spark, sparkline(serie)); spark.setAttribute('aria-label', rotuloSerie); }
+  if (spark && serie?.length) {
+    spark.classList.remove('skeleton'); spark.setAttribute('role', 'img'); spark.setAttribute('aria-label', rotuloSerie);
+    spark.innerHTML = minigrafico(serie);
+  }
+}
+
+/** Minigráfico do KPI em SVG (06/12/2026; antes era um ECharts por KPI: 5 instâncias no topo da Visão Executiva,
+ *  ~230 ms de bloqueio no celular). Linha suavizada com área, da menor à maior marca da série; a cor vem do CSS
+ *  (--accent), então acompanha tema e paleta sem redesenhar. Sem interação, como antes (tooltip desligada). */
+function minigrafico(serie) {
+  const L = 100, A = 40, M = 2;
+  const vs = serie.map(Number), min = Math.min(...vs), max = Math.max(...vs);
+  const x = (i) => (vs.length > 1 ? (i * L) / (vs.length - 1) : L / 2);
+  const y = (v) => (max === min ? A / 2 : M + ((max - v) * (A - 2 * M)) / (max - min));
+  const pts = vs.map((v, i) => [x(i), y(v)]);
+  let d = `M${pts[0][0].toFixed(2)},${pts[0][1].toFixed(2)}`;
+  for (let i = 1; i < pts.length; i++) {  // curva por pontos médios: suave e sem passar do mínimo/máximo
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], xm = (x0 + x1) / 2;
+    d += ` C${xm.toFixed(2)},${y0.toFixed(2)} ${xm.toFixed(2)},${y1.toFixed(2)} ${x1.toFixed(2)},${y1.toFixed(2)}`;
+  }
+  const area = `${d} L${pts.at(-1)[0].toFixed(2)},${A} L${pts[0][0].toFixed(2)},${A} Z`;
+  return `<svg viewBox="0 0 ${L} ${A}" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true" focusable="false">`
+    + `<path d="${area}" fill="var(--accent)" fill-opacity="0.12"/>`
+    + `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
 }
 
 // ------------------------------------------------------------------ tabela

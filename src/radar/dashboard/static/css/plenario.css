@@ -51,7 +51,7 @@
 }
 [data-visual="plenario"] .brand { color: var(--verde-texto); }
 [data-visual="plenario"] .brand__logo { background: var(--latao); color: var(--sobre-latao, #0C3B2E); border-radius: 50%; }
-[data-visual="plenario"] .brand__name { font-stretch: 118%; font-weight: 800; letter-spacing: -.01em; }
+[data-visual="plenario"] .brand__name { font-stretch: 112%;  /* "Bússola Pública" cabe numa linha (07/12/2026) */ font-weight: 800; letter-spacing: -.01em; }
 [data-visual="plenario"] .brand__sub, [data-visual="plenario"] .sidebar__foot,
 [data-visual="plenario"] .sidebar__foot a { color: color-mix(in srgb, var(--verde-texto) 72%, transparent); }
 [data-visual="plenario"] .stack__titulo, [data-visual="plenario"] .stack__lista strong { color: var(--latao); }

@@ -33,7 +33,7 @@ img { max-width: 100%; }
 }
 .brand { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-6); text-decoration: none; color: var(--text); }
 .brand__logo { width: 36px; height: 36px; flex: none; border-radius: var(--radius-md); background: var(--accent); color: var(--accent-text); display: grid; place-items: center; }
-.brand__name { font-weight: 700; line-height: 1.2; }
+.brand__name { font-weight: 700; line-height: 1.2; white-space: nowrap; }
 .brand__sub { display: block; font-size: var(--fs-xs); color: var(--text-muted); font-weight: 500; }
 .nav { display: flex; flex-direction: column; gap: 2px; }
 .nav a {

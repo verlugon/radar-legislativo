@@ -252,3 +252,16 @@ def test_conteiner_do_grafico_tem_papel_antes_do_desenho():
     comp = (b.TEMPLATES / "partials" / "componentes.html.j2").read_text(encoding="utf-8")
     for div in re.findall(r"<div [^>]*aria-label=[^>]*>", comp):
         assert 'role="' in div, div
+
+
+def test_fila_de_desenho_nao_trava_quando_nada_esta_pendente():
+    """07/12/2026: se a função da fila terminasse sem nenhum `await` (nada pendente), ela zerava `rodando` antes de o
+    `pedir` gravar a promessa, e a fila travava (no tablet, Rejeições e Custo de IA nunca apareciam). A função tem
+    de ceder a vez antes de tudo e liberar a fila num `finally`; card desenhado deixa de ser observado."""
+    app = (b.STATIC / "js" / "app.js").read_text(encoding="utf-8")
+    corpo = app[app.index("async function desenharPendentes(") :].split("\n}\n")[0]
+    primeira = corpo.split("\n")[1].strip()
+    assert primeira.startswith("await new Promise("), primeira
+    assert "finally {\n    rodando = null;" in corpo
+    assert "observador.unobserve(c.el)" in corpo
+    assert "rodando ||=" not in app

@@ -75,22 +75,33 @@ const observador = 'IntersectionObserver' in window ? new IntersectionObserver((
 
 function pedir(i) {
   if (i > alvo) alvo = i;
-  rodando ||= (async () => {
+  if (!rodando) rodando = desenharPendentes();
+}
+
+/* Desenha, em ordem, os cards até `alvo` ainda não desenhados. A primeira linha cede a vez ANTES de qualquer
+   coisa: sem ela, quando não havia nada pendente a função terminava na hora, zerava `rodando` antes de o
+   `pedir` gravar a promessa nele, e a fila travava para sempre (07/12/2026: no tablet, a Operação tem um card
+   já desenhado — Banco — abaixo de outros na tela; ao rolar até ele, Rejeições e Custo de IA nunca apareciam). */
+async function desenharPendentes() {
+  await new Promise((pronto) => setTimeout(pronto, 0));
+  try {
     for (let k = 0; k < fila.length && k <= alvo; k++) {
       const c = fila[k];
       if (c.feito) continue;
       c.feito = true;
-      // cede a vez ao navegador antes de cada card: os gráficos saem em tarefas curtas, não numa longa
-      await new Promise((pronto) => setTimeout(pronto, 0));
+      if (c.el && observador) observador.unobserve(c.el);  // desenhado por estar acima de outro: não observa mais
       try { await c.fn(); } catch (e) {
         console.error(e);
         if (c.el) c.el.innerHTML = `<div class="empty">Não foi possível montar este painel (${fmt.escapar(e.message)}).</div>`;
       }
       c.resolver();
+      // cede a vez ao navegador entre um card e outro: os gráficos saem em tarefas curtas, não numa longa
+      await new Promise((pronto) => setTimeout(pronto, 0));
     }
+  } finally {
     rodando = null;
-    if (fila.some((c, k) => k <= alvo && !c.feito)) pedir(alvo);  // chegou pedido novo durante o laço
-  })();
+  }
+  if (fila.some((c, k) => k <= alvo && !c.feito)) pedir(alvo);  // chegou pedido novo durante o laço
 }
 
 /** Desenha já todos os cards pendentes (capturas de tela, impressão). Devolve quando terminar. */

@@ -97,7 +97,7 @@
         "rule": {
           "interval": [
             {
-              "triggerAtHour": 9
+              "triggerAtHour": 10
             }
           ]
         }
@@ -109,7 +109,7 @@
         256
       ],
       "id": "79c04249-1cef-4116-9e53-8adedf7e7ef8",
-      "name": "Schedule Trigger"
+      "name": "10:00 horas"
     }
   ],
   "connections": {
@@ -157,7 +157,7 @@
         ]
       ]
     },
-    "Schedule Trigger": {
+    "10:00 horas": {
       "main": [
         [
           {

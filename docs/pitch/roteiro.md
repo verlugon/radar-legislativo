@@ -17,7 +17,7 @@ Toda quarta-feira, 513 deputados decidem pautas que afetam empresas: tributaçã
 
 **No slide:** Um pipeline que lê a Câmara todo dia às 06:00
 
-No lugar do trabalho manual, um pipeline que roda sozinho às 6 da manhã. Ele entrega três coisas: nove painéis públicos atualizados todo dia; um alerta no Telegram às 9h quando entra uma proposição de tema crítico com alta relevância; e um e-mail toda segunda com o Top 5 da semana. O ponto central é que a IA muda o que sai: o tema vem da classificação por embeddings e decide o alerta; o resumo vem do LLM e é exatamente o texto que o executivo lê no Telegram e no e-mail.
+No lugar do trabalho manual, um pipeline que roda sozinho às 6 da manhã. Ele entrega três coisas: nove painéis públicos atualizados todo dia; um alerta no Telegram às 10h quando entra uma proposição de tema crítico com alta relevância; e um e-mail toda segunda com o Top 5 da semana. O ponto central é que a IA muda o que sai: o tema vem da classificação por embeddings e decide o alerta; o resumo vem do LLM e é exatamente o texto que o executivo lê no Telegram e no e-mail.
 
 ## 3. Como funciona
 

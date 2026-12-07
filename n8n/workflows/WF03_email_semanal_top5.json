@@ -7,13 +7,13 @@
           "interval": [
             {
               "field": "cronExpression",
-              "expression": "0 8 * * 1"
+              "expression": "0 10 * * 1"
             }
           ]
         }
       },
       "id": "0a9c0070-1a8a-4db3-bc1c-ef2951adfd2e",
-      "name": "Segunda 08:00",
+      "name": "Segunda 10:00",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
@@ -79,7 +79,7 @@
     }
   ],
   "connections": {
-    "Segunda 08:00": {
+    "Segunda 10:00": {
       "main": [
         [
           {

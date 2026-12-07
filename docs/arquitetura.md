@@ -24,8 +24,8 @@ flowchart TB
 
     OAI["OpenAI<br/>embeddings + gpt-4o-mini"]
     SITE["Painéis no GitHub Pages"]
-    TG["Telegram<br/>WF02 alertas 09:00"]
-    EM["E-mail<br/>WF03 Top 5 segunda 08:00"]
+    TG["Telegram<br/>WF02 alertas 10:00"]
+    EM["E-mail<br/>WF03 Top 5 segunda 10:00"]
 
     N8N -- "POST /run" --> RUN
     API --> RUN

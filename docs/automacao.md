@@ -6,9 +6,13 @@ outro n8n (as credenciais não vão no arquivo; o chat do Telegram fica como `<T
 | Workflow | Quando | O que faz | Onde a IA aparece |
 |---|---|---|---|
 | **WF01 — ingestão diária** | todo dia, 06:00 | inicia a carga no runner, acompanha até o fim (consulta a cada 5 min), gera e publica os painéis e avisa no Telegram (sucesso ou carga parcial) | tema, resumo e relevância calculados na própria carga |
-| **WF02 — alertas no Telegram** | todo dia, 09:00 | envia cada proposição nova de **tema crítico** com relevância ≥ 0,50 e registra o envio (não repete) | só existe por causa da classificação: o tema crítico e a relevância vêm da IA, e a mensagem leva o resumo executivo |
-| **WF03 — e-mail semanal** | segunda, 08:00 | envia o Top 5 da semana por relevância, com tema e resumo | ranking pela relevância (tipo, tema crítico, impacto, urgência, pauta) |
+| **WF02 — alertas no Telegram** | todo dia, 10:00 | envia cada proposição nova de **tema crítico** com relevância ≥ 0,50 e registra o envio (não repete) | só existe por causa da classificação: o tema crítico e a relevância vêm da IA, e a mensagem leva o resumo executivo |
+| **WF03 — e-mail semanal** | segunda, 10:00 | envia o Top 5 da semana por relevância, com tema e resumo | ranking pela relevância (tipo, tema crítico, impacto, urgência, pauta) |
 | **WF99 — tratamento de erro** | quando outro workflow falha | avisa no Telegram qual workflow falhou e em que nó | — |
+
+Alerta e e-mail saem às 10:00 para dar margem à carga das 06:00, que costuma terminar entre 07:15 e 08:45
+(e já passou de 2 h): até 06/12/2026 eles rodavam às 09:00 e às 08:00, e o e-mail de segunda chegou a sair antes
+de a carga do dia terminar.
 
 Temas críticos (`config/temas.yaml`): Tributário e Fiscal, Tecnologia e Inovação, Economia e Sistema
 Financeiro.

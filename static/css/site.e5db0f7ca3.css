@@ -89,7 +89,7 @@ img { max-width: 100%; }
 }
 .brand { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-6); text-decoration: none; color: var(--text); }
 .brand__logo { width: 36px; height: 36px; flex: none; border-radius: var(--radius-md); background: var(--accent); color: var(--accent-text); display: grid; place-items: center; }
-.brand__name { font-weight: 700; line-height: 1.2; }
+.brand__name { font-weight: 700; line-height: 1.2; white-space: nowrap; }
 .brand__sub { display: block; font-size: var(--fs-xs); color: var(--text-muted); font-weight: 500; }
 .nav { display: flex; flex-direction: column; gap: 2px; }
 .nav a {
@@ -467,7 +467,7 @@ table.data tr:last-child td { border-bottom: 0; }
 }
 [data-visual="plenario"] .brand { color: var(--verde-texto); }
 [data-visual="plenario"] .brand__logo { background: var(--latao); color: var(--sobre-latao, #0C3B2E); border-radius: 50%; }
-[data-visual="plenario"] .brand__name { font-stretch: 118%; font-weight: 800; letter-spacing: -.01em; }
+[data-visual="plenario"] .brand__name { font-stretch: 112%;  /* "Bússola Pública" cabe numa linha (07/12/2026) */ font-weight: 800; letter-spacing: -.01em; }
 [data-visual="plenario"] .brand__sub, [data-visual="plenario"] .sidebar__foot,
 [data-visual="plenario"] .sidebar__foot a { color: color-mix(in srgb, var(--verde-texto) 72%, transparent); }
 [data-visual="plenario"] .stack__titulo, [data-visual="plenario"] .stack__lista strong { color: var(--latao); }

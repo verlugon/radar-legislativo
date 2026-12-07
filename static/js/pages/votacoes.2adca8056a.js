@@ -1,6 +1,6 @@
 // Votações e Partidos: votações por semana, participação, fidelidade × governismo e concordância.
 /* global echarts */
-import { iniciar, seguro } from '../app.f9fe9e8dce.js';
+import { iniciar, seguro } from '../app.f3be36976c.js';
 import { dados, meta } from '../data.4fb3031e8e.js';
 import { barras, GRADIENTE, linhaMedia, mediaDe, montar, celula, posicao } from '../charts.e3c628b272.js';
 import { Tabela } from '../ui.5227528f54.js';

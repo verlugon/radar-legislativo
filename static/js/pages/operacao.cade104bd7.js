@@ -1,5 +1,5 @@
 // Operação e Qualidade: execuções, banco, cobertura, funil, rejeições e custos de IA.
-import { iniciar, seguro } from '../app.f9fe9e8dce.js';
+import { iniciar, seguro } from '../app.f3be36976c.js';
 import { dados } from '../data.4fb3031e8e.js';
 import { barras, corGradiente, GRADIENTE, montar, rosca, linhaMedia, mediaDe, celula, posicao } from '../charts.e3c628b272.js';
 import { badgeStatus, Tabela } from '../ui.5227528f54.js';

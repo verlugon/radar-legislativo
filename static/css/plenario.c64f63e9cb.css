@@ -69,7 +69,7 @@
 [data-visual="plenario"] .kpi { position: relative; overflow: hidden; }
 [data-visual="plenario"] .kpi::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--latao); }
 [data-visual="plenario"] .kpi__label { text-transform: uppercase; letter-spacing: .03em; font-size: .64rem; font-weight: 700; }
-[data-visual="plenario"] .kpi__value { font-stretch: 112%; font-weight: 800; font-size: min(2.7rem, 17cqi); color: var(--accent); }
+[data-visual="plenario"] .kpi__value { font-stretch: 108%; font-weight: 800; font-size: min(2.1rem, 17cqi); color: var(--accent); }  /* teto menor (era 2,7rem): igual nos 5 cards (09/12/2026) */
 [data-visual="plenario"] .btn, [data-visual="plenario"] .chip { border-radius: var(--radius-full); }
 [data-visual="plenario"] .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
 [data-visual="plenario"] .seg { border-radius: var(--radius-full); }
@@ -77,6 +77,7 @@
 [data-visual="plenario"] .footer { border-top: 0; }
 @media (max-width: 1024px) { [data-visual="plenario"] .header { height: var(--header); } [data-visual="plenario"] .header__title { font-size: 1.3rem; } }
 @media (max-width: 768px) { [data-visual="plenario"] .header__title { font-size: 1.1rem; font-stretch: 110%; } [data-visual="plenario"] .header__title::after { display: none; } }
+@media (max-width: 600px) { [data-visual="plenario"] .header__title { font-size: 1rem; font-stretch: 100%; letter-spacing: -.01em; } }  /* título em 2 linhas no celular (09/12/2026) */
 
 /* KPI como contêiner: o número se mede pela largura do card e nunca estoura ("R$ 7,4 mi") */
 [data-visual] .kpi { container-type: inline-size; }

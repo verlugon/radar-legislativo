@@ -5,7 +5,7 @@
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-full: 999px;
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
-  --fs-xs: .75rem; --fs-sm: .875rem; --fs-md: 1rem; --fs-lg: 1.25rem; --fs-xl: 1.75rem; --fs-kpi: 2.25rem;
+  --fs-xs: .75rem; --fs-sm: .875rem; --fs-md: 1rem; --fs-lg: 1.25rem; --fs-xl: 1.75rem; --fs-kpi: 2rem;
   --shadow-sm: 0 1px 2px rgb(15 23 42 / .06); --shadow-md: 0 4px 16px rgb(15 23 42 / .08);
   --ease: cubic-bezier(.2, .8, .2, 1); --dur: 180ms;
   --sidebar: 248px; --sidebar-mini: 72px; --header: 64px;
@@ -394,6 +394,9 @@ table.data tr:last-child td { border-bottom: 0; }
 .toast.is-visible { opacity: 1; transform: none; }
 
 @media (max-width: 600px) {
+  /* título em até 2 linhas: entre o menu e os 4 botões sobram ~100 px no celular, e "Visão Executiva" numa linha
+     só ficava cortado (09/12/2026) */
+  .header__title { flex: initial; white-space: normal; max-width: 100%; line-height: 1.1; overflow-wrap: anywhere; }
   .update-badge { padding: 10px; }
   .update-badge [data-update-text] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .kpi__label { white-space: normal; }
@@ -485,7 +488,7 @@ table.data tr:last-child td { border-bottom: 0; }
 [data-visual="plenario"] .kpi { position: relative; overflow: hidden; }
 [data-visual="plenario"] .kpi::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--latao); }
 [data-visual="plenario"] .kpi__label { text-transform: uppercase; letter-spacing: .03em; font-size: .64rem; font-weight: 700; }
-[data-visual="plenario"] .kpi__value { font-stretch: 112%; font-weight: 800; font-size: min(2.7rem, 17cqi); color: var(--accent); }
+[data-visual="plenario"] .kpi__value { font-stretch: 108%; font-weight: 800; font-size: min(2.1rem, 17cqi); color: var(--accent); }  /* teto menor (era 2,7rem): igual nos 5 cards (09/12/2026) */
 [data-visual="plenario"] .btn, [data-visual="plenario"] .chip { border-radius: var(--radius-full); }
 [data-visual="plenario"] .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
 [data-visual="plenario"] .seg { border-radius: var(--radius-full); }
@@ -493,6 +496,7 @@ table.data tr:last-child td { border-bottom: 0; }
 [data-visual="plenario"] .footer { border-top: 0; }
 @media (max-width: 1024px) { [data-visual="plenario"] .header { height: var(--header); } [data-visual="plenario"] .header__title { font-size: 1.3rem; } }
 @media (max-width: 768px) { [data-visual="plenario"] .header__title { font-size: 1.1rem; font-stretch: 110%; } [data-visual="plenario"] .header__title::after { display: none; } }
+@media (max-width: 600px) { [data-visual="plenario"] .header__title { font-size: 1rem; font-stretch: 100%; letter-spacing: -.01em; } }  /* título em 2 linhas no celular (09/12/2026) */
 
 /* KPI como contêiner: o número se mede pela largura do card e nunca estoura ("R$ 7,4 mi") */
 [data-visual] .kpi { container-type: inline-size; }

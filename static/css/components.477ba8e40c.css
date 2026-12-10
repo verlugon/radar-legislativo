@@ -200,6 +200,9 @@ table.data tr:last-child td { border-bottom: 0; }
 .toast.is-visible { opacity: 1; transform: none; }
 
 @media (max-width: 600px) {
+  /* título em até 2 linhas: entre o menu e os 4 botões sobram ~100 px no celular, e "Visão Executiva" numa linha
+     só ficava cortado (09/12/2026) */
+  .header__title { flex: initial; white-space: normal; max-width: 100%; line-height: 1.1; overflow-wrap: anywhere; }
   .update-badge { padding: 10px; }
   .update-badge [data-update-text] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .kpi__label { white-space: normal; }

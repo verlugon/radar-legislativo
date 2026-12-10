@@ -30,6 +30,10 @@
 .kpi__delta.is-up { color: var(--positive); } .kpi__delta.is-down { color: var(--negative); } .kpi__delta.is-flat { color: var(--text-muted); }
 .kpi__spark { height: 40px; margin-top: var(--space-2); }
 .kpi__hint { color: var(--text-muted); font-size: var(--fs-xs); }
+/* rótulo em até 2 linhas quando o card é estreito (5 cards lado a lado num notebook de 1366–1440 px cortavam
+   "PROPOSIÇÕES APRESENTADAS"); a altura de 2 linhas vale para todos os cards, e os números ficam alinhados (09/12/2026) */
+.kpi-row .kpi { container-type: inline-size; }
+@container (max-width: 176px) { .kpi__label { white-space: normal; line-height: 1.25; min-height: 2.5em; align-items: flex-start; } }
 .kpi-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-6); }
 @media (max-width: 1280px) { .kpi-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 768px) { .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); } .kpi__value { font-size: var(--fs-xl); } }

@@ -2,7 +2,7 @@
 /* global echarts */
 import { iniciar, seguro } from '../app.js';
 import { dados, meta } from '../data.js';
-import { barras, GRADIENTE, linhaMedia, mediaDe, montar, celula, posicao } from '../charts.js';
+import { barras, GRADIENTE, ICONE_TRACEJADO, linhaMedia, mediaDe, montar, celula, posicao, rotuloSobreLinha } from '../charts.js';
 import { Tabela } from '../ui.js';
 import * as fmt from '../format.js';
 
@@ -32,36 +32,76 @@ await seguro(document.getElementById('graf-dia'), async () => {
   }
   const chaves = [...semanas.keys()];
   const total = (s) => s.aprovadas + s.rejeitadas + s.sem;
+  // dois gráficos no mesmo card (12/12/2026): Rejeitadas em cima, com ~1/3 da altura, e Aprovadas embaixo, cada
+  // um com o seu eixo e a sua média (rejeitadas são 1–3% das votações: empilhadas, viravam um fio). As duas
+  // áreas usam as mesmas semanas e a mesma margem esquerda fixa, para as barras ficarem alinhadas.
+  const ap = chaves.map((c) => semanas.get(c).aprovadas);
+  const rj = chaves.map((c) => semanas.get(c).rejeitadas);
+  // média por semana no período (semanas sem votação contam como zero)
+  const mAp = mediaDe(ap); const mRj = mediaDe(rj);
   montar(limpa('graf-dia'), (t) => {
-    const op = barras({
-      categorias: chaves.map((c) => `S-${fmt.semanaAno(c)}`), empilhado: true,  // nº da semana no ano (ISO)
+    const cats = chaves.map((c) => `S-${fmt.semanaAno(c)}`);  // nº da semana no ano (ISO)
+    const ESQ = 44; const DIR = 48;  // à direita, o valor da média
+    // cor com transparência (#rrggbb → rgba); se o tema não der hex, fica sem fundo
+    const tinta = (hex, a) => (/^#[0-9a-f]{6}$/i.test(hex || '')
+      ? `rgba(${[1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16)).join(', ')}, ${a})` : 'transparent');
+    // barras acima da média (rotuloSobreLinha): a linha tracejada passa por trás delas e dos números
+    const barAp = rotuloSobreLinha({ name: 'Aprovadas', type: 'bar', xAxisIndex: 0, yAxisIndex: 0, barMaxWidth: 28, data: ap,
+      itemStyle: { color: t.positive, opacity: 0.55, borderRadius: [4, 4, 0, 0] },
+      label: { show: true, position: 'top', distance: 3, color: t.muted, fontWeight: 600, fontSize: 11,
+               formatter: (p) => (p.value ? fmt.num(p.value) : '') } }, t);
+    const barRj = rotuloSobreLinha({ name: 'Rejeitadas', type: 'bar', xAxisIndex: 1, yAxisIndex: 1, barMaxWidth: 28,
+      data: rj.map((v) => v || null), itemStyle: { color: t.negative, borderRadius: [3, 3, 0, 0] },
+      label: { show: true, position: 'top', distance: 3, color: t.negative, fontWeight: 700, fontSize: 11,
+               formatter: (p) => (p.value ? fmt.num(p.value) : '') } }, t);
+    const media = (nome, valor, cor, eixo) => ({
+      name: nome, type: 'line', xAxisIndex: eixo, yAxisIndex: eixo, z: 1, data: Array(cats.length).fill(null),
+      symbol: 'none', silent: true, tooltip: { show: false }, itemStyle: { color: cor }, lineStyle: { color: cor, type: 'dashed', width: 1.5 },
+      // só o valor da média, à direita da linha (o nome já está na legenda)
+      markLine: { z: 0, silent: true, symbol: 'none',
+                  label: { show: true, position: 'end', distance: 6, color: cor, fontWeight: 700, fontSize: 12,
+                           formatter: () => fmt.num1(Math.round(valor * 10) / 10) },
+                  lineStyle: { color: cor, type: 'dashed', width: 1.5, opacity: 0.85 }, data: [{ yAxis: valor }] },
+    });
+    const nomeAp = `média aprovadas ${fmt.num1(Math.round(mAp * 10) / 10)}`;
+    const nomeRj = `média rejeitadas ${fmt.num1(Math.round(mRj * 10) / 10)}`;
+    const cat = (k) => ({ type: 'category', gridIndex: k, data: cats,
+                          axisLabel: { show: k === 0, interval: 0, hideOverlap: true }, axisTick: { show: false } });
+    const val = (k) => ({ type: 'value', gridIndex: k, splitNumber: k === 0 ? 4 : 2, minInterval: 1,
+                          axisLabel: { formatter: fmt.num, hideOverlap: true } });
+    const op = {
+      // uma linha só na legenda; em tela estreita ela rola em vez de quebrar
+      legend: { type: 'scroll', top: 0, left: 0, itemGap: 14,
+                data: ['Aprovadas', 'Rejeitadas',
+                       { name: nomeAp, icon: ICONE_TRACEJADO, itemStyle: { color: t.text }, textStyle: { fontWeight: 700, color: t.text } },
+                       { name: nomeRj, icon: ICONE_TRACEJADO, itemStyle: { color: t.negative }, textStyle: { fontWeight: 700, color: t.negative } }] },
+      // grade 0 = Aprovadas (embaixo, ~2/3); grade 1 = Rejeitadas (em cima, ~1/3)
+      // fundo levemente tingido na cor de cada série, para separar as duas áreas: mais forte embaixo (Aprovadas),
+      // mais leve em cima (Rejeitadas)
+      grid: [{ left: ESQ, right: DIR, top: '40%', bottom: 28, show: true, borderWidth: 0, backgroundColor: tinta(t.positive, 0.10) },
+             { left: ESQ, right: DIR, top: 44, bottom: '68%', show: true, borderWidth: 0, backgroundColor: tinta(t.negative, 0.05) }],
+      xAxis: [cat(0), cat(1)], yAxis: [val(0), val(1)],
+      axisPointer: { link: [{ xAxisIndex: 'all' }] },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
       series: [
-        // rejeitadas são 1–3% das votações: o verde fica mais suave e o vermelho, cheio, com uma borda clara
-        // separando do verde e o número de rejeitadas escrito em vermelho acima da barra
-        // verde sem canto arredondado (encaixa no vermelho); vermelho com altura mínima de 6 px, para 1 a 5
-        // rejeitadas não virarem um fio, e cantos de cima arredondados (fecha a barra)
-        { name: 'Aprovadas', data: chaves.map((c) => semanas.get(c).aprovadas), itemStyle: { color: t.positive, opacity: 0.55, borderRadius: 0 } },
-        { name: 'Rejeitadas', data: chaves.map((c) => semanas.get(c).rejeitadas || null), barMinHeight: 6,
-          itemStyle: { color: t.negative, borderRadius: [3, 3, 0, 0] },
-          label: { show: true, position: 'top', distance: 4, color: t.negative, fontWeight: 700, fontSize: 11,
-                   formatter: (p) => (p.value ? `${fmt.num(p.value)} rej.` : '') } },
-        { name: 'Sem resultado', data: chaves.map((c) => semanas.get(c).sem), itemStyle: { color: t.grid } },
+        barAp, barRj,
+        media(nomeAp, mAp, t.text, 0),
+        media(nomeRj, mRj, t.negative, 1),
       ],
-    })(t);
-    // média de votações por semana no período (semanas sem votação contam como zero)
-    linhaMedia(op, mediaDe(chaves.map((c) => total(semanas.get(c)))), t, { eixo: 'y', rotulo: 'média semanal', formatter: fmt.num1, legenda: true });
+    };
     op.tooltip.formatter = (ps) => {
       const s = semanas.get(chaves[ps[0].dataIndex]);
       const seg = chaves[ps[0].dataIndex];
       const dom = new Date(Date.parse(`${seg}T00:00:00Z`) + 6 * DIA).toISOString().slice(0, 10);
       const cab = `<b>Semana ${fmt.semanaAno(seg)}</b> · ${fmt.dataCurta(seg)} a ${fmt.dataCurta(dom)}<br>`;
       if (!total(s)) return `${cab}Sem votações`;
-      return `${cab}${ps.filter((p) => p.value != null).map((p) => `${p.marker}${p.seriesName}: <b>${fmt.num(p.value)}</b>`).join('<br>')}`
+      return `${cab}Aprovadas: <b>${fmt.num(s.aprovadas)}</b><br>Rejeitadas: <b>${fmt.num(s.rejeitadas)}</b>`
+        + (s.sem ? `<br>Sem resultado: <b>${fmt.num(s.sem)}</b>` : '')
         + `<br>Total: <b>${fmt.num(total(s))}</b> em ${s.dias} ${s.dias === 1 ? 'dia' : 'dias'} com votação`;
     };
     return op;
-  }, { tabela: { colunas: ['Semana', 'Início (segunda)', 'Total', 'Aprovadas', 'Rejeitadas', 'Nominais', 'Dias com votação'],
-                 linhas: chaves.map((c) => { const s = semanas.get(c); return [`S-${fmt.semanaAno(c)}`, fmt.data(c), total(s), s.aprovadas, s.rejeitadas, s.nominais, s.dias]; }) } });
+  }, { tabela: { colunas: ['Semana', 'Início (segunda)', 'Total', 'Aprovadas', 'Rejeitadas', 'Sem resultado', 'Nominais', 'Dias com votação'],
+                 linhas: chaves.map((c) => { const s = semanas.get(c); return [`S-${fmt.semanaAno(c)}`, fmt.data(c), total(s), s.aprovadas, s.rejeitadas, s.sem, s.nominais, s.dias]; }) } });
 });
 
 await seguro(document.getElementById('graf-participacao'), async () => {

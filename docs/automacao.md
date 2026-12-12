@@ -24,17 +24,35 @@ publicação dos painéis e ao aviso de sucesso.
 
 ![WF01 — ingestão diária](imagens/n8n_WF01_ingestao_diaria.png)
 
+Como chega no Telegram: o aviso de carga concluída (10/12, 09:25) e, logo abaixo, os alertas do WF02 das 10:00.
+Quando um endpoint falha, a carga termina como parcial e o aviso diz qual (11/12):
+
+<img src="imagens/telegram_alertas.png" alt="Telegram: aviso de carga concluída e alertas de proposições de tema crítico com tema, impacto, resumo e link" width="420"> <img src="imagens/telegram_carga_parcial.png" alt="Telegram: aviso de carga parcial com os endpoints que falharam, aviso de sucesso do dia seguinte e alertas" width="420">
+
 **WF02 — alertas no Telegram.** Execução de 28/11/2026, 09:00: 3 alertas enviados e marcados como enviados.
 
 ![WF02 — alertas no Telegram](imagens/n8n_WF02_alertas_telegram.png)
+
+Cada alerta leva o que a IA produziu: **tema** e **impacto** na primeira linha e o **resumo executivo** no texto
+(ver as imagens do Telegram acima).
 
 **WF03 — e-mail semanal.** Top 5 consultado no banco, e-mail montado em HTML e enviado.
 
 ![WF03 — e-mail semanal](imagens/n8n_WF03_email_semanal_top5.png)
 
+Como chega na caixa de entrada (segunda, 07/12/2026; destinatários ocultos): as 5 proposições mais relevantes da
+semana, cada uma com o **tema** classificado pela IA, o **resumo executivo** e o link para a Câmara.
+
+<img src="imagens/email_semanal_top5.png" alt="E-mail Radar Legislativo — Top 5 da semana, com cinco proposições, tema, resumo e link" width="640">
+
 **WF99 — tratamento de erro.** Aviso de erro enviado ao Telegram.
 
 ![WF99 — tratamento de erro](imagens/n8n_WF99_error_handler.png)
+
+Na prática (07/12/2026): a autorização do Gmail expirou e o WF03 falhou às 08:00 e às 10:00; o WF99 avisou no
+Telegram nas duas vezes, com o workflow e o nó que falharam (o link da execução no n8n está oculto na imagem).
+
+<img src="imagens/telegram_aviso_de_falha.png" alt="Telegram: avisos do WF99 sobre a falha do WF03 no nó de envio do Gmail" width="420">
 
 ## Como a carga longa é orquestrada
 

@@ -70,26 +70,26 @@ custo, recria os marts e publica os painéis. Detalhes em **[arquitetura](docs/a
 | Custo total de IA | **US$ 2,95** (~16,5 mil resumos e 11,4 mil embeddings, incluindo testes) |
 | Execução diária | de 2 h a 3 h 40 min por dia, sem intervenção (cresce com o número de proposições em tramitação, que dobrou na reta final antes do recesso); histórico no painel Operação e Qualidade |
 | Qualidade de código | mais de 300 testes, CI a cada envio, detecção de segredos no *pre-commit* |
-| Lighthouse (site inteiro) | **≥ 92** em desempenho e **100** em acessibilidade, boas práticas e SEO nas 9 páginas, celular e computador |
+| Lighthouse (site inteiro) | **≥ 96** em desempenho e **100** em acessibilidade, boas práticas e SEO nas 9 páginas, celular e computador |
 
 **Lighthouse** — [PageSpeed Insights](https://pagespeed.web.dev) (Lighthouse 13) no site publicado, em
-29/11/2026. Acessibilidade, boas práticas e SEO deram **100** em todas as páginas; o desempenho:
+06/12/2026. Acessibilidade, boas práticas e SEO deram **100** em todas as páginas; o desempenho:
 
 | Página | Celular | Computador |
 |---|---|---|
-| Visão Executiva | 100 | 100 |
-| Proposições e Temas | 93 | 95 ¹ |
-| Votações e Partidos | 92 | 99 |
-| Deputados | 94 | 95 |
+| Visão Executiva | 99 | 100 |
+| Proposições e Temas | 98 | 100 |
+| Votações e Partidos | 100 | 96 ¹ |
+| Deputados | 100 | 99 |
 | Despesas da Cota | 100 | 100 |
-| Agenda e Órgãos | 99 | 99 |
-| Articulação Política | 100 | 100 |
+| Agenda e Órgãos | 98 | 97 |
+| Articulação Política | 100 | 96 |
 | Operação e Qualidade | 100 | 97 |
 | Glossário | 100 | 100 |
 
-Deslocamento de layout (CLS) ≤ 0,03 e maior elemento visível (LCP) em até 0,9 s no celular, em todas as
-páginas. ¹ Mediana de três medições seguidas (86, 100 e 95): o desempenho varia de uma rodada para outra
-no PageSpeed, sobretudo no tempo de bloqueio do JavaScript.
+Para chegar aqui, a fonte passou a ser servida pelo próprio site, o CSS virou um arquivo só e cada gráfico é
+desenhado quando chega perto da tela (a menor nota foi de 82 para 96). ¹ O desempenho varia ±3 de uma rodada para
+outra no PageSpeed; em Votações, uma rodada deu 73 (máquina do PageSpeed lenta) e a repetição, 96.
 
 ## Prints
 
@@ -109,6 +109,11 @@ que antes ninguém media):
 **Operação e Qualidade** — o próprio pipeline como painel (execuções, banco, cobertura, funil):
 
 ![Operação e Qualidade](docs/imagens/painel_operacao.png)
+
+**Telegram e e-mail** — a IA na saída: cada alerta e cada item do Top 5 semanal levam o tema e o resumo
+executivo gerados pela IA (mais exemplos, inclusive aviso de carga parcial e de falha, em [automação](docs/automacao.md)):
+
+<img src="docs/imagens/telegram_alertas.png" alt="Telegram: aviso de carga concluída e alertas de proposições de tema crítico" width="380"> <img src="docs/imagens/email_semanal_top5.png" alt="E-mail Top 5 da semana com tema, resumo e link de cada proposição" width="520">
 
 **n8n** — ingestão diária executada com sucesso (os prints dos outros workflows estão em
 [automação](docs/automacao.md)):

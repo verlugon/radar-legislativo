@@ -1,8 +1,8 @@
 // Operação e Qualidade: execuções, banco, cobertura, funil, rejeições e custos de IA.
-import { iniciar, seguro } from '../app.f3be36976c.js';
+import { iniciar, seguro } from '../app.374d04dd59.js';
 import { dados } from '../data.4fb3031e8e.js';
-import { barras, corGradiente, GRADIENTE, montar, rosca, linhaMedia, mediaDe, celula, posicao } from '../charts.e3c628b272.js';
-import { badgeStatus, Tabela } from '../ui.5227528f54.js';
+import { barras, corGradiente, GRADIENTE, montar, rosca, linhaMedia, mediaDe, celula, posicao } from '../charts.d121b2632f.js';
+import { badgeStatus, Tabela } from '../ui.80653d3471.js';
 import * as fmt from '../format.8856358c75.js';
 
 const m = await iniciar();

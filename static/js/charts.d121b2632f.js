@@ -319,7 +319,7 @@ export function barras({ categorias, series, horizontal = false, empilhado = fal
  *  eixo 'x' = linha vertical (barras horizontais), 'y' = linha horizontal (barras verticais e linhas).
  *  Acrescenta à markLine que a série já tiver; `serie` escolhe em qual série desenhar. */
 // ícone tracejado para a média na legenda (três traços curtos)
-const ICONE_TRACEJADO = 'path://M0,4h5v2h-5zM7,4h5v2h-5zM14,4h5v2h-5z';
+export const ICONE_TRACEJADO = 'path://M0,4h5v2h-5zM7,4h5v2h-5zM14,4h5v2h-5z';
 
 /** Média como item da legenda (gráficos semanais com linha horizontal): a linha tracejada vira uma
  *  série própria, sem pontos, com o valor no nome ("média semanal 167,7"); o texto sai da lateral do
@@ -391,6 +391,9 @@ export function linhaMedia(op, media, t, { eixo = 'x', formatter = fmt.num, rotu
   // rótulo no topo da linha vertical: garante espaço acima das barras (sem legenda o topo era 12 px e o
   // texto "média …" saía cortado)
   if (eixo === 'x' && (op.grid?.top ?? 0) < 28) op.grid = { ...op.grid, top: 28 };
+  // com a escala de cores (menor–maior) no topo, o rótulo da média encostava nela: a área do gráfico desce e a
+  // escala fica sozinha na primeira linha (12/12/2026)
+  if (eixo === 'x' && op.visualMap && (op.grid?.top ?? 0) < 52) op.grid = { ...op.grid, top: 52 };
   op.series.forEach((x) => { if (x.type === 'bar') rotuloSobreLinha(x, t); });
   const atual = s.markLine || { silent: true, symbol: 'none', data: [] };
   s.markLine = { ...atual, silent: true, symbol: 'none', lineStyle: atual.lineStyle || estilo,

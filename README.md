@@ -35,7 +35,7 @@ para montar um relatório semanal, e isso não escala:
 |---|---|
 | Ler o site da Câmara todo dia | Carga automática dos **78 endpoints** da API, todo dia às 06:00 |
 | Planilhas pessoais | Banco PostgreSQL em camadas (Bronze → Silver → Gold), com histórico e **20 chaves estrangeiras** |
-| Tema escolhido por cada analista | **Tema por IA** (embeddings + similaridade de cosseno), 85,9% de acerto contra os temas oficiais |
+| Tema escolhido por cada analista | **Tema por IA** (embeddings + similaridade de cosseno), 82,7% de acerto contra os temas oficiais (avaliação sem vazamento) |
 | Ler a ementa e escrever o resumo | **Resumo executivo por LLM** em até 3 linhas, com impacto e setores afetados |
 | Alerta de memória | **Alerta no Telegram** para proposição de tema crítico com alta relevância |
 | Relatório semanal feito à mão | **E-mail de segunda-feira** com o Top 5 da semana |
@@ -59,16 +59,16 @@ custo, recria os marts e publica os painéis. Detalhes em **[arquitetura](docs/a
 **[modelo de dados](docs/modelo_dados.md)**, **[camada de IA](docs/ia.md)** e
 **[automação](docs/automacao.md)**; o porquê de cada escolha em **[decisões](docs/decisoes.md)**.
 
-## Resultados (29/11/2026)
+## Resultados (12/12/2026)
 
 | Indicador | Valor |
 |---|---|
 | Cobertura da API | **78/78** endpoints |
-| Dados carregados | desde **01/07/2026** (cerca de 5 meses), atualizados todo dia |
-| Volume na Gold | 30.474 proposições · 201.975 tramitações · 8.676 votações · 56.298 votos · 111.935 despesas |
+| Dados carregados | desde **01/07/2026** (cerca de 5 meses e meio), atualizados todo dia |
+| Volume na Gold | 35.211 proposições · 230.396 tramitações · 10.334 votações · 70.215 votos · 118.161 despesas |
 | Acurácia da IA | **85,9%** na base inteira · **82,7%** sem vazamento (amostra que não vê os temas oficiais) |
-| Custo total de IA | **US$ 2,75** (~15,5 mil resumos e 10,2 mil embeddings, incluindo testes) |
-| Execução diária | ~72 min, sem intervenção; histórico no painel Operação e Qualidade |
+| Custo total de IA | **US$ 2,95** (~16,5 mil resumos e 11,4 mil embeddings, incluindo testes) |
+| Execução diária | de 2 h a 3 h 40 min por dia, sem intervenção (cresce com o número de proposições em tramitação, que dobrou na reta final antes do recesso); histórico no painel Operação e Qualidade |
 | Qualidade de código | mais de 300 testes, CI a cada envio, detecção de segredos no *pre-commit* |
 | Lighthouse (site inteiro) | **≥ 92** em desempenho e **100** em acessibilidade, boas práticas e SEO nas 9 páginas, celular e computador |
 
@@ -97,6 +97,11 @@ no PageSpeed, sobretudo no tempo de bloqueio do JavaScript.
 
 ![Proposições e Temas](docs/imagens/painel_proposicoes_temas.png)
 
+**Votações e Partidos** — votações aprovadas e rejeitadas por semana, cada uma com a sua média (um indicador
+que antes ninguém media):
+
+![Votações por semana](docs/imagens/painel_votacoes_semana.png)
+
 **Deputados** — mapa por UF ou região com filtros e destaques; rankings Top 15 com a lista completa e ordenável em tabela:
 
 ![Deputados](docs/imagens/painel_deputados.png)
@@ -114,17 +119,17 @@ no PageSpeed, sobretudo no tempo de bloqueio do JavaScript.
 
 | Etapa | Onde está |
 |---|---|
-| 1. Exploração da API | `notebooks/01_exploracao_api.ipynb`; catálogo dos 78 endpoints em `config/endpoints.yaml`; [dicionário de dados](docs/dicionario_de_dados.md) |
-| 2. Extração com Python | `src/radar/extract/` — `requests`, paginação, *retry*/`try-except`, JSON bruto salvo antes de transformar |
-| 3. Pandas + PostgreSQL | `src/radar/silver/` (validações com Pandas, quarentena) e `sql/gold/` (fatos `votacao`, `proposicao`, `despesa`; dimensões `deputado`, `partido`…), carga com SQLAlchemy/psycopg |
-| 4. Camada de IA | `src/radar/ai/` — caminho A (embeddings + cosseno) **e** caminho B (resumo por LLM); avaliação em `notebooks/02_avaliacao_ia.ipynb` |
-| 5. n8n + GitHub | `n8n/workflows/` (WF01, WF02, WF03, WF99), 160+ commits por marco, `.gitignore`, `requirements.txt` |
+| 1. Exploração da API | [`notebooks/01_exploracao_api.ipynb`](notebooks/01_exploracao_api.ipynb); catálogo dos 78 endpoints em [`config/endpoints.yaml`](config/endpoints.yaml); [dicionário de dados](docs/dicionario_de_dados.md) |
+| 2. Extração com Python | [`src/radar/extract/`](src/radar/extract/) — `requests`, paginação, *retry*/`try-except`, JSON bruto salvo antes de transformar |
+| 3. Pandas + PostgreSQL | [`src/radar/silver/`](src/radar/silver/) (validações com Pandas, quarentena) e [`sql/gold/`](sql/gold/) (fatos `votacao`, `proposicao`, `despesa`; dimensões `deputado`, `partido`…), carga com SQLAlchemy/psycopg |
+| 4. Camada de IA | [`src/radar/ai/`](src/radar/ai/) — caminho A (embeddings + cosseno) **e** caminho B (resumo por LLM); [prompts](docs/ia.md); avaliação em [`notebooks/02_avaliacao_ia.ipynb`](notebooks/02_avaliacao_ia.ipynb) |
+| 5. n8n + GitHub | [`n8n/workflows/`](n8n/workflows/) (WF01, WF02, WF03, WF99), 220+ commits por marco, [`.gitignore`](.gitignore), [`requirements.txt`](requirements.txt) |
 
 | Entregável | Onde está |
 |---|---|
 | Repositório com o pipeline e README | este repositório |
-| Banco com ≥ 30 dias de dados | ~5 meses na produção; [cópia de leitura no Supabase](docs/acesso_ao_banco.md) |
-| Workflow n8n exportado + print | `n8n/workflows/` + [automação](docs/automacao.md) |
+| Banco com ≥ 30 dias de dados | ~5 meses e meio na produção; [cópia de leitura no Supabase](docs/acesso_ao_banco.md), atualizada todo dia depois da carga |
+| Workflow n8n exportado + print | [`n8n/workflows/`](n8n/workflows/) + [automação](docs/automacao.md) |
 | Documentação técnica (diagrama, modelo, decisões, prompts) | [docs/](docs/README.md) |
 | Apresentação executiva | [slides em PDF](docs/pitch/Radar_Legislativo_pitch.pdf) e [roteiro de fala](docs/pitch/roteiro.md) |
 

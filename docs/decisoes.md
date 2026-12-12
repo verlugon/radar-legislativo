@@ -87,13 +87,13 @@ reprocessar à mão e sem pagar duas vezes pelo que não mudou.
 
 **Teto de custo por execução.**
 A projeção é checada antes de cada lote. → Uma carga grande nunca estoura o orçamento: termina como parcial
-e continua no dia seguinte. Custo total até aqui: US$ 2,75.
+e continua no dia seguinte. Custo total até 12/12/2026: US$ 2,95.
 
 ## Automação e infraestrutura
 
 **Banco no Supabase *self-hosted* da VPS do autor, sem porta pública.**
 O autor já mantém uma VPS com Supabase e quis reunir ali o portfólio: sem o limite de 500 MB do plano
-gratuito (o banco tem ~2,2 GB) e com backup próprio. A porta do banco não é aberta na internet; para os
+gratuito (o banco tem ~2,4 GB) e com backup próprio. A porta do banco não é aberta na internet; para os
 avaliadores há uma cópia de leitura (ver [acesso ao banco](acesso_ao_banco.md)). → Segurança por padrão.
 
 **Runner assíncrono chamado pelo n8n.**

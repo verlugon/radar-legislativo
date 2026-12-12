@@ -128,3 +128,35 @@ def test_dashboard_falha_devolve_500(cliente, monkeypatch):
     monkeypatch.setattr("radar.dashboard.publish.publish", quebra)
     r = cliente.post("/dashboard/publish", headers=CAB)
     assert r.status_code == 500 and "site incompleto" in r.json()["detail"]
+
+
+def test_copia_supabase_resume_o_resultado(cliente, monkeypatch):
+    monkeypatch.setattr(
+        "radar.copia_supabase.copiar",
+        lambda: {
+            "tabelas": 50,
+            "linhas": 10,
+            "duracao_s": 1.0,
+            "por_tabela": {"x": 10},
+            "data_referencia": "2026-12-11",
+        },
+    )
+    r = cliente.post("/copia/supabase", headers=CAB)
+    assert r.status_code == 200
+    assert r.json()["resultado"] == {
+        "tabelas": 50,
+        "linhas": 10,
+        "duracao_s": 1.0,
+        "data_referencia": "2026-12-11",
+    }
+
+
+def test_copia_supabase_exige_token_e_devolve_500_na_falha(cliente, monkeypatch):
+    assert cliente.post("/copia/supabase").status_code == 401
+
+    def quebra():
+        raise RuntimeError("faltou SUPABASE_COPIA_URL")
+
+    monkeypatch.setattr("radar.copia_supabase.copiar", quebra)
+    r = cliente.post("/copia/supabase", headers=CAB)
+    assert r.status_code == 500 and "SUPABASE_COPIA_URL" in r.json()["detail"]

@@ -306,6 +306,33 @@
           "name": "Radar Telegram Bot"
         }
       }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://radar_runner:8000/copia/supabase",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "id": "5b58b0ee-768d-435c-9b5d-25adafc8bc02",
+      "name": "Cópia no Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2388,
+        -4
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Radar Runner Token"
+        }
+      },
+      "notes": "Recria a cópia de leitura da Gold no Supabase (avaliadores) e mantém o projeto gratuito ativo. Se falhar, o WF99 avisa no Telegram.",
+      "notesInFlow": true
     }
   ],
   "connections": {
@@ -434,6 +461,28 @@
         [
           {
             "node": "Aviso de sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aviso de sucesso": {
+      "main": [
+        [
+          {
+            "node": "Cópia no Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aviso: carga parcial": {
+      "main": [
+        [
+          {
+            "node": "Cópia no Supabase",
             "type": "main",
             "index": 0
           }

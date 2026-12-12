@@ -50,8 +50,10 @@ vetores de 1.536 dimensões; o tema, o resumo e a relevância que eles produzem 
 leitura; consultas são interrompidas depois de 60 s (o projeto está no plano gratuito); não enxerga as
 tabelas internas do Supabase. Testado: `INSERT`, `UPDATE`, `DELETE` e `CREATE` são recusados.
 
-**Atualização:** a cópia é recriada por inteiro, numa transação, com `make copia-supabase` (leva cerca de
-1 minuto). A data da última cópia está em `gold._sobre`. A fonte oficial continua sendo o banco da VPS.
+**Atualização:** a cópia é recriada por inteiro, numa transação, **todo dia depois da carga** (último passo
+do WF01, que chama o runner em `POST /copia/supabase`; leva cerca de 1 minuto). Isso mantém os dados em dia e o
+projeto gratuito do Supabase ativo, já que um projeto sem atividade por cerca de 7 dias é pausado. Também dá para
+rodar à mão com `make copia-supabase`. A data da última cópia está em `gold._sobre`. A fonte oficial continua sendo o banco da VPS.
 
 ## Outras formas de ver os dados sem acessar o banco
 
@@ -59,15 +61,15 @@ tabelas internas do Supabase. Testado: `INSERT`, `UPDATE`, `DELETE` e `CREATE` s
   tabela" e os dados de cada página estão em `data/*.json` do próprio site.
 - **Modelo de dados** e **dicionário de dados** nesta pasta.
 
-## Números do banco (29/11/2026)
+## Números do banco (12/12/2026)
 
 | Camada | Tamanho | Tabelas |
 |---|---:|---:|
-| Bronze | 1,37 GB | 78 (uma por endpoint) |
-| Silver | 0,56 GB | 39 |
-| Gold (com marts e embeddings) | 0,68 GB | 23 + 27 marts |
-| ops | 23 MB | execuções, cobertura, custos, rejeições, alertas |
-| **Total** | **~2,2 GB** | |
+| Bronze | 1,30 GB | 78 (uma por endpoint) |
+| Silver | 0,51 GB | 39 |
+| Gold (com marts e embeddings) | 0,58 GB | 23 + 27 marts |
+| ops | 22 MB | execuções, cobertura, custos, rejeições, alertas |
+| **Total** | **~2,4 GB** | |
 
-Carga contínua desde **01/07/2026** — cerca de 5 meses, bem acima dos 30 dias pedidos —, atualizada todo
+Carga contínua desde **01/07/2026** — cerca de 5 meses e meio, bem acima dos 30 dias pedidos —, atualizada todo
 dia às 06:00, além das proposições e dos eventos antigos citados por esses registros.

@@ -8,6 +8,7 @@ publicada. Uma execução por vez (trava global): pedidos concorrentes recebem 4
 - `GET  /jobs/{id}`           acompanha a carga (o n8n consulta até `concluido=true`)
 - `POST /dashboard/build`     gera o site (síncrono, segundos)
 - `POST /dashboard/publish`   envia o site ao branch gh-pages (síncrono, segundos)
+- `POST /copia/supabase`     recria a cópia de leitura da Gold no Supabase (síncrono, ~1–3 min)
 
 Assíncrono porque a carga leva de 30 min a mais de 2 h: uma chamada HTTP aberta por todo esse tempo
 caía por timeout no n8n (SPEC 15 previa 1 h).
@@ -155,3 +156,16 @@ def dashboard_publish() -> dict:
     from radar.dashboard.publish import publish
 
     return _sincrono("dashboard_publish", lambda: publish(get_settings().dashboard_out_dir))
+
+
+@app.post("/copia/supabase", dependencies=[Depends(exigir_token)])
+def copia_supabase() -> dict:
+    """Chamado pelo WF01 depois da carga (12/12/2026): mantém a cópia dos avaliadores atualizada e o projeto
+    gratuito do Supabase ativo (sem atividade por ~7 dias ele é pausado). A contagem por tabela fica no log."""
+    from radar.copia_supabase import copiar
+
+    def fazer() -> dict:
+        r = copiar()
+        return {k: v for k, v in r.items() if k != "por_tabela"}
+
+    return _sincrono("copia_supabase", fazer)

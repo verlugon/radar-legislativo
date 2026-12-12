@@ -16,8 +16,8 @@ Gerado a partir do próprio banco (`pg_constraint`) em 29/11/2026. Colunas compl
 - **Silver sem FK, de propósito:** no padrão medalhão a Silver é a cópia limpa da fonte, com chave primária
   em todas as 39 tabelas; a integridade entre tabelas é garantida na Gold, que é o modelo de análise.
 
-Números de 29/11/2026: 23 tabelas na Gold, **20 FKs**, 30.474 proposições, 56.298 votos nominais,
-111.935 despesas, 1.746 órgãos.
+Números de 12/12/2026: 23 tabelas na Gold, **20 FKs**, 35.211 proposições, 70.215 votos nominais,
+118.161 despesas, 1.754 órgãos.
 
 ## 1. Proposições e IA
 
@@ -219,31 +219,31 @@ erDiagram
 
 ## Papel de cada tabela
 
-| Tabela | Tipo | Grão (uma linha por…) | Linhas |
+| Tabela | Tipo | Grão (uma linha por…) | Linhas (12/12/2026) |
 |---|---|---|---:|
-| `fato_proposicao` | fato | proposição, com tema, resumo e relevância da IA | 30.474 |
-| `fato_tramitacao` | fato | passo de tramitação de uma proposição | 201.975 |
-| `fato_votacao` | fato | votação (com contagem dos votos nominais) | 8.676 |
-| `fato_voto` | fato | voto de um deputado numa votação | 56.298 |
-| `fato_orientacao` | fato | orientação de partido/bloco/governo numa votação | 2.265 |
-| `fato_despesa` | fato | documento da cota parlamentar | 111.935 |
-| `fato_evento` | fato | evento da agenda (sessão, reunião, audiência) | 2.410 |
-| `fato_pauta_item` | fato | item da pauta de um evento | 4.738 |
-| `fato_presenca_evento` | fato | presença de um deputado num evento | 27.258 |
-| `fato_discurso` | fato | discurso de um deputado | 2.845 |
-| `dim_deputado` | dimensão (SCD2) | versão do deputado (muda de partido/UF → nova linha) | 10.705 |
+| `fato_proposicao` | fato | proposição, com tema, resumo e relevância da IA | 35.211 |
+| `fato_tramitacao` | fato | passo de tramitação de uma proposição | 230.396 |
+| `fato_votacao` | fato | votação (com contagem dos votos nominais) | 10.334 |
+| `fato_voto` | fato | voto de um deputado numa votação | 70.215 |
+| `fato_orientacao` | fato | orientação de partido/bloco/governo numa votação | 2.816 |
+| `fato_despesa` | fato | documento da cota parlamentar | 118.161 |
+| `fato_evento` | fato | evento da agenda (sessão, reunião, audiência) | 2.714 |
+| `fato_pauta_item` | fato | item da pauta de um evento | 5.986 |
+| `fato_presenca_evento` | fato | presença de um deputado num evento | 36.050 |
+| `fato_discurso` | fato | discurso de um deputado | 3.806 |
+| `dim_deputado` | dimensão (SCD2) | versão do deputado (muda de partido/UF → nova linha) | 10.819 |
 | `dim_partido` | dimensão | partido | 26 |
-| `dim_orgao` | dimensão | órgão (Plenário, comissões, Mesa…) | 1.746 |
+| `dim_orgao` | dimensão | órgão (Plenário, comissões, Mesa…) | 1.754 |
 | `dim_tema` | dimensão | tema da classificação por IA | 13 |
 | `dim_tipo_proposicao` | dimensão | tipo (PL, PEC, MPV…) com peso de relevância | 181 |
 | `dim_frente` | dimensão | frente parlamentar | 1.230 |
 | `dim_bloco` | dimensão | bloco partidário | 7 |
 | `dim_tempo` | dimensão | dia do calendário | 31.046 |
-| `ponte_proposicao_autor` | ponte | autor de uma proposição | 39.751 |
+| `ponte_proposicao_autor` | ponte | autor de uma proposição | 45.468 |
 | `ponte_frente_membro` | ponte | deputado numa frente | 146.325 |
-| `ponte_orgao_membro` | ponte | mandato de um deputado num órgão | 14.154 |
+| `ponte_orgao_membro` | ponte | mandato de um deputado num órgão | 14.194 |
 | `ponte_bloco_partido` | ponte | partido num bloco | 15 |
-| `proposicao_embeddings` | IA | vetor da ementa (pgvector) | 10.150 |
+| `proposicao_embeddings` | IA | vetor da ementa (pgvector) | 11.164 |
 
 ## Ligações sem FK (pontilhadas) e por quê
 

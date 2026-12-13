@@ -69,7 +69,7 @@
 [data-visual="plenario"] .kpi { position: relative; overflow: hidden; }
 [data-visual="plenario"] .kpi::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--latao); }
 [data-visual="plenario"] .kpi__label { text-transform: uppercase; letter-spacing: .03em; font-size: .64rem; font-weight: 700; }
-[data-visual="plenario"] .kpi__value { font-stretch: 108%; font-weight: 800; font-size: min(2.1rem, 17cqi); color: var(--accent); }  /* teto menor (era 2,7rem): igual nos 5 cards (09/12/2026) */
+[data-visual="plenario"] .kpi__value { font-stretch: 108%; font-weight: 800; font-size: min(1.6rem, 17cqi); color: var(--accent); }  /* teto menor (2,7rem → 2,1rem em 09/12 → 1,6rem em 13/12): igual nos 5 cards */
 [data-visual="plenario"] .btn, [data-visual="plenario"] .chip { border-radius: var(--radius-full); }
 [data-visual="plenario"] .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
 [data-visual="plenario"] .seg { border-radius: var(--radius-full); }

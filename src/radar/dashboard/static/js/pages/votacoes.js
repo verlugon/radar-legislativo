@@ -41,7 +41,7 @@ await seguro(document.getElementById('graf-dia'), async () => {
   const mAp = mediaDe(ap); const mRj = mediaDe(rj);
   montar(limpa('graf-dia'), (t) => {
     const cats = chaves.map((c) => `S-${fmt.semanaAno(c)}`);  // nº da semana no ano (ISO)
-    const ESQ = 44; const DIR = 48;  // à direita, o valor da média
+    const ESQ = 44; const DIR = 16;
     // cor com transparência (#rrggbb → rgba); se o tema não der hex, fica sem fundo
     const tinta = (hex, a) => (/^#[0-9a-f]{6}$/i.test(hex || '')
       ? `rgba(${[1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16)).join(', ')}, ${a})` : 'transparent');
@@ -57,10 +57,8 @@ await seguro(document.getElementById('graf-dia'), async () => {
     const media = (nome, valor, cor, eixo) => ({
       name: nome, type: 'line', xAxisIndex: eixo, yAxisIndex: eixo, z: 1, data: Array(cats.length).fill(null),
       symbol: 'none', silent: true, tooltip: { show: false }, itemStyle: { color: cor }, lineStyle: { color: cor, type: 'dashed', width: 1.5 },
-      // só o valor da média, à direita da linha (o nome já está na legenda)
-      markLine: { z: 0, silent: true, symbol: 'none',
-                  label: { show: true, position: 'end', distance: 6, color: cor, fontWeight: 700, fontSize: 12,
-                           formatter: () => fmt.num1(Math.round(valor * 10) / 10) },
+      // sem rótulo: o valor da média está na legenda, ao lado do nome da série (13/12/2026)
+      markLine: { z: 0, silent: true, symbol: 'none', label: { show: false },
                   lineStyle: { color: cor, type: 'dashed', width: 1.5, opacity: 0.85 }, data: [{ yAxis: valor }] },
     });
     const nomeAp = `média aprovadas ${fmt.num1(Math.round(mAp * 10) / 10)}`;
@@ -71,13 +69,11 @@ await seguro(document.getElementById('graf-dia'), async () => {
                           axisLabel: { formatter: fmt.num, hideOverlap: true } });
     const op = {
       // uma linha só na legenda; em tela estreita ela rola em vez de quebrar
-      legend: { type: 'scroll', top: 0, left: 0, itemGap: 14,
-                data: ['Aprovadas', 'Rejeitadas',
-                       { name: nomeAp, icon: ICONE_TRACEJADO, itemStyle: { color: t.text }, textStyle: { fontWeight: 700, color: t.text } },
-                       { name: nomeRj, icon: ICONE_TRACEJADO, itemStyle: { color: t.negative }, textStyle: { fontWeight: 700, color: t.negative } }] },
-      // grade 0 = Aprovadas (embaixo, ~2/3); grade 1 = Rejeitadas (em cima, ~1/3)
-      // fundo levemente tingido na cor de cada série, para separar as duas áreas: mais forte embaixo (Aprovadas),
-      // mais leve em cima (Rejeitadas)
+      // legenda com as médias (13/12/2026): só as duas séries, cada uma com a sua média; em tela larga fica na
+      // linha do subtítulo, à direita (o gráfico sobe)
+      legend: { type: 'scroll', top: 0, right: 0, itemGap: 16, data: ['Aprovadas', 'Rejeitadas'],
+                formatter: (n) => (n === 'Aprovadas' ? `Aprovadas · média ${fmt.num1(Math.round(mAp * 10) / 10)}`
+                  : `Rejeitadas · média ${fmt.num1(Math.round(mRj * 10) / 10)}`) },
       grid: [{ left: ESQ, right: DIR, top: '40%', bottom: 28, show: true, borderWidth: 0, backgroundColor: tinta(t.positive, 0.10) },
              { left: ESQ, right: DIR, top: 44, bottom: '68%', show: true, borderWidth: 0, backgroundColor: tinta(t.negative, 0.05) }],
       xAxis: [cat(0), cat(1)], yAxis: [val(0), val(1)],

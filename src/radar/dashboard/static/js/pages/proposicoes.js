@@ -177,13 +177,15 @@ function desenharTramitacao() {
   const opac = (d) => (passa(d.tema) ? 1 : 0.2);
   const dias = (v) => `${fmt.num(v)} dias`;
   // linha = média das medianas de todos os temas (a referência de "tema típico")
-  montar(el, (t) => linhaMedia(barras({
+  // margem à direita: o último rótulo do eixo ("4.000 dias") saía cortado (13/12/2026)
+  const comMargem = (op) => ({ ...op, grid: { ...op.grid, right: Math.max(op.grid?.right ?? 0, 44) } });
+  montar(el, (t) => comMargem(linhaMedia(barras({
     categorias: tr.map((d) => d.tema), horizontal: true, formatter: dias, gradiente: true,
     series: [
       { name: 'Mediana', data: tr.map((d) => ({ value: d.mediana_dias, itemStyle: { opacity: opac(d) } })) },
       { name: 'Percentil 90', data: tr.map((d) => ({ value: d.p90_dias, itemStyle: { opacity: opac(d) } })), itemStyle: { color: 'rgba(148,163,184,.55)' } },
     ],
-  })(t), mediaDe(tr.map((d) => d.mediana_dias)), t, { formatter: dias, rotulo: 'média das medianas' }), { tabela: { colunas: ['Posição', 'Tema', 'Proposições', 'Mediana (dias)', 'P90 (dias)'], rolagem: true, ordenar: [1, 2, 3, 4],
+  })(t), mediaDe(tr.map((d) => d.mediana_dias)), t, { formatter: dias, rotulo: 'média das medianas' })), { tabela: { colunas: ['Posição', 'Tema', 'Proposições', 'Mediana (dias)', 'P90 (dias)'], rolagem: true, ordenar: [1, 2, 3, 4],
                  linhas: tr.map((d, i) => [posicao(i), d.tema, celula(d.qtd), celula(d.mediana_dias), celula(d.p90_dias)]) } });
 }
 

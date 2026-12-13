@@ -87,7 +87,7 @@ reprocessar à mão e sem pagar duas vezes pelo que não mudou.
 
 **Teto de custo por execução.**
 A projeção é checada antes de cada lote. → Uma carga grande nunca estoura o orçamento: termina como parcial
-e continua no dia seguinte. Custo total até 12/12/2026: US$ 2,95.
+e continua no dia seguinte. Custo total até 13/12/2026: US$ 2,95.
 
 ## Automação e infraestrutura
 

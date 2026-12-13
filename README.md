@@ -59,16 +59,16 @@ custo, recria os marts e publica os painéis. Detalhes em **[arquitetura](docs/a
 **[modelo de dados](docs/modelo_dados.md)**, **[camada de IA](docs/ia.md)** e
 **[automação](docs/automacao.md)**; o porquê de cada escolha em **[decisões](docs/decisoes.md)**.
 
-## Resultados (12/12/2026)
+## Resultados (13/12/2026)
 
 | Indicador | Valor |
 |---|---|
 | Cobertura da API | **78/78** endpoints |
 | Dados carregados | desde **01/07/2026** (cerca de 5 meses e meio), atualizados todo dia |
-| Volume na Gold | 35.211 proposições · 230.396 tramitações · 10.334 votações · 70.215 votos · 118.161 despesas |
+| Volume na Gold | 35.218 proposições · 230.396 tramitações · 10.334 votações · 70.215 votos · 118.161 despesas |
 | Acurácia da IA | **85,9%** na base inteira · **82,7%** sem vazamento (amostra que não vê os temas oficiais) |
 | Custo total de IA | **US$ 2,95** (~16,5 mil resumos e 11,4 mil embeddings, incluindo testes) |
-| Execução diária | de 2 h a 3 h 40 min por dia, sem intervenção (cresce com o número de proposições em tramitação, que dobrou na reta final antes do recesso); histórico no painel Operação e Qualidade |
+| Execução diária | de 2 h a 4 h 20 min por dia, sem intervenção (cresce com o número de proposições em tramitação, que dobrou na reta final antes do recesso); histórico no painel Operação e Qualidade |
 | Qualidade de código | mais de 300 testes, CI a cada envio, detecção de segredos no *pre-commit* |
 | Lighthouse (site inteiro) | **≥ 96** em desempenho e **100** em acessibilidade, boas práticas e SEO nas 9 páginas, celular e computador |
 

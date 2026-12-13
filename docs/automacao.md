@@ -19,8 +19,9 @@ Financeiro.
 
 ## Execuções bem-sucedidas
 
-**WF01 — ingestão diária.** Execução agendada de 29/11/2026, 06:00: 2 h 30 min, do início da carga à
-publicação dos painéis e ao aviso de sucesso.
+**WF01 — ingestão diária.** Execução agendada de 13/12/2026, 06:00: 4 h 16 min e 51 consultas de 5 min, do
+início da carga à publicação dos painéis, ao aviso de sucesso e à cópia de leitura no Supabase. À esquerda, as
+execuções diárias anteriores, todas bem-sucedidas.
 
 ![WF01 — ingestão diária](imagens/n8n_WF01_ingestao_diaria.png)
 
@@ -29,14 +30,15 @@ Quando um endpoint falha, a carga termina como parcial e o aviso diz qual (11/12
 
 <img src="imagens/telegram_alertas.png" alt="Telegram: aviso de carga concluída e alertas de proposições de tema crítico com tema, impacto, resumo e link" width="420"> <img src="imagens/telegram_carga_parcial.png" alt="Telegram: aviso de carga parcial com os endpoints que falharam, aviso de sucesso do dia seguinte e alertas" width="420">
 
-**WF02 — alertas no Telegram.** Execução de 28/11/2026, 09:00: 3 alertas enviados e marcados como enviados.
+**WF02 — alertas no Telegram.** Execução de 12/12/2026, 10:00: 12 alertas enviados e marcados como enviados.
 
 ![WF02 — alertas no Telegram](imagens/n8n_WF02_alertas_telegram.png)
 
 Cada alerta leva o que a IA produziu: **tema** e **impacto** na primeira linha e o **resumo executivo** no texto
 (ver as imagens do Telegram acima).
 
-**WF03 — e-mail semanal.** Top 5 consultado no banco, e-mail montado em HTML e enviado.
+**WF03 — e-mail semanal.** Top 5 consultado no banco, e-mail montado em HTML e enviado (07/12/2026, reenvio
+depois de reconectar o Gmail; as duas falhas da manhã aparecem em vermelho à esquerda).
 
 ![WF03 — e-mail semanal](imagens/n8n_WF03_email_semanal_top5.png)
 
@@ -56,7 +58,7 @@ Telegram nas duas vezes, com o workflow e o nó que falharam (o link da execuç�
 
 ## Como a carga longa é orquestrada
 
-Uma carga leva de 30 min a mais de 2 h. Em vez de uma chamada HTTP aberta todo esse tempo (que cairia por
+Uma carga leva de 30 min a mais de 4 h. Em vez de uma chamada HTTP aberta todo esse tempo (que cairia por
 tempo limite), o runner trabalha de forma assíncrona:
 
 ```mermaid

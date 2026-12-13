@@ -41,7 +41,7 @@ muda ou quando a versão do prompt muda; o embedding, quando o texto muda.
   `gpt-5-nano`; outro, com 50, validou o prompt v4. Só então a base foi processada.
 - **Teto por execução** (`IA_ORCAMENTO_MAX_USD`): a projeção é verificada antes de cada lote; se o teto for
   atingido, a carga termina como parcial e o restante fica para o dia seguinte.
-- **Custo real até 12/12/2026:** **US$ 2,95** no total, para cerca de 16,5 mil resumos e 11,4 mil embeddings
+- **Custo real até 13/12/2026:** **US$ 2,95** no total, para cerca de 16,5 mil resumos e 11,4 mil embeddings
   de proposições (incluindo testes, avaliações e a troca do prompt v3 para v4). Um resumo custa cerca de
   US$ 0,00018. Cada chamada é registrada em `ops.custos_ia` e aparece no painel Operação e Qualidade.
 

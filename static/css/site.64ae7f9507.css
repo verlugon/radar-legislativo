@@ -484,7 +484,7 @@ table.data tr:last-child td { border-bottom: 0; }
   --font-sans: "Archivo", system-ui, sans-serif; --font-display: "Archivo", system-ui, sans-serif;
   --bg: #F1EFE7; --surface: #FFFFFF; --surface-2: #F2EFE5; --border: #E3DECF;
   --text: #0F241D; --text-muted: #55655E; --accent: #0F5C45; --accent-soft: #EBDDB5; --accent-text: #FFFFFF;
-  --verde: #0C3B2E; --verde-texto: #EDE8DA; --latao: #C2912F; --chart-grid: #E6E1D3; --chart-axis: #5F6E67;
+  --verde: #0C3B2E; --verde-texto: #EDE8DA; --latao: #D4A445; --chart-grid: #E6E1D3; --chart-axis: #5F6E67;
   --radius-sm: 10px; --radius-md: 14px; --radius-lg: 22px;
   --shadow-sm: 0 1px 0 rgb(15 36 29 / .04), 0 14px 34px -16px rgb(15 36 29 / .22);
 }

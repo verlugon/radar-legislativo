@@ -70,26 +70,28 @@ custo, recria os marts e publica os painéis. Detalhes em **[arquitetura](docs/a
 | Custo total de IA | **US$ 2,95** (~16,5 mil resumos e 11,4 mil embeddings, incluindo testes) |
 | Execução diária | de 2 h a 4 h 20 min por dia, sem intervenção (cresce com o número de proposições em tramitação, que dobrou na reta final antes do recesso); histórico no painel Operação e Qualidade |
 | Qualidade de código | mais de 300 testes, CI a cada envio, detecção de segredos no *pre-commit* |
-| Lighthouse (site inteiro) | **≥ 96** em desempenho e **100** em acessibilidade, boas práticas e SEO nas 9 páginas, celular e computador |
+| Lighthouse (site inteiro) | **≥ 99** em desempenho e **100** em acessibilidade, boas práticas e SEO nas 9 páginas, celular e computador |
 
 **Lighthouse** — [PageSpeed Insights](https://pagespeed.web.dev) (Lighthouse 13) no site publicado, em
-06/12/2026. Acessibilidade, boas práticas e SEO deram **100** em todas as páginas; o desempenho:
+13/12/2026. Acessibilidade, boas práticas e SEO deram **100** em todas as páginas; o desempenho:
 
 | Página | Celular | Computador |
 |---|---|---|
-| Visão Executiva | 99 | 100 |
-| Proposições e Temas | 98 | 100 |
-| Votações e Partidos | 100 | 96 ¹ |
+| Visão Executiva | 100 | 100 |
+| Proposições e Temas | 100 | 100 |
+| Votações e Partidos | 100 | 100 ¹ |
 | Deputados | 100 | 99 |
 | Despesas da Cota | 100 | 100 |
-| Agenda e Órgãos | 98 | 97 |
-| Articulação Política | 100 | 96 |
-| Operação e Qualidade | 100 | 97 |
+| Agenda e Órgãos | 100 | 100 |
+| Articulação Política | 100 | 100 |
+| Operação e Qualidade | 100 | 100 |
 | Glossário | 100 | 100 |
 
 Para chegar aqui, a fonte passou a ser servida pelo próprio site, o CSS virou um arquivo só e cada gráfico é
-desenhado quando chega perto da tela (a menor nota foi de 82 para 96). ¹ O desempenho varia ±3 de uma rodada para
-outra no PageSpeed; em Votações, uma rodada deu 73 (máquina do PageSpeed lenta) e a repetição, 96.
+desenhado quando chega perto da tela (a menor nota foi de 82 para 99). Nesta rodada, o contraste do dourado da
+barra lateral (4,4:1) derrubou a acessibilidade no computador para 96; o tom foi clareado (5,5:1) e todas as
+páginas voltaram a 100. ¹ O desempenho varia alguns pontos de uma rodada para outra no PageSpeed; em Votações, a
+primeira rodada deu 94 e a repetição, 100.
 
 ## Prints
 

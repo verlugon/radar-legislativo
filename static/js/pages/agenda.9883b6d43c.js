@@ -1,7 +1,7 @@
 // Agenda e Órgãos: calendário de eventos, órgãos, tipos/presença, pauta crítica e tabela.
 import { iniciar, seguro } from '../app.374d04dd59.js';
 import { dados } from '../data.4fb3031e8e.js';
-import { barras, eixoAte, linhaMedia, mediaDe, montar, PALETA, celula, posicao } from '../charts.d121b2632f.js';
+import { barras, eixoAte, linhaMedia, mediaDe, montar, PALETA, celula, posicao, rotuloSobreLinha } from '../charts.d121b2632f.js';
 import { chipTema, listaOrdenavel, Tabela, vazio } from '../ui.80653d3471.js';
 import * as fmt from '../format.8856358c75.js';
 
@@ -19,21 +19,34 @@ await seguro(document.getElementById('graf-calendario'), async () => {
   const ref = Date.parse(`${(m.periodo?.fim || porDia.map((d) => d[0]).sort().at(-1)).slice(0, 10)}T00:00:00Z`);
   const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
   const max = Math.max(...porDia.map((d) => d[1]));
+  // só dias úteis (13/12/2026): a Câmara quase não tem evento no fim de semana, e as duas linhas vazias empurravam
+  // os gráficos de baixo para fora da primeira tela. Grade comum: uma coluna por semana (segunda), uma linha por dia
+  const qtd = new Map(porDia);
+  const segunda = (ms) => ms - ((new Date(ms).getUTCDay() + 6) % 7) * DIA;
+  const semanas = [];
+  for (let ms = segunda(ref - 30 * DIA); ms <= ref + 7 * DIA; ms += 7 * DIA) semanas.push(ms);
+  const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex'];
+  const celulas = [];
+  semanas.forEach((s0, x) => DIAS.forEach((_, y) => {
+    const ms = s0 + y * DIA;
+    if (ms < ref - 30 * DIA || ms > ref + 7 * DIA) return;
+    celulas.push({ value: [x, y, qtd.get(iso(ms)) || 0], data: iso(ms) });
+  }));
   montar(limpa('graf-calendario'), (t) => ({
-    tooltip: { formatter: (p) => `${fmt.data(p.data[0])}: <b>${fmt.num(p.data[1])}</b> ${p.data[1] === 1 ? 'evento' : 'eventos'}` },
-    visualMap: { min: 0, max, show: true, calculable: false, orient: 'horizontal', right: 16, top: 0, itemWidth: 10, itemHeight: 90,
-      text: ['mais', 'menos'], textGap: 6, textStyle: { color: t.muted, fontSize: 11 }, inRange: { color: [t.grid, t.accent] } },
-    calendar: {
-      range: [iso(ref - 30 * DIA), iso(ref + 7 * DIA)], cellSize: ['auto', 30], top: 44, left: 40, right: 16, bottom: 8,
-      orient: 'horizontal', splitLine: { show: false }, itemStyle: { borderColor: t.surface, borderWidth: 3, color: t.grid },
-      dayLabel: { firstDay: 1, nameMap: ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'], color: t.muted }, monthLabel: { nameMap: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], color: t.muted },
-      yearLabel: { show: false },
-    },
-    series: [{ type: 'heatmap', coordinateSystem: 'calendar', data: porDia.map(([d, n]) => ({ value: [d, n],
-      // número no dia: claro sobre as células escuras, escuro sobre as claras
-      label: { show: true, formatter: (p) => fmt.num(p.data.value[1]), fontSize: 12, fontWeight: 600,
-               color: n > max * 0.55 ? t.surface : t.text } })) }],
-  }), { tabela: { colunas: ['Data', 'Eventos'], linhas: porDia.map(([d, n]) => [fmt.data(d), n]) } });
+    tooltip: { formatter: (p) => `${fmt.data(p.data.data)}: <b>${fmt.num(p.data.value[2])}</b> ${p.data.value[2] === 1 ? 'evento' : 'eventos'}` },
+    // a legenda (menos → mais) fica na altura do subtítulo, perto do "O que é?" (o gráfico sobe com margem negativa)
+    // em tela larga, à esquerda do botão "O que é?" (o gráfico sobe com margem negativa); senão, no canto direito
+    visualMap: { min: 0, max, show: true, calculable: false, orient: 'horizontal', right: innerWidth >= 1500 ? 104 : 16, top: innerWidth >= 1500 ? 6 : 0, itemWidth: 10, itemHeight: 90,
+      text: ['mais', 'menos'], textGap: 6, textStyle: { color: t.muted, fontSize: 11 }, inRange: { color: [t.grid, t.accent] }, dimension: 2 },
+    grid: { top: 52, left: 40, right: 16, bottom: 8, containLabel: false },
+    xAxis: { type: 'category', position: 'top', data: semanas.map((ms) => `sem. ${fmt.dataCurta(iso(ms))}`),
+      axisLine: { show: false }, axisTick: { show: false }, splitArea: { show: false }, axisLabel: { color: t.muted } },
+    yAxis: { type: 'category', data: DIAS, inverse: true, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: t.muted } },
+    series: [{ type: 'heatmap', itemStyle: { borderColor: t.surface, borderWidth: 3 },
+      data: celulas.map((c) => ({ ...c, label: { color: c.value[2] > max * 0.55 ? t.surface : t.text } })),
+      // número no dia (sem o zero): claro sobre as células escuras, escuro sobre as claras
+      label: { show: true, fontSize: 12, fontWeight: 600, formatter: (p) => (p.data.value[2] ? fmt.num(p.data.value[2]) : '') } }],
+}));  // sem "Ver dados em tabela" (pedido do autor em 13/12/2026): o card fica mais baixo e os gráficos de baixo sobem
 });
 
 await seguro(document.getElementById('graf-orgaos'), async () => {
@@ -117,7 +130,18 @@ await seguro(document.getElementById('graf-tipos'), async () => {
     linhaMedia(op, mediaDe(todosTipos.map((d) => d[1])), t, { formatter: fmt.num1, rotulo: 'média eventos', cor: cores[0] });
     linhaMedia(op, mediaDe(ag.map((d) => d.presentes)), t,
       { formatter: fmt.num1, rotulo: 'presença média', serie: 1, cor: cores[1], posicao: 'end', distancia: 24 });
-    op.grid = { ...op.grid, top: 52, bottom: 30 };  // espaço para os dois rótulos
+    // as duas médias vão para a legenda (13/12/2026): os rótulos em cima e embaixo do gráfico ocupavam duas linhas
+    // inteiras; sem eles, o gráfico ganha essa altura. As linhas tracejadas continuam, na cor de cada série
+    const mEv = mediaDe(todosTipos.map((d) => d[1])); const mPr = mediaDe(ag.map((d) => d.presentes));
+    for (const s of op.series) {
+      if (!s.markLine) continue;
+      s.markLine = { ...s.markLine, label: { show: false }, data: s.markLine.data.map((d) => ({ ...d, label: { show: false } })) };
+      rotuloSobreLinha(s, t);  // a linha continua atrás das barras
+    }
+    op.grid = { ...op.grid, top: 28, bottom: 8 };
+    op.legend = { ...op.legend, left: 'auto', right: 0,  // à direita, na linha do subtítulo
+      formatter: (n) => (n === 'Eventos' ? `Eventos · média ${fmt.num1(Math.round(mEv * 10) / 10)}`
+        : `Presença · média ${fmt.num1(Math.round(mPr * 10) / 10)}`) };
     return op;
   }, { tabela: { colunas: ['Posição', 'Tipo', 'Eventos', 'Presença média'], rolagem: true, ordenar: [1, 2, 3],  // todos os tipos
                  linhas: todosTipos.map((d, i) => [posicao(i), d[0], d[1], presencaDe(d)]) } });

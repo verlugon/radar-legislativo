@@ -45,10 +45,26 @@ function notaMensal(ms) {
 }
 
 await seguro(document.getElementById('kv-quarentena'), async () => {
-  const q = (await dados('qualidade')).filter((d) => d.entidade === 'despesas');
+  const [q0, tipos] = await Promise.all([dados('qualidade'), dados('despesas_tipo')]);
+  const q = q0.filter((d) => d.entidade === 'despesas');
   const qtd = q.reduce((a, d) => a + d.qtd, 0); const valor = q.reduce((a, d) => a + (d.valor || 0), 0);
+  const validos = tipos.reduce((a, d) => a + (d.qtd || 0), 0);
   document.getElementById('kv-quarentena').innerHTML = `<dt>Lançamentos</dt><dd><strong>${fmt.num(qtd)}</strong></dd>
+    <dt>Proporção</dt><dd>${fmt.pct2(qtd + validos ? (100 * qtd) / (qtd + validos) : 0)} dos lançamentos carregados</dd>
     <dt>Valor dos documentos</dt><dd><strong>${fmt.brlCheio(valor)}</strong></dd><dt>Regra</dt><dd>valor do documento ≥ 0</dd>`;
+});
+
+// Lançamentos em quarentena por carga (13/12/2026): ocupa o espaço do card e mostra que quase tudo veio da carga
+// histórica (23–24/11) e que, nas cargas diárias, a regra segura poucos lançamentos
+await seguro(document.getElementById('graf-quarentena'), async () => {
+  const q = (await dados('qualidade')).filter((d) => d.entidade === 'despesas');
+  const porDia = new Map();
+  for (const d of q) porDia.set(d.data, (porDia.get(d.data) || 0) + d.qtd);
+  const dias = [...porDia.keys()].sort();
+  montar(limpa('graf-quarentena'), (t) => barras({
+    categorias: dias.map((d) => fmt.dataCurta(d)), rotulo: true,
+    series: [{ name: 'Lançamentos em quarentena', data: dias.map((d) => porDia.get(d)), itemStyle: { color: t.warningChart } }],
+  })(t), { tabela: { colunas: ['Data da carga', 'Lançamentos em quarentena'], linhas: dias.map((d) => [fmt.data(d), porDia.get(d)]) } });
 });
 
 // % do total da cota no período (todos os tipos), com 2 casas, entre parênteses ao lado de cada barra

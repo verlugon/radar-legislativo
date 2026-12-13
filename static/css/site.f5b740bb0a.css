@@ -5,7 +5,7 @@
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-full: 999px;
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
-  --fs-xs: .75rem; --fs-sm: .875rem; --fs-md: 1rem; --fs-lg: 1.25rem; --fs-xl: 1.75rem; --fs-kpi: 2rem;
+  --fs-xs: .75rem; --fs-sm: .875rem; --fs-md: 1rem; --fs-lg: 1.25rem; --fs-xl: 1.75rem; --fs-kpi: 1.6rem;
   --shadow-sm: 0 1px 2px rgb(15 23 42 / .06); --shadow-md: 0 4px 16px rgb(15 23 42 / .08);
   --ease: cubic-bezier(.2, .8, .2, 1); --dur: 180ms;
   --sidebar: 248px; --sidebar-mini: 72px; --header: 64px;
@@ -222,7 +222,7 @@ img { max-width: 100%; }
 .kpi__delta { font-size: var(--fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kpi__delta small { color: var(--text-muted); font-weight: 500; font-size: var(--fs-xs); }
 .kpi__delta.is-up { color: var(--positive); } .kpi__delta.is-down { color: var(--negative); } .kpi__delta.is-flat { color: var(--text-muted); }
-.kpi__spark { height: 40px; margin-top: var(--space-2); }
+.kpi__spark { height: 34px; margin-top: var(--space-2); }
 .kpi__hint { color: var(--text-muted); font-size: var(--fs-xs); }
 /* rótulo em até 2 linhas quando o card é estreito (5 cards lado a lado num notebook de 1366–1440 px cortavam
    "PROPOSIÇÕES APRESENTADAS"); a altura de 2 linhas vale para todos os cards, e os números ficam alinhados (09/12/2026) */
@@ -230,11 +230,41 @@ img { max-width: 100%; }
 @container (max-width: 176px) { .kpi__label { white-space: normal; line-height: 1.25; min-height: 2.5em; align-items: flex-start; } }
 .kpi-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-6); }
 @media (max-width: 1280px) { .kpi-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 768px) { .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); } .kpi__value { font-size: var(--fs-xl); } }
+@media (max-width: 768px) { .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); } .kpi__value { font-size: var(--fs-kpi); } }
 
 /* gráfico */
 .chart { width: 100%; height: 320px; }
-.chart--lg { height: 420px; } .chart--sm { height: 240px; } .chart--xl { height: 520px; } .chart--mapa { height: auto; aspect-ratio: 1 / 1; max-height: 700px; }   /* Brasil real: largura/altura ≈ 0,97; legenda no canto de cima à direita (mar) */
+.chart--lg { height: 420px; } .chart--md { height: 360px; }
+/* agenda por dia útil (5 linhas); em tela larga sobe até a linha do subtítulo, e a legenda (menos → mais) fica
+   perto do "O que é?" (13/12/2026) */
+/* Proposições: em monitor largo, a 1ª fileira cresce até o fim da tela e a fileira seguinte começa logo abaixo
+   dela, sem aparecer cortada (450 px = topo da fileira + cabeçalho, nota e margens do card) (13/12/2026) */
+@media (min-width: 1500px) { .chart--tela { height: clamp(360px, calc(100vh - 450px), 560px); } }
+/* Votações: o mesmo para a 1ª fileira (266 px = topo da fileira + cabeçalho e margens do card); o vizinho estica
+   junto, sem o teto de altura */
+@media (min-width: 1500px) { .chart--xl.chart--estica.chart--tela-v { height: clamp(520px, calc(100vh - 266px), 760px); max-height: none; }
+  .chart--xl.chart--estica.chart--sem-teto { max-height: none; } }
+/* Despesas: o gráfico mensal cresce até a 1ª fileira encostar no fim da tela (338 px = topo, cabeçalho, nota e
+   margens do card) */
+@media (min-width: 1500px) { .chart--tela-d { height: clamp(320px, calc(100vh - 338px), 640px); } }
+/* Articulação: o sankey dos blocos cresce até a 1ª fileira encostar no fim da tela; as frentes acompanham */
+@media (min-width: 1500px) { .chart--xl.chart--tela-a { height: clamp(520px, calc(100vh - 308px), 760px); } }
+.chart--agenda { height: 220px; }
+.chart--agenda-top { height: 390px; }  /* Agenda: os dois Top 15 de cima, inteiros na primeira tela de 1920×1080 */
+/* em tela larga, a legenda sobe para a linha do subtítulo, à direita, e o gráfico ganha essa altura (13/12/2026) */
+@media (min-width: 1800px) { .chart--agenda-top { margin-top: -40px; } }
+.chart--par { height: 295px; }  /* Operação: Confiança, Funil e Uso do banco na mesma altura (13/12/2026) */
+/* gráfico que sobe 40 px em tela larga: a legenda fica na linha do subtítulo, à direita (13/12/2026) */
+@media (min-width: 1500px) { .chart--sobe { margin-top: -40px; } }
+@media (min-width: 1800px) { .chart--sobe-larga { margin-top: -40px; } }  /* legenda mais longa: só em tela bem larga */
+/* Votações: quando o gráfico sobe 40 px, ele ganha esses 40 px de altura (o card continua até o fim da tela) */
+@media (min-width: 1800px) { .chart--xl.chart--estica.chart--tela-v.chart--sobe-larga { height: clamp(560px, calc(100vh - 226px), 800px); } }
+.chart--baixo { height: 270px; }  /* um pouco abaixo do padrão (320), sem perder a leitura (13/12/2026) */
+@media (min-width: 1500px) { .chart--agenda { margin-top: -44px; } }
+/* card com um gráfico que cresce até a altura da fileira (ex.: o medidor da acurácia ao lado de um gráfico alto):
+   sem isto sobrava um vazio grande embaixo (13/12/2026) */
+.card--preenche .chart { flex: 1 1 auto; height: auto; min-height: 220px; }
+.card--preenche .kv { margin-top: var(--space-3); } .chart--sm { height: 240px; } .chart--xl { height: 520px; } .chart--mapa { height: auto; aspect-ratio: 1 / 1; max-height: 700px; }   /* Brasil real: largura/altura ≈ 0,97; legenda no canto de cima à direita (mar) */
 .chart--ranking { height: 640px; }
 /* painel ao lado do mapa (Deputados): filtros da página + destaques da métrica */
 .painel-mapa__campos { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-3) var(--space-3); align-items: center; }
@@ -366,10 +396,16 @@ table.data tr:last-child td { border-bottom: 0; }
 .strip strong { font-variant-numeric: tabular-nums; }
 .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-3); }
 .coverage { display: grid; grid-template-columns: repeat(auto-fill, 16px); gap: 4px; }
-.cobertura__total { margin: 0 0 var(--space-4); font-size: var(--fs-md); }
-.cobertura__grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-6); }
+/* sem a linha "78/78 endpoints com status ok" (o título já diz): os grupos ocupam a altura do card, com as linhas
+   distribuídas por igual na altura (13/12/2026) */
+.card--cobertura #grade-cobertura { flex: 1 1 auto; display: flex; flex-direction: column; }
+.card--cobertura .cobertura__grupos { flex: 1 1 auto; align-content: space-evenly; }
+.cobertura__grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-6); }
 .cobertura__grupo--largo { grid-column: 1 / -1; }
 .cobertura__nome { display: flex; justify-content: space-between; font-size: var(--fs-xs); margin-bottom: 6px; color: var(--text-muted); }
+/* card largo (monitor grande): 3 colunas de grupos, o card fica mais baixo e a 2ª fileira da Operação cabe na
+   primeira tela (13/12/2026) */
+@media (min-width: 1500px) { .cobertura__grupos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .cobertura__grupos { grid-template-columns: 1fr; } }
 .coverage span { aspect-ratio: 1; border-radius: 3px; background: var(--positive); }
 .coverage span.is-warn { background: var(--warning); } .coverage span.is-err { background: var(--negative); }
@@ -492,7 +528,7 @@ table.data tr:last-child td { border-bottom: 0; }
 [data-visual="plenario"] .kpi { position: relative; overflow: hidden; }
 [data-visual="plenario"] .kpi::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--latao); }
 [data-visual="plenario"] .kpi__label { text-transform: uppercase; letter-spacing: .03em; font-size: .64rem; font-weight: 700; }
-[data-visual="plenario"] .kpi__value { font-stretch: 108%; font-weight: 800; font-size: min(2.1rem, 17cqi); color: var(--accent); }  /* teto menor (era 2,7rem): igual nos 5 cards (09/12/2026) */
+[data-visual="plenario"] .kpi__value { font-stretch: 108%; font-weight: 800; font-size: min(1.6rem, 17cqi); color: var(--accent); }  /* teto menor (2,7rem → 2,1rem em 09/12 → 1,6rem em 13/12): igual nos 5 cards */
 [data-visual="plenario"] .btn, [data-visual="plenario"] .chip { border-radius: var(--radius-full); }
 [data-visual="plenario"] .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
 [data-visual="plenario"] .seg { border-radius: var(--radius-full); }

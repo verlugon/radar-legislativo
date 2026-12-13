@@ -33,7 +33,8 @@ await seguro(document.getElementById('graf-execucoes'), async () => {
     for (const [, nome, cor] of STATUS) {
       op.series.push({ name: nome, type: 'line', data: ops.map(() => null), symbol: 'none', silent: true, tooltip: { show: false }, itemStyle: { color: cor } });
     }
-    op.legend = { ...op.legend, selectedMode: false,
+    // à direita, na linha do subtítulo, logo abaixo do "O que é?" (o gráfico sobe em tela larga; 13/12/2026)
+    op.legend = { ...op.legend, left: 'auto', right: 0, selectedMode: false,
       data: [...STATUS.map(([, nome, cor]) => ({ name: nome, icon: 'roundRect', itemStyle: { color: cor } })), ...(op.legend?.data || [])] };
     return op;
   }, { tabela: { colunas: ['Execução', 'Modo', 'Status', 'Duração (min)'], linhas: ops.map((e) => [e.id_execucao, e.modo, e.status, Math.round(e.duracao_s / 60)]) } });

@@ -18,6 +18,11 @@ azul→laranja da paleta Okabe-Ito; e o **visual do site**: o *Plenário*, inspi
 e nas cúpulas do Congresso, em 8 paletas brasileiras (Amazônia, Bandeira, Café, Câmara, Cerrado, Cordel, Ouro
 Preto e Pantanal; o site abre na Câmara), ou o Original, em grafite neutro.
 
+**Cores para daltônicos** — o mesmo mapa de Deputados com as cores padrão e com o botão ligado: quem não
+distingue verde de vermelho continua vendo onde a métrica é maior (azul) e menor (laranja).
+
+![Mapa de Deputados com as cores padrão e com as cores para daltônicos](docs/imagens/daltonico_mapa_deputados.png)
+
 ## O problema
 
 A **Bússola Pública** vende inteligência legislativa a escritórios de advocacia e áreas de Relações

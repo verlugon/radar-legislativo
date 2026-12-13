@@ -118,6 +118,12 @@ neutro). Nas paletas, o vermelho nunca colore números nem barras, porque no pai
 barra lateral traz a silhueta do Congresso Nacional (desenho próprio em SVG) na cor de cada tema. → Uma
 identidade ligada ao tema do projeto, e cada pessoa lê do jeito que enxerga melhor.
 
+Como fica com o botão de daltônicos ligado (à direita), no mapa de Deputados e na concordância entre partidos:
+
+![Mapa de Deputados: cores padrão e cores para daltônicos](imagens/daltonico_mapa_deputados.png)
+
+![Concordância entre partidos: cores padrão e cores para daltônicos](imagens/daltonico_concordancia_partidos.png)
+
 **Testado em vários aparelhos.**
 No tablet, um toque chegava ao mapa como dois cliques (o segundo desfazia o filtro). O mapa passou a ignorar
 um clique a menos de 0,7 s do anterior. → Controles que ligam/desligam algo precisam ser testados em telas de

@@ -44,7 +44,11 @@ FROM gold.fato_proposicao ORDER BY relevancia_score DESC NULLS LAST LIMIT 10;
 **O que tem na cópia:** as 22 tabelas da Gold (fatos, dimensões e pontes) com as chaves primárias e as
 chaves estrangeiras, e os 27 marts dos painéis como tabelas. Fica de fora só `proposicao_embeddings` (os
 vetores de 1.536 dimensões; o tema, o resumo e a relevância que eles produzem já estão em
-`fato_proposicao`), por isso a cópia tem 19 FKs e a produção, 20. Ocupa ~185 MB.
+`fato_proposicao`), por isso a cópia tem 19 FKs e a produção, 20. Ocupa ~190 MB (13/12/2026).
+
+A cópia vista no Supabase (Table Editor), com os campos que a IA preenche em `gold.fato_proposicao`:
+
+![Cópia de leitura no Supabase: tabela gold.fato_proposicao com os campos da IA](imagens/banco_supabase_fato_proposicao.png)
 
 **Proteções do usuário de leitura:** só tem permissão de `SELECT` no schema `gold`; a sessão é somente
 leitura; consultas são interrompidas depois de 60 s (o projeto está no plano gratuito); não enxerga as

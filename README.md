@@ -8,7 +8,7 @@ Telegram, e-mail semanal com o Top 5 e painéis públicos atualizados todo dia �
 
 **[Abrir os painéis](https://verlugon.github.io/radar-legislativo/)** ·
 **[Documentação técnica](docs/README.md)** ·
-**[Cópia do banco para consulta](docs/acesso_ao_banco.md)**
+**[Banco em modo leitura](#banco-em-modo-leitura)**
 
 ![Visão Executiva dos painéis](docs/imagens/painel_visao_executiva.png)
 
@@ -98,6 +98,32 @@ barra lateral (4,4:1) derrubou a acessibilidade no computador para 96; o tom foi
 páginas voltaram a 100. ¹ O desempenho varia alguns pontos de uma rodada para outra no PageSpeed; em Votações, a
 primeira rodada deu 94 e a repetição, 100.
 
+## Banco em modo leitura
+
+O banco de produção fica na VPS, sem porta aberta na internet ([por quê](docs/acesso_ao_banco.md)). Para consultar
+os dados, há uma **cópia da camada Gold no Supabase**, recriada todo dia depois da carga, com um usuário que só lê:
+
+| Campo | Valor |
+|---|---|
+| Host | `aws-2-us-east-1.pooler.supabase.com` (porta `5432`) |
+| Banco / schema | `postgres` / `gold` |
+| Usuário | `avaliador_radar.oioiirarsyrdifuytrue` |
+| Senha | enviada aos professores junto com a entrega |
+
+```sql
+-- as 10 proposições mais relevantes, com o tema, o impacto e o resumo escritos pela IA
+SELECT sigla_tipo || ' ' || numero || '/' || ano AS proposicao, tema_ia, nivel_impacto,
+       round(relevancia_score::numeric, 2) AS relevancia, resumo_executivo
+FROM gold.fato_proposicao ORDER BY relevancia_score DESC NULLS LAST LIMIT 10;
+```
+
+A cópia no Supabase (Table Editor), com as 35.218 proposições de `gold.fato_proposicao` e as colunas que a IA
+preenche: tema, segundo tema, relevância, impacto, resumo executivo, setores afetados, modelo e versão do prompt.
+
+![Cópia de leitura no Supabase: tabela gold.fato_proposicao com os campos da IA](docs/imagens/banco_supabase_fato_proposicao.png)
+
+Detalhes, proteções do usuário de leitura e outros exemplos em **[acesso ao banco](docs/acesso_ao_banco.md)**.
+
 ## Prints
 
 **Proposições e Temas** — classificação por IA, acurácia, tramitação e setores afetados:
@@ -140,7 +166,7 @@ executivo gerados pela IA (mais exemplos, inclusive aviso de carga parcial e de 
 | Entregável | Onde está |
 |---|---|
 | Repositório com o pipeline e README | este repositório |
-| Banco com ≥ 30 dias de dados | ~5 meses e meio na produção; [cópia de leitura no Supabase](docs/acesso_ao_banco.md), atualizada todo dia depois da carga |
+| Banco com ≥ 30 dias de dados | ~5 meses e meio na produção; [cópia de leitura no Supabase](#banco-em-modo-leitura), atualizada todo dia depois da carga, com print |
 | Workflow n8n exportado + print | [`n8n/workflows/`](n8n/workflows/) + [automação](docs/automacao.md) |
 | Documentação técnica (diagrama, modelo, decisões, prompts) | [docs/](docs/README.md) |
 | Apresentação executiva | [slides em PDF](docs/pitch/Radar_Legislativo_pitch.pdf) e [roteiro de fala](docs/pitch/roteiro.md) |

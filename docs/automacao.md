@@ -42,7 +42,8 @@ depois de reconectar o Gmail; as duas falhas da manhã aparecem em vermelho à e
 
 ![WF03 — e-mail semanal](imagens/n8n_WF03_email_semanal_top5.png)
 
-Como chega na caixa de entrada (segunda, 07/12/2026; destinatários ocultos): as 5 proposições mais relevantes da
+Como chega na caixa de entrada (segunda, 14/12/2026, 10:00, enviado sozinho pelo agendamento; destinatários
+ocultos): as 5 proposições mais relevantes da
 semana, cada uma com o **tema** classificado pela IA, o **resumo executivo** e o link para a Câmara.
 
 <img src="imagens/email_semanal_top5.png" alt="E-mail Radar Legislativo — Top 5 da semana, com cinco proposições, tema, resumo e link" width="640">

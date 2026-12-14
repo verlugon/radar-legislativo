@@ -234,7 +234,7 @@ Infraestrutura da VPS (provisionamento, túnel, backup, runner): `infra/vps/READ
 | M4 IA | ✅ `v0.4-ia` |
 | M5 Dashboards | ✅ `v0.5-dashboards` (27/11/2026) |
 | M6 Automação | ✅ `v0.6-automacao` (28/11/2026) |
-| M7 Documentação e pitch | 🔄 documentação pública pronta; pitch e verificação final em andamento |
+| M7 Documentação e pitch | ✅ `v1.0` (14/12/2026) |
 
 ## Próximos passos
 

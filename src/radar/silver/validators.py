@@ -13,6 +13,8 @@ from sqlalchemy import Engine, text
 
 from radar.config import get_settings
 
+Limite = date | Callable[[], date]
+
 log = logging.getLogger("radar.silver.qualidade")
 
 UFS = {
@@ -45,13 +47,28 @@ def not_null(*cols: str) -> Rule:
     )
 
 
-def date_between(col: str, minimo: date, maximo: date, allow_null: bool = True) -> Rule:
+def date_between(col: str, minimo: Limite, maximo: Limite, allow_null: bool = True) -> Rule:
+    """Data dentro do intervalo. Os limites podem ser funções, avaliadas a cada validação.
+
+    Limite relativo a "hoje" tem de ser função: o runner é um processo longo, e uma data
+    calculada na importação do módulo congela no dia em que ele subiu (21/12/2026: tudo
+    apresentado depois de 14/12 foi rejeitado).
+    """
+
+    def valor(lim: Limite) -> date:
+        return lim() if callable(lim) else lim
+
     def fn(df: pd.DataFrame) -> pd.Series:
         s = pd.to_datetime(df[col], errors="coerce", utc=True)
-        fora = (s < pd.Timestamp(minimo, tz="UTC")) | (s > pd.Timestamp(maximo, tz="UTC"))
+        fora = (s < pd.Timestamp(valor(minimo), tz="UTC")) | (
+            s > pd.Timestamp(valor(maximo), tz="UTC")
+        )
         return fora | (s.isna() if not allow_null else False)
 
-    return Rule(f"date_between({col})", f"{col} entre {minimo} e {maximo}", fn)
+    def desc(lim: Limite) -> str:
+        return "hoje (dinâmico)" if callable(lim) else str(lim)
+
+    return Rule(f"date_between({col})", f"{col} entre {desc(minimo)} e {desc(maximo)}", fn)
 
 
 def non_negative(col: str) -> Rule:

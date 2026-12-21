@@ -23,7 +23,7 @@ Em vez de baixar tudo de uma vez, cada etapa mediu volume, tempo e tamanho antes
 | 22/11/2026 | 7 dias (15 a 21/11) | 78/78 endpoints, 37.968 chamadas em 2 h 9 min; banco com 375 MB |
 | 23/11/2026 | 30 dias (23/10 a 14/11) | 76.877 chamadas, 0 erros, 4 h 33 min; banco com 880 MB |
 | 24/11/2026 | 01/07 a 22/10 | um mês por vez, do mais recente para o mais antigo, sem IA; a IA veio depois, com teto de custo |
-| desde então | incremental | todo dia às 06:00, pelo n8n |
+| desde então | incremental | todo dia às 05:00, pelo n8n (06:00 até 20/12/2026) |
 
 → A medição de 7 dias decidiu manter a Bronze no mesmo banco, e a de 30 dias confirmou a decisão. Problemas
 apareceram cedo e baratos (sinal do valor líquido, IDs órfãos) e a data de corte (01/07/2026) foi escolhida

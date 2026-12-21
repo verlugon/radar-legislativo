@@ -4,7 +4,7 @@
 
 **Pipeline de dados com IA que transforma a API de Dados Abertos da Câmara dos Deputados em inteligência
 legislativa pronta para uso:** proposições classificadas por tema e resumidas para executivos, alertas no
-Telegram, e-mail semanal com o Top 5 e painéis públicos atualizados todo dia às 06:00, sem ninguém olhando.
+Telegram, e-mail semanal com o Top 5 e painéis públicos atualizados todo dia às 05:00, sem ninguém olhando.
 
 **[Abrir os painéis](https://verlugon.github.io/radar-legislativo/)** ·
 **[Documentação técnica](docs/README.md)** ·
@@ -38,7 +38,7 @@ para montar um relatório semanal, e isso não escala:
 
 | O que antes era manual | O que o Radar entrega |
 |---|---|
-| Ler o site da Câmara todo dia | Carga automática dos **78 endpoints** da API, todo dia às 06:00 |
+| Ler o site da Câmara todo dia | Carga automática dos **78 endpoints** da API, todo dia às 05:00 |
 | Planilhas pessoais | Banco PostgreSQL em camadas (Bronze → Silver → Gold), com histórico e **20 chaves estrangeiras** |
 | Tema escolhido por cada analista | **Tema por IA** (embeddings + similaridade de cosseno), 82,7% de acerto contra os temas oficiais (avaliação sem vazamento) |
 | Ler a ementa e escrever o resumo | **Resumo executivo por LLM** em até 3 linhas, com impacto e setores afetados |
@@ -50,7 +50,7 @@ para montar um relatório semanal, e isso não escala:
 
 ```mermaid
 flowchart TB
-    N["n8n · todo dia 06:00"] -. orquestra .-> API["API da Câmara · 78 endpoints"]
+    N["n8n · todo dia 05:00"] -. orquestra .-> API["API da Câmara · 78 endpoints"]
     API --> L[/"Landing · JSON bruto"/] --> B[("Bronze")] --> S[("Silver · validada")] --> G[("Gold · estrela")] --> M[("27 marts")]
     G <-- "tema, resumo, impacto" --> IA["OpenAI"]
     M --> P["Painéis no GitHub Pages"]

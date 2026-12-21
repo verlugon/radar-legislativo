@@ -27,8 +27,6 @@ from radar.silver.validators import (
     not_null,
 )
 
-HOJE = date.today()
-
 
 # ------------------------------------------------------------------ auxiliares de transformação
 def _md5(*valores: object) -> str:
@@ -312,7 +310,7 @@ def entidades() -> list[Entidade]:
                     "gabinete_telefone": "ultimoStatus.gabinete.telefone"}, prioridade=1),
             ],
             regras=[not_null("nome"), in_set("sigla_uf", UFS),
-                    date_between("data_nascimento", date(1900, 1, 1), HOJE - timedelta(days=18 * 365))],
+                    date_between("data_nascimento", date(1900, 1, 1), lambda: date.today() - timedelta(days=18 * 365))],
         ),
         Entidade(
             "deputados_historico", ["id_deputado", "data_hora", "id_legislatura"],
@@ -418,7 +416,7 @@ def entidades() -> list[Entidade]:
                 "cod_lote": "codLote"})],
             transformar=_despesas,
             regras=[non_negative("valor_documento"), _sinal_corrigido(), between("mes", 1, 12),
-                    date_between("data_documento", date(2000, 1, 1), HOJE + timedelta(days=1))],
+                    date_between("data_documento", date(2000, 1, 1), lambda: date.today() + timedelta(days=1))],
         ),
         # ---------------------------------------------------------- órgãos e eventos
         Entidade(
@@ -452,7 +450,7 @@ def entidades() -> list[Entidade]:
                 Fonte("deputados_eventos", _EVENTO),
                 Fonte("orgaos_eventos", _EVENTO),
             ],
-            regras=[date_between("data_hora_inicio", date(2000, 1, 1), HOJE + timedelta(days=365))],
+            regras=[date_between("data_hora_inicio", date(2000, 1, 1), lambda: date.today() + timedelta(days=365))],
         ),
         Entidade(
             "eventos_orgaos", ["id_evento", "id_orgao"], conformada=True,
@@ -574,7 +572,7 @@ def entidades() -> list[Entidade]:
                     "url_inteiro_teor": "urlInteiroTeor", "uri": "uri"}, prioridade=1),
             ],
             regras=[not_null("ementa", "sigla_tipo"),
-                    date_between("data_apresentacao", date(1946, 1, 1), HOJE + timedelta(days=1))],
+                    date_between("data_apresentacao", date(1946, 1, 1), lambda: date.today() + timedelta(days=1))],
         ),
         Entidade(
             "proposicoes_autores", ["id_proposicao", "nome_autor"],
@@ -626,7 +624,7 @@ def entidades() -> list[Entidade]:
                 Fonte("orgaos_votacoes", _VOTACAO),
                 Fonte("proposicoes_votacoes", _VOTACAO),
             ],
-            regras=[date_between("data", date(2000, 1, 1), HOJE + timedelta(days=1))],
+            regras=[date_between("data", date(2000, 1, 1), lambda: date.today() + timedelta(days=1))],
         ),
         Entidade(
             "votacoes_proposicoes", ["id_votacao", "id_proposicao", "papel"], conformada=True,

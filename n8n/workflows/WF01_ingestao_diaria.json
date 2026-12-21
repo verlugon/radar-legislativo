@@ -7,13 +7,13 @@
           "interval": [
             {
               "field": "cronExpression",
-              "expression": "0 6 * * *"
+              "expression": "0 5 * * *"
             }
           ]
         }
       },
       "id": "9206ef0b-0420-4d98-a878-1f8ae2ce3fa7",
-      "name": "Todo dia 06:00",
+      "name": "Todo dia 05:00",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
@@ -336,7 +336,7 @@
     }
   ],
   "connections": {
-    "Todo dia 06:00": {
+    "Todo dia 05:00": {
       "main": [
         [
           {

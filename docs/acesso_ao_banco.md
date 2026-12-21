@@ -76,4 +76,4 @@ rodar à mão com `make copia-supabase`. A data da última cópia está em `gold
 | **Total** | **~2,4 GB** | |
 
 Carga contínua desde **01/07/2026** — cerca de 5 meses e meio, bem acima dos 30 dias pedidos —, atualizada todo
-dia às 06:00, além das proposições e dos eventos antigos citados por esses registros.
+dia às 05:00, além das proposições e dos eventos antigos citados por esses registros.

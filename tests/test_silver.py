@@ -1,7 +1,7 @@
 """Silver (M3): tipagem, mapeamento, validações e cobertura das entidades."""
 
 import json
-from datetime import date
+from datetime import date, timedelta
 
 import pandas as pd
 import pytest
@@ -150,3 +150,29 @@ def test_texto_com_html_da_api_fica_limpo():
     assert base.sem_html("voto do NOVO &nbsp;ao Projeto") == "voto do NOVO ao Projeto"
     assert base.sem_html("valor < 10 e x > 2") == "valor < 10 e x > 2"  # sinais soltos não são tags
     assert base.clean_text(pd.Series(["<p> </p>"])).tolist() == [None]
+
+
+def test_date_between_avalia_limite_dinamico_a_cada_validacao(monkeypatch):
+    """Regressão (21/12/2026): `HOJE` calculado na importação congelava no dia em que o runner subiu."""
+    from datetime import date as _date
+
+    import radar.silver.validators as val
+
+    class Falso(_date):
+        hoje = _date(2026, 12, 13)
+
+        @classmethod
+        def today(cls):
+            return cls.hoje
+
+    df = pd.DataFrame({"d": ["2026-12-13", "2026-12-18"]})
+    regra = val.date_between("d", _date(1946, 1, 1), lambda: Falso.today() + timedelta(days=1))
+    assert regra.fn(df).tolist() == [False, True]  # runner "subiu" em 13/12: 18/12 é rejeitada
+    Falso.hoje = _date(2026, 12, 21)  # o mesmo processo segue vivo uma semana depois
+    assert regra.fn(df).tolist() == [False, False]
+
+
+def test_entidades_nao_congelam_a_data_na_importacao():
+    import radar.silver.entities as ent
+
+    assert not hasattr(ent, "HOJE")

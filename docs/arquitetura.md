@@ -11,7 +11,7 @@ flowchart TB
     API["API de Dados Abertos da Câmara<br/>78 endpoints"]
 
     subgraph VPS["VPS do autor — sem porta pública"]
-        N8N["n8n<br/>WF01 todo dia 06:00"]
+        N8N["n8n<br/>WF01 todo dia 05:00"]
         RUN["Runner HTTP (FastAPI)<br/>extração com requests, paginação e retry"]
         LA[/"Landing<br/>JSON bruto em disco"/]
         subgraph PG["PostgreSQL 17 + pgvector"]
@@ -24,8 +24,8 @@ flowchart TB
 
     OAI["OpenAI<br/>embeddings + gpt-4o-mini"]
     SITE["Painéis no GitHub Pages"]
-    TG["Telegram<br/>WF02 alertas 10:00"]
-    EM["E-mail<br/>WF03 Top 5 segunda 10:00"]
+    TG["Telegram<br/>WF02 alertas 11:00"]
+    EM["E-mail<br/>WF03 Top 5 segunda 11:00"]
 
     N8N -- "POST /run" --> RUN
     API --> RUN

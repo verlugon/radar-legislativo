@@ -7,7 +7,8 @@ import * as fmt from '../format.8856358c75.js';
 
 const m = await iniciar();
 const limpa = (id) => { const el = document.getElementById(id); el.classList.remove('skeleton'); return el; };
-const ops = await dados('operacao');
+// gráfico e tabela mostram só as últimas 30 execuções (o conjunto vem em ordem crescente e traz até 60)
+const ops = (await dados('operacao')).slice(-30);
 // cores das camadas do medalhão, próximas dos metais (bronze, prata, ouro); ops em grafite neutro
 const COR_CAMADA = { bronze: '#B87333', silver: '#A8A9AD', gold: '#F2C200', ops: '#475569' };
 

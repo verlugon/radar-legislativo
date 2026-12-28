@@ -29,6 +29,7 @@ RETENCAO_DIARIA="${RETENCAO_DIARIA:-7}"
 RETENCAO_SEMANAS="${RETENCAO_SEMANAS:-4}"
 LOG="${LOG:-$BACKUP_DIR/backup.log}"
 CONFIG="${CONFIG:-$HOME/.config/radar-legislativo/backup.env}"
+# shellcheck source=/dev/null
 [ -r "$CONFIG" ] && . "$CONFIG"
 RCLONE_DESTINO="${RCLONE_DESTINO:-}"
 RETENCAO_DRIVE="${RETENCAO_DRIVE:-14}"

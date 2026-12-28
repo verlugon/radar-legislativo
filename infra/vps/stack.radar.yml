@@ -38,7 +38,8 @@ services:
         limits:
           memory: 1536M   # D5
       restart_policy:
-        condition: on-failure
+        # "any": uma atualização do Docker encerra o runner com saída 0, e "on-failure" não o religa
+        condition: any
         delay: 30s
 
 secrets:
